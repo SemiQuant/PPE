@@ -92,12 +92,16 @@ const STEAM = { period: 4.0, warn: 1.0, on: 1.2, top: 200 };          // off 1.8
 const WIND = { period: 5.0, warn: 0.8, on: 1.7, air: -42, ground: -16 };   // calm 2.5 s, warn 0.8 s, blow 1.7 s, always blows left
 const TAQ = { hp: 5, r: 8, walk: 30, near: 62, telT: 0.7, ventT: 0.35, ventR: 30, cd: 2.6 };
 const PIGEON = { hp: 3, r: 7, cruise: 55, telT: 0.6, dive: 230, climb: 120, cd: 2.4, min: 40, max: 160 };
-const SHOT_HIT = { dart: [6, 11], tip: [8, 12], tube: [9, 13], glob: [7, 8], paper: [5, 5], letter: [7, 6] };   // half width, half height against the ninja centre
+const SHOT_HIT = { dart: [6, 11], tip: [8, 12], tube: [9, 13], glob: [7, 8], paper: [5, 5], letter: [7, 6],
+  staple: [5, 5], modal: [28, 10], cite: [36, 8], fact: [40, 10], ibid: [6, 6], errbar: [5, 4] };   // half width, half height against the ninja centre
+const SLOW_T = 3.0;              // tangled / latched slow duration
 const ENC = { warn: 0.7, bonus: 200, side: 44 };   // side: how far off screen a lock spawn walks in from
 const JET = { period: 3.0, warn: 0.6, on: 0.9, w: 14, h: 72 };     // off 1.5 s, warn 0.6 s, on 0.9 s
 const ICICLE = { trig: 26, shake: 0.45, grav: 600, dmg: 2 };
 const SCORE = {
   blobS: 10, blobL: 20, puff: 30, phage: 40, rod: 50, rat: 30, biofilm: 60, taq: 60, pigeon: 70, dart: 5, glob: 5, letter: 5, icicle: 5, flask: 15,
+  spinner: 50, stapler: 55, redtape: 60, comment: 45, pointer: 65, scorecard: 70, typo: 40, footnote: 15, pvalue: 80,
+  staple: 5, modal: 10, cite: 15, fact: 10,
   postdoc: 500, ppeFull: 300, bossPhase: 1000,
   lifeLeft: 1000, ppeLeft: 300, allPostdocs: 2000, timePerSec: 5,
   ammoFull: 50, resMult: 2, bombCombo: 100, film: 10, noContinue: 3000,
@@ -114,7 +118,18 @@ const BOMB_LINES = ['DO NOT MIX THESE.', 'SDS? NEVER READ IT.', 'FUME HOOD RECOM
 const INGREDIENT_MAX = 3;        // spare bleach jugs or GTC bottles carried while the other half is missing
 // Resistant cells: grey body, magenta halo. Only the antibiotic gun, a bleach bomb or its gas hurts them.
 const RES = { body: ['#7a83a6', '#2b3050'], lid: '#4a5278', ol: '#1a0d2e', glow: '#ff3df0', ok: { blob: 1, puff: 1, rod: 1, rat: 1 } };
-const DROP = { blobL: 0.08, puff: 0.08, phage: 0.15, rod: 0.2, rat: 0.05, biofilm: 0.15, taq: 0.15, pigeon: 0.1 };   // loose tip drop chance on a kill
+const DROP = { blobL: 0.08, puff: 0.08, phage: 0.15, rod: 0.2, rat: 0.05, biofilm: 0.15, taq: 0.15, pigeon: 0.1,
+  spinner: 0.12, stapler: 0.15, redtape: 0.12, comment: 0.1, pointer: 0.15, scorecard: 0.18, typo: 0.08, footnote: 0.04, pvalue: 0.2 };
+// New enemy tunables (RESUBMISSION)
+const SPINNER = { hp: 4, r: 9, roll: 110, bufferT: 1.4, rollT: 1.8 };
+const STAPLER = { hp: 5, r: 9, walk: 32, telT: 0.55, cd: 2.0, spread: 0.28, speed: 200 };
+const REDTAPE = { hp: 4, r: 8, cruise: 50, dropT: 0.5, cd: 2.8, strandT: 3.0 };
+const COMMENT = { hp: 3, r: 8, cruise: 48, dive: 210, latchT: 0.35 };
+const POINTER = { hp: 4, r: 7, cruise: 40, sweep: 90, lockT: 0.7, beamT: 0.45, cd: 2.6 };
+const SCORECARD = { hp: 6, r: 10, walk: 28, raiseT: 0.6, holdT: 1.4, cd: 2.2 };
+const TYPO = { hp: 3, r: 8, burrowT: 1.2, upT: 1.0, cd: 2.4 };
+const FOOTNOTE = { hp: 1, r: 6, home: 55 };
+const PVALUE = { hp: 5, r: 10, jitter: 30, flipT: 1.8, dartCd: 1.6, dartSpeed: 160 };
 // Minimum kit at the start of each level. Level 1 is also the new game kit.
 const LEVEL_KIT = [
   { bombs: 1 },
@@ -823,193 +838,222 @@ const LEVELS = [
     // A is the fuel bowser, B the truss above the barrier. The floor left of x0 + 80 never gets a broth pool.
     arena: { x0: 4800, trig: 4870, homeX: 5204, lungeX: 5062, driftMin: 5184, driftMax: 5220, vialX: 5080 } },
   // RESUBMISSION campaign stubs (fleshed out in later milestones). Portal / Panel / Reviewer 2.
-  { id: 'portal', name: 'THE SUBMISSION PORTAL', worldW: 2400, par: 300, encCap: 6, boss: 'track', bossScore: 3000, outro: 'ESCAPE',
+  { id: 'portal', name: 'THE SUBMISSION PORTAL', worldW: 5000, par: 420, encCap: 6, boss: 'portal', bossScore: 3500, outro: 'SUBMITTED',
     grades: [0, 3000, 5000, 7000, 9000],
     card: ['Office of Sponsored Research. 4:59 PM. Deadline day.',
            'LAB SAFETY TIP: Flatten the PDF. Then flatten it again.'],
     sections: [
-      { id: 'osr',    x0: 0,    x1: 700,  name: '4-1  SPONSORED RESEARCH', tier: 1.10, wall: ['#4a5568', '#2a3040'], floor: ['#3a4254', '#1e2434'] },
-      { id: 'copy',   x0: 700,  x1: 1300, name: '4-2  COPY ROOM',          tier: 1.14, wall: ['#5a4a58', '#2e2430'], floor: ['#403848', '#221c28'] },
-      { id: 'server', x0: 1300, x1: 1900, name: '4-3  SERVER ROOM',        tier: 1.18, wash: 'rgba(120,200,255,.06)', wall: ['#3a4a66', '#1a2438'], floor: ['#2e3a50', '#141c2c'] },
-      { id: 'boss4',  x0: 1900, x1: 2400, name: 'THE PORTAL', boss: true,  tier: 1.18, wall: ['#3a4a66', '#1a2438'], floor: ['#2e3a50', '#141c2c'] },
+      { id: 'osr',    x0: 0,    x1: 1400, name: '4-1  SPONSORED RESEARCH', tier: 1.10, wall: ['#4a5568', '#2a3040'], floor: ['#3a4254', '#1e2434'] },
+      { id: 'copy',   x0: 1400, x1: 2600, name: '4-2  COPY ROOM',          tier: 1.14, wall: ['#5a4a58', '#2e2430'], floor: ['#403848', '#221c28'] },
+      { id: 'server', x0: 2600, x1: 4000, name: '4-3  SERVER ROOM',        tier: 1.18, wash: 'rgba(120,200,255,.06)', wall: ['#3a4a66', '#1a2438'], floor: ['#2e3a50', '#141c2c'] },
+      { id: 'boss4',  x0: 4000, x1: 5000, name: 'THE PORTAL', boss: true,  tier: 1.18, wall: ['#3a4a66', '#1a2438'], floor: ['#2e3a50', '#141c2c'] },
     ],
     plats: [
-      { x: 280,  y: 175, w: 90, look: 'shelf' }, { x: 520, y: 175, w: 80, look: 'shelf' },
-      { x: 860,  y: 180, w: 70, look: 'cart' }, { x: 1100, y: 175, w: 90, look: 'shelf' },
-      { x: 1480, y: 185, w: 64, look: 'crate' }, { x: 1680, y: 145, w: 70, look: 'crate' },
-      { x: 2040, y: 176, w: 90, look: 'crate' }, { x: 1928, y: 150, w: 80, look: 'pallet' },
+      { x: 320,  y: 175, w: 100, look: 'cabinet' }, { x: 560, y: 175, w: 90, look: 'cabinet' },
+      { x: 820,  y: 140, w: 80, look: 'cabinet' }, { x: 1100, y: 175, w: 100, look: 'shelf' },
+      { x: 1600, y: 180, w: 80, look: 'printer' }, { x: 1900, y: 175, w: 90, look: 'printer' },
+      { x: 2200, y: 140, w: 80, look: 'cart' }, { x: 2500, y: 175, w: 70, look: 'printer' },
+      { x: 2900, y: 185, w: 64, look: 'rack' }, { x: 3200, y: 145, w: 80, look: 'rack' },
+      { x: 3500, y: 185, w: 70, look: 'rack' }, { x: 3800, y: 150, w: 80, look: 'rack' },
+      { x: 4240, y: 176, w: 90, look: 'crate' }, { x: 4120, y: 150, w: 80, look: 'pallet' },
     ],
-    pits: [{ x: 1560, w: 48 }],
+    pits: [{ x: 3000, w: 52 }, { x: 3600, w: 100 }],
     gantries: [
-      { x: 140, w: 120, door: 200, label: 'OSR' }, { x: 900, w: 140, door: 1000 },
-      { x: 1600, w: 140, door: 1700 }, { x: 2140, w: 160, door: 2260 },
+      { x: 160, w: 140, door: 230, label: 'OSR' }, { x: 1000, w: 160, door: 1120 },
+      { x: 2000, w: 140, door: 2100 }, { x: 3300, w: 140, door: 3400 },
+      { x: 4500, w: 180, door: 4640 },
     ],
-    vents: [500, 1050, 1720], signs: [200, 780, 1360], puddles: [{ x: 360, w: 28 }],
-    jets: [{ x: 820, phase: 0, kind: 'steam' }, { x: 880, phase: 1.5, kind: 'steam' }],
+    vents: [700, 1200, 2100, 2800, 3700], signs: [240, 1500, 2700], puddles: [{ x: 400, w: 32 }],
+    jets: [{ x: 1700, phase: 0, kind: 'toner' }, { x: 1760, phase: 1.5, kind: 'toner' }, { x: 2400, phase: 0.8, kind: 'toner' }],
+    wind: [{ x0: 2700, x1: 3900, phase: 0 }],
     placed: [
-      { type: 'blob', size: 1, x: 220 }, { type: 'blob', size: 1, x: 260 }, { type: 'blob', size: 2, x: 480 },
-      { type: 'puff', x: 900, base: 120 }, { type: 'rod', x: 1180 },
-      { type: 'phage', x: 1520 }, { type: 'puff', x: 1710, base: 100 },
+      { type: 'blob', size: 1, x: 240 }, { type: 'blob', size: 1, x: 280 }, { type: 'spinner', x: 500 },
+      { type: 'stapler', x: 900 }, { type: 'redtape', x: 1300, base: 70 },
+      { type: 'spinner', x: 1800 }, { type: 'stapler', x: 2100 },
+      { type: 'redtape', x: 2550, base: 60 }, { type: 'phage', x: 3100 },
+      { type: 'spinner', x: 3400 }, { type: 'puff', x: 3750, base: 100 },
     ],
     encounters: [
-      { id: 'g1', trig: 560, lockX: 360, prof: 'g1', drop: 'ppe', spawns: [
-        { t: 0, type: 'blob', size: 2, from: 'vent', x: 500 }, { t: 1.5, type: 'blob', size: 1, from: 'vent', x: 500 },
-        { t: 3, type: 'puff', from: 'R' }, { t: 5, type: 'rod', from: 'R' },
+      { id: 'g1', trig: 980, lockX: 780, prof: 'g1', drop: 'ppe', spawns: [
+        { t: 0, type: 'spinner', from: 'R' }, { t: 1.2, type: 'blob', size: 2, from: 'vent', x: 700 },
+        { t: 3, type: 'stapler', from: 'L' }, { t: 5, type: 'spinner', from: 'R' }, { t: 7, type: 'puff', from: 'R' },
       ] },
-      { id: 'g2', trig: 1180, lockX: 980, prof: null, drop: 'ethanol', spawns: [
-        { t: 0, type: 'rod', from: 'R' }, { t: 1.5, type: 'blob', size: 1, from: 'vent', x: 1050 },
-        { t: 4, type: 'phage', from: 'L' }, { t: 6, type: 'puff', from: 'R' },
+      { id: 'g2', trig: 2300, lockX: 2100, prof: null, drop: 'ethanol', spawns: [
+        { t: 0, type: 'stapler', from: 'R' }, { t: 1.5, type: 'redtape', from: 'L' },
+        { t: 3.5, type: 'spinner', from: 'R' }, { t: 5, type: 'blob', size: 1, from: 'vent', x: 2100 },
+        { t: 7, type: 'stapler', from: 'L' }, { t: 9, type: 'redtape', from: 'R' },
       ] },
-      { id: 'g3', trig: 1760, lockX: 1560, prof: 'g3', drop: 'multi', spawns: [
-        { t: 0, type: 'phage', from: 'R' }, { t: 1, type: 'puff', from: 'L' },
-        { t: 3.5, type: 'rod', from: 'R' }, { t: 6, type: 'blob', size: 2, from: 'vent', x: 1720 },
+      { id: 'g3', trig: 3700, lockX: 3500, prof: 'g3', drop: 'multi', spawns: [
+        { t: 0, type: 'spinner', from: 'R' }, { t: 1, type: 'redtape', from: 'L' },
+        { t: 3, type: 'stapler', from: 'R' }, { t: 5, type: 'spinner', from: 'L' },
+        { t: 7, type: 'phage', from: 'R' }, { t: 9, type: 'redtape', from: 'R' },
       ] },
     ],
     postdocs: [
-      { x: 325, y: 175, gives: 'ethanol', hair: '#3a2a1a' },
-      { x: 1145, y: 175, gives: 'ppe', hair: '#c9552e' },
-      { x: 1715, y: 145, gives: 'p200', hair: '#1a1a22' },
+      { x: 860, y: 140, gives: 'ethanol', hair: '#3a2a1a' },
+      { x: 2240, y: 140, gives: 'ppe', hair: '#c9552e' },
+      { x: 3240, y: 145, gives: 'p200', hair: '#1a1a22' },
     ],
     checkpoints: [
-      { x: 60, id: 'osr' }, { x: 720, id: 'copy' }, { x: 1320, id: 'server' },
-      { x: 1860, id: 'boss4', gate: true, supplies: [{ type: 'p20', x: 1790 }, { type: 'ppe', x: 1820 }, { type: 'bomb', x: 1880 }] },
+      { x: 60, id: 'osr' }, { x: 1450, id: 'copy' }, { x: 2650, id: 'server' },
+      { x: 3960, id: 'boss4', gate: true, supplies: [{ type: 'p20', x: 3890 }, { type: 'ppe', x: 3920 }, { type: 'bomb', x: 3980 }] },
     ],
     profSpots: [
-      { id: 'g0', trig: 0, x: 200, max: 0, wait: 1.5, say: ['AD HOC REVIEWER, REPORTING!'] },
-      { id: 'g1', enc: 'g1', x: 480, first: 2, every: 3.5, max: 3, say: ['UPLOAD FAILED!', 'PDF NOT FLATTENED!', 'FONT BELOW 11 PT!'] },
-      { id: 'g2', trig: 780, x: 960, first: 0.8, every: 2.2, max: 2, say: ['BIOSKETCH EXPIRED!', 'PAGE LIMIT!'] },
-      { id: 'g3', enc: 'g3', x: 1680, first: 2, every: 3.5, max: 4, say: ['SESSION TIMEOUT!', 'CAPTCHA FAILED!', 'TRY AGAIN LATER!'], bye: 'SEE YOU IN STUDY SECTION!' },
+      { id: 'g0', trig: 0, x: 230, max: 0, wait: 1.5, say: ['AD HOC REVIEWER, REPORTING!'] },
+      { id: 'g1', enc: 'g1', x: 1000, first: 2, every: 3.5, max: 3, say: ['UPLOAD FAILED!', 'PDF NOT FLATTENED!', 'FONT BELOW 11 PT!'] },
+      { id: 'g2', trig: 1550, x: 2060, first: 0.8, every: 2.2, max: 2, say: ['BIOSKETCH EXPIRED!', 'PAGE LIMIT!'] },
+      { id: 'g3', enc: 'g3', x: 3380, first: 2, every: 3.5, max: 4, say: ['SESSION TIMEOUT!', 'CAPTCHA FAILED!', 'TRY AGAIN LATER!'], bye: 'SEE YOU IN STUDY SECTION!' },
     ],
     items: [
-      { type: 'p20', x: 160 }, { type: 'bleach', x: 540, on: 175 }, { type: 'gtc', x: 580, on: 175 },
-      { type: 'p20', x: 900, on: 180 }, { type: 'abx', x: 1500, on: 185 }, { type: 'p200', x: 1705, on: 145 },
+      { type: 'p20', x: 160 }, { type: 'bleach', x: 580, on: 175 }, { type: 'gtc', x: 620, on: 175 },
+      { type: 'p20', x: 1650, on: 180 }, { type: 'abx', x: 2220, on: 140 }, { type: 'p200', x: 3220, on: 145 },
+      { type: 'bleach', x: 3520, on: 185 }, { type: 'gtc', x: 3560, on: 185 },
     ],
-    hints: [{ id: 'p10', x: 70 }],
-    arena: { x0: 1900, trig: 1970, homeX: 2304, lungeX: 2162, driftMin: 2284, driftMax: 2320, vialX: 2187, hatchX: 2160 } },
-  { id: 'panel', name: 'STUDY SECTION', worldW: 2400, par: 320, encCap: 6, boss: 'track', bossScore: 3500, outro: 'ESCAPE',
+    hints: [{ id: 'p10', x: 70 }, { id: 'spinner', x: 450 }, { id: 'stapler', x: 850 }, { id: 'redtape', x: 1250 }],
+    arena: { x0: 4000, trig: 4070, homeX: 4800, lungeX: 4600, driftMin: 4700, driftMax: 4850, vialX: 4650, hatchX: 4600, exitX: 4920, dropX: 4070 } },
+  { id: 'panel', name: 'STUDY SECTION', worldW: 5300, par: 450, encCap: 6, boss: 'panel', bossScore: 4000, outro: 'CONCERNS',
     grades: [0, 3500, 5500, 7500, 9500],
     card: ['Airport conference hotel. The panel meets in Ballroom B.',
            'LAB SAFETY TIP: Free coffee is never free.'],
     sections: [
-      { id: 'lobby',  x0: 0,    x1: 700,  name: '5-1  HOTEL LOBBY',   tier: 1.14, wall: ['#5a4a3a', '#2e241c'], floor: ['#4a3c30', '#241c16'] },
-      { id: 'coffee', x0: 700,  x1: 1300, name: '5-2  COFFEE BREAK',  tier: 1.18, wall: ['#4a5540', '#242c1e'], floor: ['#3a4234', '#1c2218'] },
-      { id: 'ball',   x0: 1300, x1: 1900, name: '5-3  BALLROOM B',    tier: 1.22, alarm: 0.3, wall: ['#3a3550', '#1a1628'], floor: ['#2e2a3e', '#16121f'] },
-      { id: 'boss5',  x0: 1900, x1: 2400, name: 'THE PANEL', boss: true, tier: 1.22, wall: ['#3a3550', '#1a1628'], floor: ['#2e2a3e', '#16121f'] },
+      { id: 'lobby',  x0: 0,    x1: 1400, name: '5-1  HOTEL LOBBY',   tier: 1.14, wall: ['#5a4a3a', '#2e241c'], floor: ['#4a3c30', '#241c16'] },
+      { id: 'coffee', x0: 1400, x1: 2800, name: '5-2  COFFEE BREAK',  tier: 1.18, wall: ['#4a5540', '#242c1e'], floor: ['#3a4234', '#1c2218'] },
+      { id: 'ball',   x0: 2800, x1: 4300, name: '5-3  BALLROOM B',    tier: 1.22, alarm: 0.3, wall: ['#3a3550', '#1a1628'], floor: ['#2e2a3e', '#16121f'] },
+      { id: 'boss5',  x0: 4300, x1: 5300, name: 'THE PANEL', boss: true, tier: 1.22, wall: ['#3a3550', '#1a1628'], floor: ['#2e2a3e', '#16121f'] },
     ],
     plats: [
-      { x: 280, y: 180, w: 90, look: 'shelf' }, { x: 520, y: 140, w: 70, look: 'shelf' },
-      { x: 860, y: 180, w: 80, look: 'cart' }, { x: 1100, y: 175, w: 90, look: 'shelf' },
-      { x: 1480, y: 185, w: 70, look: 'crate' }, { x: 1680, y: 145, w: 70, look: 'crate' },
-      { x: 2040, y: 176, w: 90, look: 'crate' }, { x: 1928, y: 150, w: 80, look: 'pallet' },
+      { x: 300, y: 180, w: 100, look: 'banquet' }, { x: 600, y: 140, w: 80, look: 'lectern' },
+      { x: 1000, y: 175, w: 90, look: 'banquet' }, { x: 1300, y: 140, w: 70, look: 'shelf' },
+      { x: 1700, y: 180, w: 80, look: 'cart' }, { x: 2100, y: 175, w: 90, look: 'banquet' },
+      { x: 2500, y: 140, w: 80, look: 'lectern' }, { x: 3100, y: 185, w: 90, look: 'banquet' },
+      { x: 3500, y: 145, w: 80, look: 'lectern' }, { x: 3900, y: 180, w: 90, look: 'banquet' },
+      { x: 4540, y: 180, w: 90, look: 'banquet' }, { x: 4420, y: 140, w: 70, look: 'lectern' },
     ],
-    pits: [{ x: 1560, w: 48 }],
+    pits: [{ x: 3200, w: 52 }, { x: 3700, w: 90 }],
     gantries: [
-      { x: 140, w: 120, door: 200, label: 'LOBBY' }, { x: 900, w: 140, door: 1000 },
-      { x: 1600, w: 140, door: 1700 }, { x: 2140, w: 160, door: 2260, label: 'EXIT' },
+      { x: 150, w: 140, door: 230, label: 'LOBBY' }, { x: 1100, w: 140, door: 1200 },
+      { x: 2200, w: 140, door: 2300 }, { x: 3600, w: 140, door: 3700 },
+      { x: 4900, w: 180, door: 5050, label: 'EXIT' },
     ],
-    vents: [500, 1050, 1720], signs: [200, 780, 1360],
-    jets: [{ x: 820, phase: 0, kind: 'steam' }, { x: 880, phase: 1.5, kind: 'steam' }],
+    vents: [700, 1600, 2400, 3400, 4100], signs: [250, 1500, 2900],
+    jets: [{ x: 1800, phase: 0, kind: 'coffee' }, { x: 1860, phase: 1.5, kind: 'coffee' }, { x: 2300, phase: 0.7, kind: 'coffee' }],
+    steamers: [{ x: 2000, w: 120, phase: 0 }, { x: 2450, w: 100, phase: 2 }],
     placed: [
-      { type: 'blob', size: 1, x: 220 }, { type: 'rat', x: 480 }, { type: 'puff', x: 900, base: 120 },
-      { type: 'rod', x: 1180 }, { type: 'phage', x: 1520 }, { type: 'biofilm', x: 1640 },
+      { type: 'blob', size: 1, x: 240 }, { type: 'comment', x: 500, base: 70 }, { type: 'pointer', x: 900, base: 50 },
+      { type: 'scorecard', x: 1200 }, { type: 'comment', x: 1800, base: 65 },
+      { type: 'pointer', x: 2300, base: 45 }, { type: 'scorecard', x: 2700 },
+      { type: 'comment', x: 3300, base: 70 }, { type: 'pointer', x: 3800, base: 50 },
+      { type: 'scorecard', x: 4100 },
     ],
     encounters: [
-      { id: 'h1', trig: 560, lockX: 360, prof: 'h1', drop: 'ppe', spawns: [
-        { t: 0, type: 'rat', from: 'R' }, { t: 1.2, type: 'rat', from: 'L' },
-        { t: 3, type: 'blob', size: 2, from: 'vent', x: 500 }, { t: 5, type: 'puff', from: 'R' },
+      { id: 'h1', trig: 1100, lockX: 900, prof: 'h1', drop: 'ppe', spawns: [
+        { t: 0, type: 'comment', from: 'R' }, { t: 1.2, type: 'scorecard', from: 'L' },
+        { t: 3, type: 'pointer', from: 'R' }, { t: 5, type: 'comment', from: 'L' }, { t: 7, type: 'blob', size: 2, from: 'vent', x: 700 },
       ] },
-      { id: 'h2', trig: 1180, lockX: 980, prof: null, drop: 'ethanol', spawns: [
-        { t: 0, type: 'rod', from: 'R' }, { t: 2, type: 'rat', from: 'L' },
-        { t: 4, type: 'phage', from: 'R' }, { t: 6, type: 'puff', from: 'L' },
+      { id: 'h2', trig: 2500, lockX: 2300, prof: null, drop: 'ethanol', spawns: [
+        { t: 0, type: 'scorecard', from: 'R' }, { t: 1.5, type: 'pointer', from: 'L' },
+        { t: 3.5, type: 'comment', from: 'R' }, { t: 5, type: 'scorecard', from: 'L' },
+        { t: 7, type: 'pointer', from: 'R' }, { t: 9, type: 'comment', from: 'L' },
       ] },
-      { id: 'h3', trig: 1760, lockX: 1560, prof: 'h3', drop: 'multi', spawns: [
-        { t: 0, type: 'phage', from: 'R' }, { t: 1, type: 'rat', from: 'L' },
-        { t: 3.5, type: 'biofilm', from: 'floor', x: 1700 }, { t: 6, type: 'rod', from: 'R' },
+      { id: 'h3', trig: 4000, lockX: 3800, prof: 'h3', drop: 'multi', spawns: [
+        { t: 0, type: 'pointer', from: 'R' }, { t: 1, type: 'scorecard', from: 'L' },
+        { t: 3, type: 'comment', from: 'R' }, { t: 5, type: 'scorecard', from: 'R' },
+        { t: 7, type: 'pointer', from: 'L' }, { t: 9, type: 'comment', from: 'R' },
       ] },
     ],
     postdocs: [
-      { x: 555, y: 140, gives: 'bomb', hair: '#5a3a8a' },
-      { x: 1145, y: 175, gives: 'ppe', hair: '#d98a3a' },
-      { x: 1715, y: 145, gives: 'p1000', hair: '#f0e6d0' },
+      { x: 640, y: 140, gives: 'bomb', hair: '#5a3a8a' },
+      { x: 2540, y: 140, gives: 'ppe', hair: '#d98a3a' },
+      { x: 3540, y: 145, gives: 'p1000', hair: '#f0e6d0' },
     ],
     checkpoints: [
-      { x: 60, id: 'lobby' }, { x: 720, id: 'coffee' }, { x: 1320, id: 'ball' },
-      { x: 1860, id: 'boss5', gate: true, supplies: [{ type: 'ppe', x: 1790 }, { type: 'abx', x: 1820 }, { type: 'bomb', x: 1880 }] },
+      { x: 60, id: 'lobby' }, { x: 1450, id: 'coffee' }, { x: 2850, id: 'ball' },
+      { x: 4260, id: 'boss5', gate: true, supplies: [{ type: 'ppe', x: 4190 }, { type: 'abx', x: 4220 }, { type: 'bomb', x: 4280 }] },
     ],
     profSpots: [
-      { id: 'h0', trig: 0, x: 200, max: 0, wait: 1.5, say: ['THE PANEL WILL SEE YOU NOW!'] },
-      { id: 'h1', enc: 'h1', x: 480, first: 2, every: 3.5, max: 3, say: ['LOOKS GREAT!', 'MINOR TYPOS!', 'NICE FIGURES!'] },
-      { id: 'h2', trig: 780, x: 960, first: 0.8, every: 2.2, max: 2, say: ['WHERE IS THE MOUSE MODEL?', 'CITE MY PAPERS!'] },
-      { id: 'h3', enc: 'h3', x: 1680, first: 2, every: 3.5, max: 4, say: ['DID NOT READ IT!', 'OUT OF SCOPE!', 'STRONGLY DISAGREE!'], bye: 'I HAVE CONCERNS!' },
+      { id: 'h0', trig: 0, x: 230, max: 0, wait: 1.5, say: ['THE PANEL WILL SEE YOU NOW!'] },
+      { id: 'h1', enc: 'h1', x: 1080, first: 2, every: 3.5, max: 3, say: ['LOOKS GREAT!', 'MINOR TYPOS!', 'NICE FIGURES!'] },
+      { id: 'h2', trig: 1600, x: 2260, first: 0.8, every: 2.2, max: 2, say: ['WHERE IS THE MOUSE MODEL?', 'CITE MY PAPERS!'] },
+      { id: 'h3', enc: 'h3', x: 3680, first: 2, every: 3.5, max: 4, say: ['DID NOT READ IT!', 'OUT OF SCOPE!', 'STRONGLY DISAGREE!'], bye: 'I HAVE CONCERNS!' },
     ],
     items: [
-      { type: 'p20', x: 160 }, { type: 'abx', x: 540, on: 140 }, { type: 'p20', x: 900, on: 180 },
-      { type: 'bleach', x: 1500, on: 185 }, { type: 'gtc', x: 1540, on: 185 }, { type: 'p200', x: 1705, on: 145 },
+      { type: 'p20', x: 160 }, { type: 'abx', x: 620, on: 140 }, { type: 'p20', x: 1720, on: 180 },
+      { type: 'bleach', x: 2520, on: 140 }, { type: 'gtc', x: 2560, on: 140 }, { type: 'p200', x: 3520, on: 145 },
     ],
-    hints: [],
-    arena: { x0: 1900, trig: 1970, homeX: 2304, lungeX: 2162, driftMin: 2284, driftMax: 2320, vialX: 2187, hatchX: 2160 } },
-  { id: 'rebuttal', name: 'RESPONSE TO REVIEWERS', worldW: 2400, par: 340, encCap: 7, boss: 'track', bossScore: 5000, outro: 'ESCAPE',
+    hints: [{ id: 'comment', x: 450 }, { id: 'pointer', x: 850 }, { id: 'scorecard', x: 1150 }],
+    arena: { x0: 4300, trig: 4370, bodyX: 5100, limX: 4980, exitX: 5200, dropX: 4370, homeX: 5100 } },
+  { id: 'rebuttal', name: 'RESPONSE TO REVIEWERS', worldW: 5600, par: 500, encCap: 7, boss: 'r2', bossScore: 5000, outro: 'FUNDED', icicleLook: 'journal',
     grades: [0, 4000, 6500, 9000, 11500],
     card: ['Inside the summary statement. Red ink everywhere.',
            'LAB SAFETY TIP: Cite Reviewer 2. Especially Reviewer 2.'],
     sections: [
-      { id: 'summary', x0: 0,    x1: 700,  name: '6-1  SUMMARY STATEMENT', tier: 1.22, wall: ['#e8e4d8', '#c8c0b0'], floor: ['#d8d0c0', '#b8b0a0'] },
-      { id: 'lit',     x0: 700,  x1: 1300, name: '6-2  THE LITERATURE',    tier: 1.26, wall: ['#4a3a34', '#241a18'], floor: ['#3a2e28', '#1c1412'] },
-      { id: 'archive', x0: 1300, x1: 1900, name: '6-3  THE 1974 ARCHIVE',  tier: 1.30, wash: 'rgba(180,140,60,.06)', wall: ['#5a4a30', '#2e2414'], floor: ['#4a3c28', '#241c10'] },
-      { id: 'boss6',   x0: 1900, x1: 2400, name: 'REVIEWER 2', boss: true, tier: 1.30, wall: ['#3a2a28', '#1a1210'], floor: ['#2e221e', '#16100e'] },
+      { id: 'summary', x0: 0,    x1: 1500, name: '6-1  SUMMARY STATEMENT', tier: 1.22, wall: ['#e8e4d8', '#c8c0b0'], floor: ['#d8d0c0', '#b8b0a0'] },
+      { id: 'lit',     x0: 1500, x1: 3000, name: '6-2  THE LITERATURE',    tier: 1.26, wall: ['#4a3a34', '#241a18'], floor: ['#3a2e28', '#1c1412'] },
+      { id: 'archive', x0: 3000, x1: 4600, name: '6-3  THE 1974 ARCHIVE',  tier: 1.30, wash: 'rgba(180,140,60,.06)', wall: ['#5a4a30', '#2e2414'], floor: ['#4a3c28', '#241c10'] },
+      { id: 'boss6',   x0: 4600, x1: 5600, name: 'REVIEWER 2', boss: true, tier: 1.30, wall: ['#3a2a28', '#1a1210'], floor: ['#2e221e', '#16100e'] },
     ],
     plats: [
-      { x: 280, y: 175, w: 90, look: 'shelf' }, { x: 520, y: 140, w: 70, look: 'shelf' },
-      { x: 860, y: 180, w: 80, look: 'cart' }, { x: 1100, y: 175, w: 90, look: 'shelf' },
-      { x: 1480, y: 185, w: 70, look: 'crate' }, { x: 1680, y: 145, w: 70, look: 'crate' },
-      { x: 2040, y: 176, w: 90, look: 'crate' }, { x: 1928, y: 150, w: 80, look: 'pallet' },
+      { x: 300, y: 175, w: 100, look: 'page' }, { x: 600, y: 140, w: 80, look: 'page' },
+      { x: 1000, y: 175, w: 90, look: 'page' }, { x: 1400, y: 140, w: 70, look: 'page' },
+      { x: 1800, y: 180, w: 80, look: 'bookstack' }, { x: 2200, y: 145, w: 90, look: 'bookstack' },
+      { x: 2600, y: 180, w: 80, look: 'bookstack' }, { x: 3300, y: 185, w: 70, look: 'shelf' },
+      { x: 3700, y: 145, w: 80, look: 'bookstack' }, { x: 4200, y: 180, w: 90, look: 'shelf' },
+      { x: 4840, y: 176, w: 90, look: 'bookstack' }, { x: 4720, y: 150, w: 80, look: 'page' },
     ],
-    pits: [{ x: 1560, w: 48 }],
+    pits: [{ x: 3400, w: 52 }, { x: 4000, w: 100 }],
     gantries: [
-      { x: 140, w: 120, door: 200, label: 'PAGE 1' }, { x: 900, w: 140, door: 1000 },
-      { x: 1600, w: 140, door: 1700 }, { x: 2140, w: 160, door: 2260 },
+      { x: 150, w: 140, door: 230, label: 'PAGE 1' }, { x: 1200, w: 140, door: 1300 },
+      { x: 2400, w: 140, door: 2500 }, { x: 3800, w: 140, door: 3900 },
+      { x: 5100, w: 180, door: 5250 },
     ],
-    vents: [500, 1050, 1720], signs: [200, 780, 1360], icicles: [780, 820, 1100],
-    jets: [{ x: 820, phase: 0, kind: 'steam' }],
+    vents: [800, 1900, 2700, 3600, 4400], signs: [250, 1600, 3100],
+    icicles: [1600, 1650, 2100, 2550, 3500, 3550],
     placed: [
-      { type: 'blob', size: 1, x: 220 }, { type: 'taq', x: 480 }, { type: 'puff', x: 900, base: 120 },
-      { type: 'pigeon', x: 1180, base: 60 }, { type: 'phage', x: 1520 }, { type: 'rod', x: 1640, res: true },
+      { type: 'typo', x: 350 }, { type: 'footnote', x: 500, y: 80, num: 1 }, { type: 'pvalue', x: 800, base: 90 },
+      { type: 'typo', x: 1300 }, { type: 'footnote', x: 1700, y: 70, num: 2 },
+      { type: 'pvalue', x: 2100, base: 85 }, { type: 'typo', x: 2500 },
+      { type: 'footnote', x: 3200, y: 60, num: 3 }, { type: 'pvalue', x: 3800, base: 95 },
+      { type: 'typo', x: 4300 },
     ],
     encounters: [
-      { id: 'r1', trig: 560, lockX: 360, prof: 'r1', drop: 'ppe', spawns: [
-        { t: 0, type: 'taq', from: 'R' }, { t: 1.5, type: 'blob', size: 2, from: 'vent', x: 500 },
-        { t: 4, type: 'puff', from: 'R' }, { t: 6, type: 'rod', from: 'L' },
+      { id: 'r1', trig: 1200, lockX: 1000, prof: 'r1', drop: 'ppe', spawns: [
+        { t: 0, type: 'typo', from: 'R' }, { t: 1, type: 'footnote', from: 'L' },
+        { t: 1.2, type: 'footnote', from: 'R' }, { t: 1.4, type: 'footnote', from: 'L' },
+        { t: 3.5, type: 'pvalue', from: 'R' }, { t: 6, type: 'typo', from: 'L' },
       ] },
-      { id: 'r2', trig: 1180, lockX: 980, prof: null, drop: 'ethanol', spawns: [
-        { t: 0, type: 'pigeon', from: 'R' }, { t: 2, type: 'phage', from: 'L' },
-        { t: 4, type: 'taq', from: 'R' }, { t: 6, type: 'puff', from: 'L' },
+      { id: 'r2', trig: 2600, lockX: 2400, prof: null, drop: 'ethanol', spawns: [
+        { t: 0, type: 'pvalue', from: 'R' }, { t: 1.5, type: 'typo', from: 'L' },
+        { t: 3, type: 'footnote', from: 'R' }, { t: 3.2, type: 'footnote', from: 'L' },
+        { t: 3.4, type: 'footnote', from: 'R' }, { t: 6, type: 'pvalue', from: 'L' },
       ] },
-      { id: 'r3', trig: 1760, lockX: 1560, prof: 'r3', drop: 'multi', spawns: [
-        { t: 0, type: 'rod', from: 'R', res: true }, { t: 1.5, type: 'pigeon', from: 'L' },
-        { t: 4, type: 'phage', from: 'R', burst: 2 }, { t: 7, type: 'taq', from: 'L' },
+      { id: 'r3', trig: 4300, lockX: 4100, prof: 'r3', drop: 'multi', spawns: [
+        { t: 0, type: 'typo', from: 'R' }, { t: 1, type: 'pvalue', from: 'L' },
+        { t: 3, type: 'footnote', from: 'R' }, { t: 3.2, type: 'footnote', from: 'L' },
+        { t: 5, type: 'typo', from: 'L' }, { t: 7, type: 'pvalue', from: 'R' },
       ] },
     ],
     postdocs: [
-      { x: 555, y: 140, gives: 'p200', hair: '#2a2a2a' },
-      { x: 1145, y: 175, gives: 'ppe', hair: '#e8c35a' },
-      { x: 1715, y: 145, gives: 'p1000', hair: '#c9552e' },
+      { x: 640, y: 140, gives: 'p200', hair: '#2a2a2a' },
+      { x: 2240, y: 145, gives: 'ppe', hair: '#e8c35a' },
+      { x: 3740, y: 145, gives: 'p1000', hair: '#c9552e' },
     ],
     checkpoints: [
-      { x: 60, id: 'summary' }, { x: 720, id: 'lit' }, { x: 1320, id: 'archive' },
-      { x: 1860, id: 'boss6', gate: true, supplies: [{ type: 'ppe', x: 1790 }, { type: 'abx', x: 1820 }, { type: 'p1000', x: 1850 }, { type: 'bomb', x: 1880 }] },
+      { x: 60, id: 'summary' }, { x: 1550, id: 'lit' }, { x: 3050, id: 'archive' },
+      { x: 4560, id: 'boss6', gate: true, supplies: [{ type: 'ppe', x: 4490 }, { type: 'abx', x: 4520 }, { type: 'p1000', x: 4550 }, { type: 'bomb', x: 4580 }] },
     ],
     profSpots: [
-      { id: 'r0', trig: 0, x: 200, max: 0, wait: 1.5, say: ['I REMAIN UNCONVINCED!'] },
-      { id: 'r1', enc: 'r1', x: 480, first: 2, every: 3.5, max: 3, say: ['THIS WAS DONE IN 1974.', 'N IS TOO SMALL.', 'WHY NOT ZEBRAFISH?'] },
-      { id: 'r2', trig: 780, x: 960, first: 0.8, every: 2.2, max: 2, say: ['THE ENGLISH NEEDS WORK!', 'PLEASE CITE ME!'] },
-      { id: 'r3', enc: 'r3', x: 1680, first: 2, every: 3.5, max: 5, say: ['LACKS NOVELTY!', 'FATAL FLAW!', 'I WOULD ALSO LIKE TO SEE...'], bye: '...I WILL RAISE MY SCORE.' },
+      { id: 'r0', trig: 0, x: 230, max: 0, wait: 1.5, say: ['I REMAIN UNCONVINCED!'] },
+      { id: 'r1', enc: 'r1', x: 1180, first: 2, every: 3.5, max: 3, say: ['THIS WAS DONE IN 1974.', 'N IS TOO SMALL.', 'WHY NOT ZEBRAFISH?'] },
+      { id: 'r2', trig: 1700, x: 2460, first: 0.8, every: 2.2, max: 2, say: ['THE ENGLISH NEEDS WORK!', 'PLEASE CITE ME!'] },
+      { id: 'r3', enc: 'r3', x: 3880, first: 2, every: 3.5, max: 5, say: ['LACKS NOVELTY!', 'FATAL FLAW!', 'I WOULD ALSO LIKE TO SEE...'], bye: '...I WILL RAISE MY SCORE.' },
     ],
     items: [
-      { type: 'p20', x: 160 }, { type: 'abx', x: 540, on: 140 }, { type: 'p20', x: 900, on: 180 },
-      { type: 'bleach', x: 1500, on: 185 }, { type: 'gtc', x: 1540, on: 185 }, { type: 'p200', x: 1705, on: 145 },
+      { type: 'p20', x: 160 }, { type: 'abx', x: 620, on: 140 }, { type: 'p20', x: 1820, on: 180 },
+      { type: 'bleach', x: 2620, on: 180 }, { type: 'gtc', x: 2660, on: 180 }, { type: 'p200', x: 3720, on: 145 },
+      { type: 'p1000', x: 4220, on: 180 },
     ],
-    hints: [],
-    arena: { x0: 1900, trig: 1970, homeX: 2304, lungeX: 2162, driftMin: 2284, driftMax: 2320, vialX: 2187, hatchX: 2160 } },
+    hints: [{ id: 'typo', x: 300 }, { id: 'footnote', x: 480 }, { id: 'pvalue', x: 750 }, { id: 'cite', x: 4700 }],
+    arena: { x0: 4600, trig: 4670, homeX: 5400, lungeX: 5200, driftMin: 5250, driftMax: 5450, vialX: 5300, dropX: 4670 } },
 ];
 // Two campaigns share LEVELS. camp is the active one; its levels array is absolute indices into LEVELS.
 const CAMPAIGNS = [
@@ -1237,6 +1281,16 @@ function buildTxt() {
     steam: 'AUTOCLAVE BLAST: STAY OFF THE FLOOR WHEN THE LAMP BLINKS.',
     gust:  'WIND GUSTS: WATCH THE WIND SOCK BEFORE YOU JUMP.',
     shield:'BIOFILM SHIELD: USE THE ANTIBIOTIC GUN OR A BLEACH BOMB.',
+    spinner: 'LOADING WHEEL: SHOOT IT WHILE IT ROLLS. BUFFERING BLOCKS SHOTS.',
+    stapler: 'STAPLER: WAIT FOR THE JAW, THEN DODGE THE SPREAD. STAPLES ARE SHOOTABLE.',
+    redtape: 'RED TAPE: AVOID THE STRAND OR JUMP TWICE TO UNTANGLE.',
+    comment: 'MARGIN COMMENT: JUMP TWICE TO SHAKE IT OFF.',
+    pointer: 'LASER POINTER: MOVE OFF THE DOT BEFORE IT LOCKS.',
+    scorecard:'SCORECARD: FRONTAL SHOTS PLINK. HIT IT FROM BEHIND, ABOVE, OR WITH A BOMB.',
+    typo:    'TYPO WORM: WAIT FOR IT TO POP UP, THEN SHOOT.',
+    footnote:'FOOTNOTES: ONE HIT EACH. SWARMS HOME IN SLOWLY.',
+    pvalue:  'P-VALUE: ONLY VULNERABLE WHILE IT READS P < 0.05 (GREEN).',
+    cite:    'SHOOT A CITATION TO REBUT IT. REBUTTALS HURT REVIEWER 2.',
   };
 }
 // After any change to binds. Whatever is physically held is let go, so no key sticks to an action it has left.
@@ -1439,7 +1493,13 @@ function makePlayer(x) {
     x, y: FLOOR, vx: 0, vy: 0, facing: 1, aimDown: false, elev: 0,
     onGround: true, onPlat: false, coyote: 0, drop: 0, tier: 0,
     fireCd: 0, weapon: 'p10', ppe: ppeMax, inv: 0, sq: 0, run: 0,   // weapon mirrors kit.sel for drawNinja
+    slowT: 0, jumpsNeeded: 0,                        // TANGLED / latched: halves run until two jumps
   };
+}
+function tanglePlayer(why = 'TANGLED!') {
+  const p = player;
+  if (p.slowT <= 0) floater(p.x, p.y - 36, why, '#ff6b78');
+  p.slowT = SLOW_T; p.jumpsNeeded = 2;
 }
 const makeIcicles = () => ICICLES.map(x => ({ x, y: 14, st: 0, t: 0, vy: 0 }));   // st: 0 hang, 1 shake, 2 fall, 3 gone
 // The Tenure Track. mode: wait | intro | idle | open | volley | lob | rain | lunge | fog | break | dead.
@@ -1845,6 +1905,41 @@ function spawnEnemy(type, x, o = {}) {
     e = { type, x, y: base, base, vx: (o.dir || -1) * PIGEON.cruise, home: o.home ?? null, r: PIGEON.r, hp: PIGEON.hp,
           mode: 'cruise', t: rand(0, 6), cd: rand(1, 2), m: 0, dir: o.dir || -1, flash: 0 };
     enemies.push(e);
+  } else if (type === 'spinner') {
+    e = { type, x, y: FLOOR, r: SPINNER.r, hp: SPINNER.hp, mode: 'roll', t: SPINNER.rollT, dir: o.dir || -1, spin: 0, flash: 0, vy: 0 };
+    enemies.push(e);
+  } else if (type === 'stapler') {
+    e = { type, x, y: FLOOR, r: STAPLER.r, hp: STAPLER.hp, mode: 'walk', t: rand(0.4, 1), dir: o.dir || -1, sq: 0, flash: 0, vy: 0 };
+    enemies.push(e);
+  } else if (type === 'redtape') {
+    const base = o.base ?? rand(50, 80);
+    e = { type, x, y: base, base, vx: (o.dir || -1) * REDTAPE.cruise, home: o.home ?? x, r: REDTAPE.r, hp: REDTAPE.hp,
+          mode: 'cruise', t: 0, cd: rand(1, 2), flash: 0, strand: null, dropped: false };
+    enemies.push(e);
+  } else if (type === 'comment') {
+    const base = o.base ?? rand(50, 90);
+    e = { type, x, y: base, base, vx: (o.dir || -1) * COMMENT.cruise, r: COMMENT.r, hp: COMMENT.hp,
+          mode: 'fly', t: 0, cd: rand(0.8, 1.6), flash: 0 };
+    enemies.push(e);
+  } else if (type === 'pointer') {
+    const base = o.base ?? rand(40, 60);
+    e = { type, x, y: base, base, vx: (o.dir || -1) * POINTER.cruise, home: o.home ?? x, r: POINTER.r, hp: POINTER.hp,
+          mode: 'sweep', t: 0, cd: 0, dotX: x, lockX: x, flash: 0 };
+    enemies.push(e);
+  } else if (type === 'scorecard') {
+    e = { type, x, y: o.y ?? FLOOR, r: SCORECARD.r, hp: SCORECARD.hp, mode: 'walk', t: rand(0.5, 1.2), dir: o.dir || -1,
+          num: 1 + Math.floor(rand(0, 5)), sq: 0, flash: 0, vy: 0 };
+    enemies.push(e);
+  } else if (type === 'typo') {
+    e = { type, x, y: FLOOR + 6, r: TYPO.r, hp: TYPO.hp, mode: 'burrow', t: TYPO.burrowT, tx: x, flash: 0 };
+    enemies.push(e);
+  } else if (type === 'footnote') {
+    e = { type, x, y: o.y ?? rand(50, 120), r: FOOTNOTE.r, hp: FOOTNOTE.hp, num: o.num || (1 + Math.floor(rand(0, 9))), flash: 0 };
+    enemies.push(e);
+  } else if (type === 'pvalue') {
+    const base = o.base ?? rand(70, 110);
+    e = { type, x, y: base, base, home: x, r: PVALUE.r, hp: PVALUE.hp, t: 0, flipAt: PVALUE.flipT, sig: false, cd: rand(0.5, 1.2), flash: 0 };
+    enemies.push(e);
   } else {
     e = { type: 'phage', x, y: FLOOR, vx: 0, vy: 0, r: PHAGE.r, hp: PHAGE.hp, mode: 'walk', t: 0, cd: rand(0.5, 1.1),
           dir: o.dir || -1, burst: o.burst || 1, pend: 0, tick: false, onGround: true, onPlat: false, flash: 0 };
@@ -1904,7 +1999,9 @@ function moveBody(b, dt) {
 }
 const centre = e => e.type === 'blob' ? { x: e.x, y: e.y - e.r } : e.type === 'rod' ? { x: e.x, y: e.y - 7 }
   : e.type === 'phage' ? { x: e.x, y: e.y - 17 } : e.type === 'rat' ? { x: e.x, y: e.y - 6 }
-  : e.type === 'biofilm' ? { x: e.x, y: e.y - 3 } : e.type === 'taq' ? { x: e.x, y: e.y - 8 } : { x: e.x, y: e.y };
+  : e.type === 'biofilm' ? { x: e.x, y: e.y - 3 } : e.type === 'taq' ? { x: e.x, y: e.y - 8 }
+  : e.type === 'stapler' || e.type === 'spinner' || e.type === 'scorecard' ? { x: e.x, y: e.y - 8 }
+  : e.type === 'typo' ? { x: e.x, y: e.y - 6 } : { x: e.x, y: e.y };
 // true when a thing spanning [x, x + w] is on or near the screen
 const vis = (x, w = 0) => x + w > camX - 40 && x < camX + W + 40;
 
@@ -1952,6 +2049,15 @@ const ENEMY = {
   biofilm: { col: '#5f8f2a', n: 14, score: 'biofilm', upd: updateBiofilm },
   taq:   { col: '#ffb347', n: 14, score: 'taq',    upd: updateTaq, col2: '#ffffff', say: 'DENATURED', sayCol: '#ffffff' },
   pigeon: { col: '#8d99c4', n: 12, score: 'pigeon', upd: updatePigeon, col2: '#9df06a' },
+  spinner: { col: '#5ae6ff', n: 12, score: 'spinner', upd: updateSpinner },
+  stapler: { col: '#ff6b78', n: 12, score: 'stapler', upd: updateStapler },
+  redtape: { col: '#e0283c', n: 12, score: 'redtape', upd: updateRedtape, col2: '#fff6e8' },
+  comment: { col: '#fff6e8', n: 10, score: 'comment', upd: updateComment, col2: '#e0283c' },
+  pointer: { col: '#ff4d5e', n: 12, score: 'pointer', upd: updatePointer },
+  scorecard: { col: '#fff6e8', n: 14, score: 'scorecard', upd: updateScorecard, col2: '#e0283c' },
+  typo: { col: '#e0283c', n: 10, score: 'typo', upd: updateTypo },
+  footnote: { col: '#e0283c', n: 6, score: 'footnote', upd: updateFootnote },
+  pvalue: { col: '#7dff5a', n: 14, score: 'pvalue', upd: updatePvalue, col2: '#fff6e8' },
 };
 // split is false when the kill is a clean up (a pit, a boss phase break): no children, no loot.
 function killEnemy(e, split = true) {
@@ -1995,6 +2101,27 @@ const within = (e, x, y, r) => { const c = centre(e); return Math.hypot(c.x - x,
 // Returns true if damage was applied: resistant cells only take the antibiotic, a blast, gas or a hazard.
 function hitEnemy(e, dmg, src) {
   if (e.hp <= 0) return false;
+  if (e.type === 'spinner' && e.mode === 'buffer' && src !== 'blast' && src !== 'gas' && src !== 'hazard') {
+    if (e.plinkT <= 0) { e.plinkT = 0.8; floater(e.x, e.y - 22, 'BUFFERING...', '#5ae6ff'); sfx.plink(); }
+    e.ring = 0.15; return false;
+  }
+  if (e.type === 'typo' && e.mode !== 'up' && src !== 'blast' && src !== 'gas' && src !== 'hazard') {
+    plink(e); floater(e.x, e.y - 16, 'UNDERGROUND', '#e0283c'); return false;
+  }
+  if (e.type === 'pvalue' && !e.sig && src !== 'blast' && src !== 'gas' && src !== 'hazard') {
+    if (e.plinkT <= 0) { e.plinkT = 1; floater(e.x, e.y - 18, 'NOT SIGNIFICANT', '#ff6b78'); sfx.plink(); }
+    e.ring = 0.15; return false;
+  }
+  if (e.type === 'scorecard' && e.mode === 'block' && src !== 'blast' && src !== 'gas' && src !== 'hazard') {
+    // frontal shots plink; from behind, above, or bombs still work
+    const fromFront = (src === 'tip' || src === 'spray' || src === 'missile' || src === 'abx');
+    const behind = Math.sign(player.x - e.x) === -(e.dir || 1);
+    const above = player.y < e.y - 20 && player.aimDown;
+    if (fromFront && !behind && !above) {
+      if (e.plinkT <= 0) { e.plinkT = 1; floater(e.x, e.y - 22, 'STRONGLY DISAGREE', '#e0283c'); sfx.plink(); }
+      e.ring = 0.15; return false;
+    }
+  }
   if (src === 'abx') {
     if (e.type === 'phage') {
       // antibiotics do nothing to a virus
@@ -2077,7 +2204,9 @@ function updatePlayer(dt) {
   const p = player;
   const live = boss.mode !== 'intro';   // input is frozen while the boss makes his entrance
   const move = live ? (keys.right ? 1 : 0) - (keys.left ? 1 : 0) : 0;
-  p.vx = move * RUN;
+  p.slowT = Math.max(0, p.slowT - dt);
+  const speed = p.slowT > 0 ? RUN * 0.5 : RUN;
+  p.vx = move * speed;
   if (windAt(p.x) === 2) p.vx += p.onGround ? WIND.ground : WIND.air;   // a gust: it leans on her, hardest in the air
   if (move) { p.facing = move; p.run += dt * 14; }
   // down aims at the floor from a platform or in the air. On the plain floor it does nothing.
@@ -2090,7 +2219,10 @@ function updatePlayer(dt) {
   p.coyote = p.onGround ? COYOTE : p.coyote - dt;
   if (live && jumpBuf > 0 && p.coyote > 0) {
     if (keys.down && p.onPlat) p.drop = 0.22;
-    else { p.vy = -JUMP; p.sq = 0.28; sfx.jump(); }
+    else {
+      p.vy = -JUMP; p.sq = 0.28; sfx.jump();
+      if (p.jumpsNeeded > 0 && --p.jumpsNeeded <= 0) { p.slowT = 0; floater(p.x, p.y - 36, 'FREE!', '#7dff5a'); }
+    }
     jumpBuf = 0; p.coyote = 0;
   }
   if (!keys.jump && p.vy < -JUMP_CUT) p.vy = -JUMP_CUT;
@@ -2302,7 +2434,7 @@ const entryX = left => left ? camX - ENC.side : camX + W + ENC.side;
 // The side a lock spawn comes in from. A floor walker whose entry is over a pit would drop out of the fight unseen,
 // so it comes in from the other side instead.
 function entryLeft(sp) {
-  const left = sp.from === 'L', flier = sp.type === 'puff' || sp.type === 'pigeon';
+  const left = sp.from === 'L', flier = sp.type === 'puff' || sp.type === 'pigeon' || sp.type === 'redtape' || sp.type === 'comment' || sp.type === 'pointer' || sp.type === 'footnote' || sp.type === 'pvalue';
   const pit = x => PITS.some(q => x > q.x - 2 && x < q.x + q.w + 2);
   return !flier && pit(entryX(left)) && !pit(entryX(!left)) ? !left : left;
 }
@@ -2312,12 +2444,16 @@ function jetPhase(j) {
   const c = (time + j.phase) % JET.period;
   return c >= JET.period - JET.on ? 2 : c >= JET.period - JET.on - JET.warn ? 1 : 0;
 }
+// toner / coffee jets reuse the steam timing; only the draw tint differs
 // On Level 3 the icicles are bound theses falling down the stairwell: same rules, paper instead of ice.
 function shatterIcicle(ic) {
-  const thesis = L.icicleLook === 'thesis';
+  const paper = L.icicleLook === 'thesis' || L.icicleLook === 'journal';
   ic.st = 3;
-  burst(ic.x, Math.min(ic.y + 14, FLOOR), thesis ? '#fff6e8' : '#ffffff', 8, 70);
-  if (thesis) tone(2400, 1200, 0.08, 'triangle', 0.03); else sfx.glass();
+  burst(ic.x, Math.min(ic.y + 14, FLOOR), paper ? '#fff6e8' : '#ffffff', 8, 70);
+  if (paper) {
+    if (L.icicleLook === 'journal') floater(ic.x, ic.y, 'VOL. ' + (1 + Math.floor(rand(0, 99))), '#fff6e8');
+    tone(2400, 1200, 0.08, 'triangle', 0.03);
+  } else sfx.glass();
 }
 // Sewer surge. 0 off, 1 warning, 2 on.
 function flushPhase(f) {
@@ -2333,7 +2469,7 @@ function updateFlushes(dt) {
     if (c >= onAt && c - dt < onAt) {
       // the first rush knocks back whatever stands on the floor. Resistant cells and fliers shrug it off.
       for (const e of enemies.slice()) {
-        if (e.hp <= 0 || e.res || e.type === 'puff' || e.type === 'biofilm' || e.y < FLOOR - 1 || e.x <= f.x || e.x >= f.x + f.w) continue;
+        if (e.hp <= 0 || e.res || e.type === 'puff' || e.type === 'biofilm' || e.type === 'redtape' || e.type === 'comment' || e.type === 'pointer' || e.type === 'footnote' || e.type === 'pvalue' || e.type === 'typo' || e.y < FLOOR - 1 || e.x <= f.x || e.x >= f.x + f.w) continue;
         e.x = Math.max(f.x + 1, e.x - FLUSH.push);
         hitEnemy(e, FLUSH.dmg, 'hazard');
       }
@@ -2448,6 +2584,842 @@ function updateOldMan(dt) {
   }
 }
 
+// ---------- RESUBMISSION enemies ----------
+const SPINNER_CAP = 3, FOOTNOTE_CAP = 6;
+
+function updateSpinner(e, dt) {
+  const p = player;
+  e.t -= dt;
+  if (e.mode === 'roll') {
+    e.x += e.dir * SPINNER.roll * dt;
+    e.spin = (e.spin || 0) + dt * 14;
+    if (e.y > FLOOR || inPit(e.x)) { e.vy += GRAV * dt; e.y += e.vy * dt; return; }
+    e.y = FLOOR;
+    if (e.t <= 0) { e.mode = 'buffer'; e.t = SPINNER.bufferT; e.vx = 0; floater(e.x, e.y - 22, 'BUFFERING...', '#5ae6ff'); }
+  } else {
+    e.spin = (e.spin || 0) + dt * 2;
+    if (e.t <= 0) { e.mode = 'roll'; e.t = SPINNER.rollT; e.dir = Math.sign(p.x - e.x) || e.dir; }
+  }
+  if (e.enc) e.x = clamp(e.x, camX + e.r, camX + W - e.r);
+}
+function updateStapler(e, dt) {
+  const p = player;
+  e.sq *= Math.pow(0.001, dt);
+  if (e.y > FLOOR || inPit(e.x)) { e.vy += GRAV * dt; e.y += e.vy * dt; return; }
+  e.y = FLOOR;
+  if (e.mode === 'walk') {
+    e.dir = Math.sign(p.x - e.x) || e.dir;
+    e.x += e.dir * STAPLER.walk * dt;
+    e.t -= dt;
+    if (e.t <= 0 && Math.abs(p.x - e.x) < 160) { e.mode = 'tel'; e.t = STAPLER.telT; tone(300, 600, STAPLER.telT, 'sine', 0.03); }
+  } else if (e.mode === 'tel') {
+    e.t -= dt;
+    if (e.t <= 0) {
+      for (let k = -1; k <= 1; k++) shots.push({ kind: 'staple', x: e.x + e.dir * 10, y: e.y - 10, vx: e.dir * STAPLER.speed, vy: k * 55, life: 2.2 });
+      sfx.shoot(); e.mode = 'walk'; e.t = STAPLER.cd;
+    }
+  }
+  if (e.enc) e.x = clamp(e.x, camX + e.r, camX + W - e.r);
+}
+function updateRedtape(e, dt) {
+  const p = player;
+  e.t += dt;
+  if (e.mode === 'cruise') {
+    e.x += e.vx * dt;
+    e.y = e.base + Math.sin(e.t * 2) * 8;
+    if (e.home != null) { if (e.x < e.home - 60 && e.vx < 0) e.vx = -e.vx; if (e.x > e.home + 60 && e.vx > 0) e.vx = -e.vx; }
+    e.cd -= dt;
+    if (e.cd <= 0 && Math.abs(p.x - e.x) < 140) { e.mode = 'drop'; e.t = 0; e.cd = REDTAPE.cd; }
+  } else {
+    e.t += dt;
+    if (e.t >= REDTAPE.dropT && !e.dropped) {
+      e.dropped = true;
+      e.strand = { x: e.x, life: REDTAPE.strandT };
+      tone(200, 80, 0.15, 'sawtooth', 0.04);
+    }
+    if (e.t >= REDTAPE.dropT + 0.4) { e.mode = 'cruise'; e.dropped = false; e.t = 0; }
+  }
+  if (e.strand) {
+    e.strand.life -= dt;
+    if (e.strand.life > 0 && state === 'play' && p.onGround && Math.abs(p.x - e.strand.x) < 14) {
+      tanglePlayer('TANGLED!'); hintFire('redtape'); e.strand.life = 0;
+    }
+    if (e.strand.life <= 0) e.strand = null;
+  }
+}
+function updateComment(e, dt) {
+  const p = player;
+  e.t += dt;
+  if (e.mode === 'fly') {
+    e.x += e.vx * dt;
+    e.y = e.base + Math.sin(e.t * 2.2) * 12;
+    e.cd -= dt;
+    if (e.cd <= 0 && Math.abs(p.x - e.x) < 120) { e.mode = 'dive'; e.t = 0; }
+  } else if (e.mode === 'dive') {
+    const dx = p.x - e.x, dy = p.y - 12 - e.y, d = Math.hypot(dx, dy) || 1;
+    e.x += dx / d * COMMENT.dive * dt; e.y += dy / d * COMMENT.dive * dt;
+    if (Math.hypot(p.x - e.x, p.y - 12 - e.y) < 14) {
+      hurtPlayer(e.x); tanglePlayer('CLARIFY?'); hintFire('comment');
+      e.mode = 'fly'; e.base = rand(50, 90); e.y = e.base; e.cd = 2.2; e.vx = (Math.random() < 0.5 ? -1 : 1) * COMMENT.cruise;
+    }
+    if (e.t > 1.4) { e.mode = 'fly'; e.base = Math.min(e.y, 100); e.cd = 1.6; }
+  }
+}
+function updatePointer(e, dt) {
+  const p = player;
+  e.t += dt;
+  e.x += e.vx * dt;
+  e.y = e.base + Math.sin(e.t * 1.5) * 6;
+  if (e.home != null) { if (e.x < e.home - 70 && e.vx < 0) e.vx = -e.vx; if (e.x > e.home + 70 && e.vx > 0) e.vx = -e.vx; }
+  if (e.mode === 'sweep') {
+    e.dotX = e.x + Math.sin(e.t * 1.8) * POINTER.sweep;
+    if (Math.abs(p.x - e.dotX) < 10 && p.onGround) { e.mode = 'lock'; e.t = 0; e.lockX = p.x; tone(800, 1200, POINTER.lockT, 'sine', 0.03); }
+    e.cd -= dt;
+  } else if (e.mode === 'lock') {
+    if (e.t >= POINTER.lockT) {
+      e.mode = 'beam'; e.t = 0;
+      tone(200, 60, 0.2, 'sawtooth', 0.06);
+    }
+  } else {
+    if (state === 'play' && Math.abs(p.x - e.lockX) < 12) hurtPlayer(e.lockX);
+    if (e.t >= POINTER.beamT) { e.mode = 'sweep'; e.cd = POINTER.cd; e.t = 0; }
+  }
+}
+function updateScorecard(e, dt) {
+  const p = player;
+  e.sq *= Math.pow(0.001, dt);
+  if (e.y > FLOOR || inPit(e.x)) { e.vy += GRAV * dt; e.y += e.vy * dt; return; }
+  e.y = FLOOR;
+  e.dir = Math.sign(p.x - e.x) || e.dir;
+  if (e.mode === 'walk') {
+    e.x += e.dir * SCORECARD.walk * dt;
+    e.t -= dt;
+    if (e.t <= 0 && Math.abs(p.x - e.x) < 150) { e.mode = 'raise'; e.t = SCORECARD.raiseT; }
+  } else if (e.mode === 'raise') {
+    e.t -= dt;
+    if (e.t <= 0) { e.mode = 'block'; e.t = SCORECARD.holdT; }
+  } else {
+    e.t -= dt;
+    if (e.t <= 0) { e.mode = 'walk'; e.t = SCORECARD.cd; }
+  }
+  if (e.enc) e.x = clamp(e.x, camX + e.r, camX + W - e.r);
+}
+function updateTypo(e, dt) {
+  const p = player;
+  if (e.mode === 'burrow') {
+    e.x += (p.x - e.x) * Math.min(1, 2.2 * dt);
+    e.y = FLOOR + 6;
+    e.t -= dt;
+    if (e.t <= 0) { e.mode = 'tel'; e.t = 0.45; e.tx = p.x; tone(160, 320, 0.45, 'sine', 0.04); }
+  } else if (e.mode === 'tel') {
+    e.t -= dt;
+    e.x = e.tx;
+    if (e.t <= 0) { e.mode = 'up'; e.t = TYPO.upT; e.y = FLOOR; sfx.land(); }
+  } else {
+    e.y = FLOOR; e.t -= dt;
+    if (e.t <= 0) { e.mode = 'burrow'; e.t = TYPO.burrowT + rand(0, 0.6); }
+  }
+}
+function updateFootnote(e, dt) {
+  const p = player, dx = p.x - e.x, dy = p.y - 14 - e.y, d = Math.hypot(dx, dy) || 1;
+  e.x += dx / d * FOOTNOTE.home * dt;
+  e.y += dy / d * FOOTNOTE.home * dt;
+  e.y = clamp(e.y, 40, FLOOR - 20);
+}
+function updatePvalue(e, dt) {
+  const p = player;
+  e.t += dt;
+  e.x = e.home + Math.sin(e.t * 1.7) * PVALUE.jitter;
+  e.y = e.base + Math.cos(e.t * 2.1) * 10;
+  if (e.t >= e.flipAt) {
+    e.sig = !e.sig;
+    e.flipAt = e.t + PVALUE.flipT * (e.sig ? 0.7 : 1.2);
+    floater(e.x, e.y - 16, e.sig ? 'p < 0.05' : 'p = 0.051', e.sig ? '#7dff5a' : '#ff6b78');
+  }
+  e.cd -= dt;
+  if (e.cd <= 0 && Math.abs(p.x - e.x) < 180) {
+    shots.push({ kind: 'errbar', x: e.x, y: e.y, vx: Math.sign(p.x - e.x) * PVALUE.dartSpeed, vy: 20, life: 2 });
+    e.cd = PVALUE.dartCd; sfx.shoot();
+  }
+}
+
+function drawSpinner(e) {
+  const c = centre(e);
+  ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(e.spin || 0);
+  for (let i = 0; i < 8; i++) {
+    ctx.rotate(TAU / 8);
+    rr(4, -2, 8, 4, 1.5); paint(e.mode === 'buffer' ? '#5ae6ff' : '#c9d4f5', INK, 1);
+  }
+  circ(0, 0, 4); paint('#1c2240', INK, 1);
+  ctx.restore();
+  if (e.mode === 'buffer') { circ(c.x, c.y, e.r + 3); paint(null, '#5ae6ff', 1.5); }
+}
+function drawStapler(e) {
+  const c = centre(e), open = e.mode === 'tel' ? 1 - e.t / STAPLER.telT : 0;
+  ctx.save(); ctx.translate(c.x, c.y); ctx.scale(e.dir || 1, 1);
+  rr(-10, -4, 18, 10, 2); paint('#ff6b78', INK, 1.2);
+  ctx.save(); ctx.translate(6, -2); ctx.rotate(-open * 0.9);
+  rr(0, -3, 12, 5, 1.5); paint('#c9d4f5', INK, 1);
+  ctx.restore();
+  ctx.restore();
+}
+function drawRedtape(e) {
+  const c = centre(e);
+  rr(c.x - 8, c.y - 6, 16, 12, 3); paint('#e0283c', INK, 1.2);
+  circ(c.x, c.y, 4); paint('#fff6e8', INK, 0.8);
+  if (e.strand) {
+    ctx.globalAlpha = clamp(e.strand.life, 0, 1);
+    rr(e.strand.x - 12, FLOOR - 3, 24, 4, 1); paint('#e0283c', INK, 0.8);
+    ctx.globalAlpha = 1;
+  }
+}
+function drawComment(e) {
+  const c = centre(e);
+  rr(c.x - 12, c.y - 8, 24, 14, 4); paint('#fff6e8', INK, 1.2);
+  text('?', c.x, c.y + 0.5, 8, '#e0283c');
+  ctx.beginPath(); ctx.moveTo(c.x - 4, c.y + 6); ctx.lineTo(c.x, c.y + 12); ctx.lineTo(c.x + 4, c.y + 6); paint('#fff6e8', INK, 1);
+}
+function drawPointer(e) {
+  const c = centre(e);
+  circ(c.x, c.y, 6); paint('#1c2240', INK, 1.2);
+  circ(c.x, c.y, 2.5); paint('#ff4d5e', null);
+  if (e.mode === 'sweep' || e.mode === 'lock') {
+    const x = e.mode === 'lock' ? e.lockX : e.dotX;
+    circ(x, FLOOR - 2, e.mode === 'lock' ? 4 + Math.sin(time * 20) : 3); paint('#ff4d5e', null);
+    ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(x, FLOOR - 2); paint(null, 'rgba(255,60,60,.35)', 1);
+  }
+  if (e.mode === 'beam') {
+    rr(e.lockX - 6, 20, 12, FLOOR - 20, 2); paint('rgba(255,40,60,.55)', '#ff4d5e', 1);
+  }
+}
+function drawScorecard(e) {
+  const c = centre(e), up = e.mode === 'raise' || e.mode === 'block';
+  rr(c.x - 8, c.y - 2, 16, 12, 2); paint('#f0c8a6', INK, 1);
+  ctx.save(); ctx.translate(c.x + (e.dir || 1) * 6, c.y - (up ? 18 : 8)); ctx.rotate((e.dir || 1) * (up ? -0.2 : 0.4));
+  rr(-10, -14, 20, 28, 2); paint('#fff6e8', INK, 1.2);
+  text(String(e.num || 3), 0, 0, 12, e.mode === 'block' ? '#e0283c' : INK);
+  ctx.restore();
+}
+function drawTypo(e) {
+  if (e.mode === 'burrow') {
+    ctx.beginPath();
+    for (let i = 0; i < 5; i++) ctx.lineTo(e.x - 10 + i * 5, FLOOR - 1 + Math.sin(time * 10 + i) * 2);
+    paint(null, '#6a4a3a', 2); return;
+  }
+  if (e.mode === 'tel') {
+    circ(e.tx, FLOOR - 2, 6 + Math.sin(time * 20) * 2); paint('rgba(224,40,60,.4)', '#e0283c', 1); return;
+  }
+  const c = centre(e);
+  ctx.beginPath();
+  ctx.moveTo(c.x - 10, c.y); ctx.quadraticCurveTo(c.x - 4, c.y - 8, c.x, c.y); ctx.quadraticCurveTo(c.x + 4, c.y + 8, c.x + 10, c.y);
+  paint(null, '#e0283c', 2.5);
+}
+function drawFootnote(e) {
+  const c = centre(e);
+  text(String(e.num || 1), c.x, c.y, 9, '#e0283c', 'center', INK);
+}
+function drawPvalue(e) {
+  const c = centre(e), str = e.sig ? 'p < 0.05' : 'p = 0.051';
+  const w = 52;
+  rr(c.x - w / 2, c.y - 8, w, 16, 3); paint(e.sig ? '#c8f7c0' : '#fff6e8', e.sig ? '#1a5a20' : INK, 1.2);
+  text(str, c.x, c.y + 0.5, 6.5, e.sig ? '#1a5a20' : '#e0283c');
+}
+
+// ---------- Boss: THE PORTAL ----------
+const BOSS4 = { hp: 280, p2: 185, p3: 95, breakT: 1.8, introT: 3.4, spinnerCap: 3, muzzle: 40,
+  rows: [218, 164, 138],
+  volley: [{ tel: 0.85, speed: 180 }, { tel: 0.75, speed: 200 }, { tel: 0.7, speed: 220 }], volleyGap: 0.2,
+  modal: { gap: 0.55, speed: 120, n: [2, 3, 4] },
+  upload: { tel: 1.0, speed: 130, w: 44, h: 22 },
+  captcha: { tel: 0.9, lead: 0.6, speed: 240, n: 4, pitch: 70 },
+  openT: 1.5,
+  lunge: { back: 80 } };
+const BOSS4_LOOPS = [
+  [['idle', 0.7], ['modal', 2], ['open', 1.4, true], ['upload', 1], ['open', 1.0], ['spin', 1]],
+  [['idle', 0.5], ['modal', 3], ['open', 1.2, true], ['captcha', 1], ['upload', 1], ['spin', 2], ['open', 1.2, true]],
+  [['idle', 0.35, true], ['modal', 4], ['captcha', 2], ['upload', 2], ['spin', 2], ['open', 1.0, true]],
+];
+const BOSS4_TAUNTS = [
+  ['PDF NOT FLATTENED!', 'FONT BELOW 11 PT!', 'BIOSKETCH EXPIRED!', 'FILE TOO LARGE!'],
+  ['CAPTCHA FAILED!', 'SESSION TIMEOUT!', 'UPLOAD INTERRUPTED!', 'INVALID CHARACTER!'],
+  ['TRY AGAIN LATER!', 'PORTAL CLOSED!', 'DEADLINE PASSED!', 'CONTACT YOUR AO!'],
+];
+const MODAL_STRS = ['PDF NOT FLATTENED', 'FONT BELOW 11 PT', 'BIOSKETCH EXPIRED', 'PAGE LIMIT', 'WRONG TEMPLATE'];
+
+function makePortal(phase = 1) {
+  const hp = [BOSS4.hp, BOSS4.p2, BOSS4.p3][phase - 1];
+  return {
+    active: false, seen: false, dead: false, wreck: false, x: ARENA.homeX, x0: ARENA.homeX, dir: -1, dist: 0,
+    hp, lag: hp, lagT: 0, hitT: 0, phase, mode: 'wait', t: 0, step: -1, n: 0, sub: 0,
+    open: 0, row: 0, flash: 0, say: '', sayT: 0, taunt: 0, progress: 0, timeout: 0, cols: [],
+    om: { arm: 0, flinch: 0 }, prof: null, vial: null,
+  };
+}
+function portalNext() {
+  const b = boss, loop = BOSS4_LOOPS[b.phase - 1];
+  b.step = (b.step + 1) % loop.length;
+  const st = loop[b.step];
+  b.mode = st[0]; b.n = st[1] || 1; b.t = 0; b.sub = 0;
+  if (st[2]) { const T = BOSS4_TAUNTS[b.phase - 1]; bossSay(T[b.taunt++ % T.length]); }
+  if (b.mode === 'upload') tone(200, 400, BOSS4.upload.tel, 'sine', 0.03);
+  if (b.mode === 'captcha') { b.cols = []; tone(300, 900, BOSS4.captcha.tel, 'sawtooth', 0.02); }
+}
+function portalBreak() {
+  const b = boss, last = b.phase === 2;
+  bossBreak(last ? 'SESSION TIMEOUT!' : 'UPLOAD FAILED!', last && player.ppe < ppeMax ? 'ppe' : 'ethanol');
+}
+function portalDown() { bossDown('SUBMISSION RECEIVED'); }
+const inPortalBox = (x, y, r = 0) => x > boss.x - 50 - r && x < boss.x + 50 + r && y > FLOOR - 120 - r;
+function blastPortal(x, y, r) {
+  const b = boss;
+  if (!b.active || !inPortalBox(x, y, r) || b.mode === 'intro' || b.mode === 'break' || b.mode === 'dead') return false;
+  bossDamage(BOMB.bossDmg); b.flash = 0.06; return true;
+}
+function bulletVsPortal(s) {
+  const b = boss;
+  if (!b.active || !inPortalBox(s.x, s.y)) return false;
+  if (b.mode === 'intro' || b.mode === 'break' || b.mode === 'dead') return true;
+  const crit = b.open > 0.5 && s.y >= FLOOR - 100 && s.y <= FLOOR - 50;
+  bossDamage(s.dmg * (crit ? 2 : 1));
+  bossHitFx(s, crit, ['404!', 'DENIED!', 'RETRY!']);
+  return true;
+}
+function updatePortal(dt, at) {
+  const b = boss, p = player, C = BOSS4;
+  if (b.mode === 'dead') {
+    // walk-out exit like Peer Review once the rack powers down
+    p.inv = Math.max(p.inv, 0.1);
+    p.x = clamp(p.x, ARENA.x0 + 8, b.wreck ? WORLD_W - 20 : b.x - 50);
+    if (b.t < 2.2) {
+      shake = Math.max(shake, 0.12);
+      if (Math.floor(b.t / 0.15) > Math.floor((b.t - dt) / 0.15)) {
+        burst(b.x + rand(-30, 30), FLOOR - rand(20, 100), '#5ae6ff', 10, 100); sfx.pop();
+      }
+    }
+    if (at(2.2)) { b.wreck = true; shake = 0.4; floater(b.x - 40, FLOOR - 90, 'SUBMISSION RECEIVED', '#7dff5a'); sfx.chime(); }
+    if (b.wreck && p.x >= (ARENA.exitX || WORLD_W - 40)) startOutro();
+    return;
+  }
+  if (b.mode !== 'intro' && b.mode !== 'break' && bossPhaseCheck()) return;
+  const m = b.mode;
+  const wantOpen = m === 'open' || m === 'break' || (m === 'intro' && b.t > 1.2);
+  b.open = clamp(b.open + (wantOpen ? dt : -dt) / 0.25, 0, 1);
+  if (b.phase === 3) b.timeout = (b.timeout || 30) - dt;
+
+  if (m === 'intro') {
+    if (at(0.5)) bossSay('UPLOAD WINDOW OPEN.', 1.2);
+    if (at(1.8)) bossSay('SUBMIT OR PERISH!', 1.2);
+    if (b.t >= C.introT) portalNext();
+  } else if (m === 'idle' || m === 'open') {
+    if (b.t >= b.n) portalNext();
+  } else if (m === 'modal') {
+    while (b.sub < b.n && b.t >= b.sub * C.modal.gap) {
+      const row = C.rows[Math.floor(rand(0, 3))];
+      shots.push({ kind: 'modal', str: MODAL_STRS[b.sub % MODAL_STRS.length], x: b.x - 40, y: row, vx: -C.modal.speed, vy: 0, life: 4, hw: 40, hh: 9 });
+      b.sub++; sfx.toss();
+    }
+    if (b.t >= (b.n - 1) * C.modal.gap + 1.0) portalNext();
+  } else if (m === 'upload') {
+    b.progress = clamp(b.t / C.upload.tel, 0, 1);
+    if (at(C.upload.tel)) {
+      waves.push({ x: b.x - 40, speed: C.upload.speed, w: C.upload.w, h: C.upload.h, col: '#5ae6ff', ol: '#1a3a60' });
+      sfx.land();
+    }
+    if (b.t >= C.upload.tel + 1.2) portalNext();
+  } else if (m === 'captcha') {
+    const R = C.captcha;
+    if (at(R.tel)) {
+      for (let k = 0; k < R.n; k++) b.cols.push({ x: ARENA.x0 + 40 + k * R.pitch + rand(0, 20), t: -k * 0.1, fired: false });
+    }
+    for (const c of b.cols) {
+      c.t += dt;
+      if (!c.fired && c.t >= R.lead) { c.fired = true; shots.push({ kind: 'tube', x: c.x, y: -12, vx: 0, vy: R.speed, life: 3 }); }
+    }
+    b.cols = b.cols.filter(c => c.t < R.lead + 1);
+    if (b.t >= R.tel + R.lead + 1.0) portalNext();
+  } else if (m === 'spin') {
+    while (b.sub < b.n && enemies.filter(e => e.type === 'spinner').length < C.spinnerCap) {
+      spawnEnemy('spinner', ARENA.x0 + 60 + rand(0, 80), { enc: true, dir: 1 }); b.sub++;
+    }
+    if (b.t >= 1.2) portalNext();
+  } else if (m === 'break') {
+    if (b.t >= C.breakT) { b.phase++; b.step = -1; portalNext(); }
+  }
+
+  b.x += clamp(ARENA.homeX - b.x, -C.lunge.back * dt, C.lunge.back * dt);
+  p.x = clamp(p.x, ARENA.x0 + 8, b.x - 48);
+  for (const e of enemies) if (e.x > b.x - 48) e.x = b.x - 48;
+}
+function drawPortal(b) {
+  const x = b.x, flash = b.flash > 0;
+  rr(x - 42, 110, 84, FLOOR - 110, 4); paint(vgrad(110, FLOOR, flash ? '#8ab4d4' : '#4a6a8a', '#1a2a40'), INK, 1.5);
+  for (let y = 120; y < FLOOR - 10; y += 10) {
+    circ(x - 28, y, 1.5); paint((Math.floor(time * 6) + y) % 3 ? '#7dff5a' : '#ff4d5e', null);
+    circ(x + 28, y, 1.5); paint('#5ae6ff', null);
+  }
+  rr(x - 30, 130, 60, 44, 3); paint('#0c1020', INK, 1.2);
+  const bar = b.mode === 'upload' ? b.progress : (1 - b.hp / b.hpMax);
+  rr(x - 24, 148, 48 * bar, 8, 2); paint(b.open > 0.5 ? '#7dff5a' : '#5ae6ff', null);
+  text(b.open > 0.5 ? 'UPLOAD' : 'BUSY', x, 140, 6, '#c9d4f5');
+  // CRT face
+  circ(x - 10, 168, 3); paint('#5ae6ff', null); circ(x + 10, 168, 3); paint('#5ae6ff', null);
+  rr(x - 8, 176, 16, 3, 1); paint('#8494bd', null);
+  if (b.sayT > 0) bubble(b.say, x - 20, 100, '#e0283c');
+}
+function drawPortalFx(b) {}
+function drawPortalHud(b) {
+  if (b.phase === 3 && b.timeout > 0) text('SESSION ' + Math.ceil(Math.max(0, b.timeout)) + 's', W / 2, 48, 8, '#ff6b78', 'center', INK);
+}
+
+// ---------- Boss: THE PANEL ----------
+const BOSS5 = { hp: 300, p2: 200, p3: 100, breakT: 1.8, introT: 3.4, abxMult: 2,
+  spit: [{ tel: 0.85, speed: 140 }, { tel: 0.8, speed: 155 }, { tel: 0.75, speed: 170 }],
+  lob: { wind: 0.5, gap: 0.5, flight: 1.1 },
+  wave: { tel: 1.2, speed: 130, w: 36, h: 22 },
+  paddle: { tel: 0.9, lead: 0.55, speed: 220, n: 4, pitch: 72 },
+  sleepT: 2.4, wakeT: 1.6 };
+const BOSS5_LOOPS = [
+  [['idle', 0.7], ['planes', 2], ['open', 1.4, true], ['gavel', 1], ['doze', 1], ['open', 1.0]],
+  [['idle', 0.5], ['planes', 3], ['paddles', 1], ['open', 1.2, true], ['gavel', 1], ['doze', 1], ['open', 1.2, true]],
+  [['idle', 0.35, true], ['gavel', 2], ['paddles', 2], ['planes', 3], ['doze', 1], ['open', 1.0, true]],
+];
+const BOSS5_TAUNTS = [
+  ['LOOKS GREAT!', 'MINOR TYPOS.', 'NICE FIGURES!', 'DID NOT READ IT.'],
+  ['WHERE IS THE MOUSE MODEL?', 'ADD TWELVE EXPERIMENTS.', 'CITE MY PAPERS.', 'STRONGLY DISAGREE.'],
+  ['OUT OF SCOPE!', 'FUNDABLE... PENDING.', 'I HAVE CONCERNS.', 'COUNCIL WILL DECIDE.'],
+];
+
+function panelHeads() {
+  const base = ARENA.bodyX || ARENA.homeX;
+  return [
+    { id: 'R1', x: base - 50, y: 212, r: 13, label: 'R1' },
+    { id: 'CH', x: base, y: 200, r: 15, label: 'CHAIR' },
+    { id: 'R3', x: base + 50, y: 212, r: 13, label: 'R3' },
+  ];
+}
+function makePanel(phase = 1) {
+  const hp = [BOSS5.hp, BOSS5.p2, BOSS5.p3][phase - 1];
+  return {
+    active: false, seen: false, dead: false, wreck: false, x: ARENA.bodyX || ARENA.homeX,
+    hp, lag: hp, lagT: 0, hitT: 0, phase, mode: 'wait', t: 0, step: -1, n: 0, sub: 0,
+    flash: 0, hitI: 1, say: '', sayT: 0, taunt: 0, plinkT: 0,
+    rise: 0, awake: false, wakeT: 0, pop: [0, 0, 0], cols: [],
+    om: { arm: 0, flinch: 0 }, prof: null, vial: null,
+  };
+}
+function startPanel() {
+  Object.assign(oldMan, { x: ARENA.limX || ARENA.homeX - 80, y: GANTRY_Y, mode: 'stand', spot: null, alpha: 1,
+    doorX: ARENA.bodyX || ARENA.homeX, arm: 0, flinch: 0, sayT: 0 });
+  if (boss.mode !== 'intro') boss.rise = 1;
+}
+function panelHead(i) {
+  const h = panelHeads()[i];
+  return { x: h.x, y: FLOOR - (FLOOR - h.y - Math.sin(time * 2 + i) * 3) * Math.max(0.15, boss.rise), r: h.r, label: h.label };
+}
+const panelUp = i => boss.rise > 0.4 && !boss.pop[i] && (i !== 2 || boss.awake || boss.mode === 'doze');
+function inPanel(x, y) {
+  if (x >= (ARENA.bodyX || ARENA.homeX) - 70 && y >= 120) return true;
+  for (let i = 0; i < 3; i++) { const h = panelHead(i); if (panelUp(i) && Math.hypot(x - h.x, y - h.y) < h.r + 4) return true; }
+  return false;
+}
+function panelNext() {
+  const b = boss, loop = BOSS5_LOOPS[b.phase - 1];
+  b.step = (b.step + 1) % loop.length;
+  const st = loop[b.step];
+  b.mode = st[0]; b.n = st[1] || 1; b.t = 0; b.sub = 0;
+  if (st[2]) { const T = BOSS5_TAUNTS[b.phase - 1]; bossSay(T[b.taunt++ % T.length]); }
+  if (b.mode === 'doze') { b.awake = false; b.wakeT = 0; }
+}
+function panelBreak() {
+  const last = boss.phase === 2;
+  bossBreak(last ? 'FUNDABLE... PENDING COUNCIL.' : 'MAJOR CONCERNS.', last ? 'ppe' : 'ethanol');
+  if (last) boss.pop[0] = 1;
+  else if (boss.phase === 1) boss.pop[2] = 0;
+}
+function panelDown() { bossDown(''); boss.sayT = 0; }
+function blastPanel(x, y, r) {
+  const b = boss;
+  if (!b.active || !inPanel(x, y) || b.mode === 'intro' || b.mode === 'break' || b.mode === 'dead') return false;
+  bossDamage(BOMB.bossDmg); b.flash = 0.06; return true;
+}
+function bulletVsPanel(s) {
+  const b = boss;
+  if (!b.active) return false;
+  for (let i = 0; i < 3; i++) {
+    const h = panelHead(i);
+    if (!panelUp(i) || Math.hypot(s.x - h.x, s.y - h.y) >= h.r + 2) continue;
+    if (b.mode === 'intro' || b.mode === 'break' || b.mode === 'dead') return true;
+    if (i === 2 && !b.awake) {
+      if (b.plinkT <= 0) { b.plinkT = 1; floater(h.x, h.y - 16, 'ZZZ', '#c9d4f5'); sfx.plink(); }
+      // a hit wakes Reviewer 3 for a crit window
+      b.awake = true; b.wakeT = BOSS5.wakeT; bossSay('WHAT? I MISSED THAT.', 1.0);
+      return true;
+    }
+    const crit = i === 2 && b.wakeT > 0;
+    bossDamage(s.dmg * (crit ? 2 : 1));
+    bossHitFx(s, crit, ['ORDER!', 'OVERRULED!', 'NOTED.']);
+    b.hitI = i; return true;
+  }
+  return false;
+}
+function updatePanel(dt, at) {
+  const b = boss, p = player, C = BOSS5;
+  b.plinkT -= dt; b.wakeT = Math.max(0, b.wakeT - dt);
+  if (b.mode === 'dead') {
+    p.inv = Math.max(p.inv, 0.1);
+    p.x = clamp(p.x, ARENA.x0 + 8, b.wreck ? WORLD_W - 20 : (ARENA.limX || b.x - 40));
+    [0.4, 0.9, 1.4].forEach((T, i) => {
+      if (!at(T)) return;
+      const h = panelHead(i); b.pop[i] = 1; burst(h.x, h.y, '#ffe066', 14, 120); sfx.pop();
+      floater(h.x - 10, h.y - 14, i === 1 ? 'ADJOURNED' : 'ACCEPT', '#7dff5a');
+    });
+    if (at(2.2)) { b.wreck = true; shake = 0.45; bossSay('FUNDABLE... PENDING COUNCIL.', 1.6); }
+    if (at(3.4)) bossSay('I HAVE CONCERNS.', 1.4);
+    if (b.wreck && p.x >= (ARENA.exitX || WORLD_W - 40)) startOutro();
+    return;
+  }
+  if (b.mode !== 'intro' && b.mode !== 'break' && bossPhaseCheck()) return;
+  if (b.mode === 'intro') {
+    b.rise = clamp(b.t / 1.4, 0, 1);
+    if (at(0.5)) bossSay('THE PANEL WILL SEE YOU NOW.', 1.3);
+    if (at(2.0)) bossSay('LOOKS GREAT! ...DID NOT READ IT.', 1.3);
+    if (b.t >= C.introT) panelNext();
+  } else if (b.mode === 'idle' || b.mode === 'open') {
+    if (b.t >= b.n) panelNext();
+  } else if (b.mode === 'planes') {
+    while (b.sub < b.n && b.t >= C.lob.wind + b.sub * C.lob.gap) {
+      const h = panelHead(0);
+      shots.push({ kind: 'letter', x: h.x - 8, y: h.y, vx: -85, vy: -40, life: 4, age: 0 });
+      b.sub++; sfx.toss();
+    }
+    if (b.t >= C.lob.wind + (b.n - 1) * C.lob.gap + 0.6) panelNext();
+  } else if (b.mode === 'gavel') {
+    if (at(C.wave.tel)) {
+      waves.push({ x: (ARENA.limX || b.x - 40), speed: C.wave.speed, w: C.wave.w, h: C.wave.h, col: '#ffe066', ol: '#7a5a1a' });
+      shake = 0.25; sfx.land(); bossSay('ORDER!', 0.8);
+    }
+    if (b.t >= C.wave.tel + 1.0) panelNext();
+  } else if (b.mode === 'paddles') {
+    const R = C.paddle;
+    if (at(R.tel)) {
+      for (let k = 0; k < R.n; k++) b.cols.push({ x: ARENA.x0 + 50 + k * R.pitch, t: -k * 0.08, fired: false });
+    }
+    for (const c of b.cols) {
+      c.t += dt;
+      if (!c.fired && c.t >= R.lead) {
+        c.fired = true;
+        spawnEnemy('scorecard', c.x, { enc: true, y: -10 }); // falls in
+      }
+    }
+    b.cols = b.cols.filter(c => c.t < R.lead + 0.8);
+    if (b.t >= R.tel + R.lead + 1.0) panelNext();
+  } else if (b.mode === 'doze') {
+    const h = panelHead(2);
+    if (Math.floor(b.t * 2) > Math.floor((b.t - dt) * 2)) shots.push({ kind: 'ibid', x: h.x - 6, y: h.y - 6, vx: -40 + rand(-20, 20), vy: -10, life: 3, str: 'Z' });
+    if (!b.awake && b.t >= C.sleepT) { b.awake = true; b.wakeT = C.wakeT; bossSay('WHAT? I MISSED THAT.', 1.0); }
+    if (b.t >= C.sleepT + C.wakeT) panelNext();
+  } else if (b.mode === 'break') {
+    if (b.t >= C.breakT) { b.phase++; b.step = -1; panelNext(); }
+  }
+  b.rise = Math.max(b.rise, 0.85);
+  p.x = clamp(p.x, ARENA.x0 + 8, ARENA.limX || b.x - 40);
+}
+function drawPanel(b) {
+  const base = ARENA.bodyX || ARENA.homeX;
+  rr(base - 80, 198, 160, 14, 3); paint('#5a4a3a', INK, 1.2);
+  for (let i = 0; i < 3; i++) {
+    if (b.pop[i]) continue;
+    const h = panelHead(i);
+    circ(h.x, h.y, h.r); paint(b.flash > 0 && b.hitI === i ? '#fff6e8' : '#f0c8a6', INK, 1.2);
+    rr(h.x - 10, h.y + 8, 20, 16, 3); paint('#3a3550', INK, 1);
+    if (i === 2 && !b.awake) text('z', h.x + 10, h.y - 10, 7, '#c9d4f5');
+    else text(panelHeads()[i].label, h.x, h.y + 1, 5, INK);
+  }
+  if (b.sayT > 0) bubble(b.say, base - 10, 110, '#e0283c');
+  // cardigan silhouette in doorway near the end of defeat
+  if (b.wreck && b.t > 3.2) {
+    const x = ARENA.exitX || base + 80;
+    rr(x - 8, FLOOR - 40, 16, 40, 3); paint('#4a3a34', INK, 1);
+    circ(x, FLOOR - 48, 8); paint('#2a2220', INK, 1);
+    text('2', x, FLOOR - 47, 7, '#e0283c');
+  }
+}
+function drawPanelFx(b) {
+  for (const c of b.cols || []) {
+    if (c.t < 0 || c.fired) continue;
+    circ(c.x, 24, 4); paint(null, '#ff4d5e', 1.5);
+  }
+}
+
+// ---------- Boss: REVIEWER 2 ----------
+const BOSS6 = { hp: 380, p2: 250, p3: 125, breakT: 2.0, introT: 3.8, blobCap: 2, muzzle: 70,
+  rows: [218, 168, 124],
+  cite: { wind: 0.6, gap: 0.55, n: [2, 3, 4], speed: [100, 115, 130] },
+  fact: { gap: 0.9, n: [1, 2, 2] },
+  redpen: { tel: 0.9 },
+  tome: { wind: 0.5, flight: 1.1 },
+  shield: { hits: 3, at: 200 },
+  rain: { tel: 0.85, lead: 0.55, speed: 230, n: 4, pitch: 68 },
+  lunge: { back: 100 },
+  volley: [{ tel: 0.9, speed: 170, n: 3, gap: 0.2 }, { tel: 0.85, speed: 190, n: 3, gap: 0.18 }, { tel: 0.8, speed: 210, n: 4, gap: 0.16 }] };
+const BOSS6_LOOPS = [
+  [['idle', 0.7], ['cite', 2], ['open', 1.4, true], ['fact', 1], ['redpen', 1], ['open', 1.0], ['tome', 1]],
+  [['idle', 0.5], ['cite', 3], ['open', 1.2, true], ['minor', 1], ['fact', 2], ['redpen', 1], ['tome', 1], ['open', 1.2, true]],
+  [['idle', 0.35, true], ['cite', 4], ['rain', 1], ['redpen', 2], ['fact', 2], ['minor', 1], ['open', 1.0, true]],
+];
+const BOSS6_TAUNTS = [
+  ['THIS WAS DONE IN 1974.', 'N IS TOO SMALL.', 'WHY NOT ZEBRAFISH?', 'THE ENGLISH NEEDS WORK.'],
+  ['PLEASE CITE (REVIEWER 2, 1994).', 'LACKS NOVELTY!', 'I REMAIN UNCONVINCED.', 'MAJOR CONCERNS.'],
+  ['I WOULD ALSO LIKE TO SEE...', 'ADDITIONAL EXPERIMENTS.', 'FATAL FLAW!', 'RESUBMIT!'],
+];
+const CITE_STRS = ['(Kowalczyk et al., 1971)', 'PROC. BALTIC SOC. MICROBIOL. 4:112', 'SEE REVIEWER 2 (1994)', '(Chen & Chen, 1968)', 'cf. Jabroni, unpublished'];
+const FACT_STRS = ['DID YOU KNOW THE 1983 ISOLATE WAS ALSO BLUE?', 'THE TYPE STRAIN WAS LOST IN A FIRE.', 'ZEBRAFISH CLEARLY SUPERIOR.', 'N=3 IS NOT A REPLICATE.'];
+
+function makeR2(phase = 1) {
+  const hp = [BOSS6.hp, BOSS6.p2, BOSS6.p3][phase - 1];
+  return {
+    active: false, seen: false, dead: false, wreck: false, x: ARENA.homeX, x0: ARENA.homeX, dir: -1, dist: 0,
+    hp, lag: hp, lagT: 0, hitT: 0, phase, mode: 'wait', t: 0, step: -1, n: 0, sub: 0,
+    open: 0, row: 0, flash: 0, say: '', sayT: 0, taunt: 0,
+    shield: phase >= 3 ? BOSS6.shield.hits : 0, rowLine: -1, cols: [], vol: null,
+    om: { arm: 0, flinch: 0 }, prof: null, vial: null, lift: 8,
+  };
+}
+function r2Next() {
+  const b = boss, loop = BOSS6_LOOPS[b.phase - 1];
+  b.step = (b.step + 1) % loop.length;
+  const st = loop[b.step];
+  b.mode = st[0]; b.n = st[1] || 1; b.t = 0; b.sub = 0;
+  if (st[2]) { const T = BOSS6_TAUNTS[b.phase - 1]; bossSay(T[b.taunt++ % T.length]); }
+  if (b.mode === 'redpen') { b.rowLine = player.tier; tone(400, 200, BOSS6.redpen.tel, 'sawtooth', 0.03); }
+  if (b.mode === 'rain') { b.cols = []; tone(200, 800, BOSS6.rain.tel, 'sawtooth', 0.02); }
+  if (b.mode === 'volley') startVolley();
+}
+function r2Break() {
+  const b = boss, last = b.phase === 2;
+  bossBreak(last ? 'I WOULD ALSO LIKE TO SEE...' : 'MAJOR CONCERNS.', last ? 'ppe' : 'abx');
+  if (last) b.shield = BOSS6.shield.hits;
+}
+function r2Down() { bossDown('...I WILL RAISE MY SCORE.'); }
+const inR2Box = (x, y, r = 0) => x > boss.x - 40 - r && x < boss.x + 48 + r && y > FLOOR - 120 - r;
+function blastR2(x, y, r) {
+  const b = boss;
+  if (!b.active || !inR2Box(x, y, r) || b.mode === 'intro' || b.mode === 'break' || b.mode === 'dead') return false;
+  if (b.shield > 0) { b.flash = 0.06; floater(b.x - 20, FLOOR - 100, 'SELF-CITED', '#ff6b78'); sfx.plink(); return true; }
+  bossDamage(BOMB.bossDmg); b.flash = 0.06; return true;
+}
+function bulletVsR2(s) {
+  const b = boss;
+  if (!b.active || !inR2Box(s.x, s.y)) return false;
+  if (b.mode === 'intro' || b.mode === 'break' || b.mode === 'dead') return true;
+  if (b.shield > 0) {
+    if (b.plinkT <= 0) { b.plinkT = 0.8; floater(b.x - 20, FLOOR - 100, 'CITE ME FIRST', '#ff6b78'); sfx.plink(); }
+    return true;
+  }
+  const crit = b.open > 0.5;
+  bossDamage(s.dmg * (crit ? 2 : 1));
+  bossHitFx(s, crit, BOSS6_TAUNTS[0]);
+  return true;
+}
+function updateR2(dt, at) {
+  const b = boss, p = player, C = BOSS6;
+  b.plinkT = (b.plinkT || 0) - dt;
+  if (b.mode === 'dead') { updateDefeat(dt, at); return; }
+  if (b.mode !== 'intro' && b.mode !== 'break' && bossPhaseCheck()) return;
+  const m = b.mode;
+  const wantOpen = m === 'open' || m === 'break' || (m === 'intro' && b.t > 1.5) || m === 'cite';
+  b.open = clamp(b.open + (wantOpen ? dt : -dt) / 0.3, 0, 1);
+  updateVolley(dt);
+
+  if (m === 'intro') {
+    if (at(0.6)) bossSay('I REMAIN UNCONVINCED.', 1.3);
+    if (at(2.0)) bossSay('PLEASE CITE (REVIEWER 2, 1994).', 1.4);
+    if (b.t >= C.introT) r2Next();
+  } else if (m === 'idle' || m === 'open') {
+    if (b.t >= b.n) r2Next();
+  } else if (m === 'cite') {
+    const n = C.cite.n[b.phase - 1], sp = C.cite.speed[b.phase - 1];
+    while (b.sub < n && b.t >= C.cite.wind + b.sub * C.cite.gap) {
+      const str = CITE_STRS[b.sub % CITE_STRS.length];
+      shots.push({ kind: 'cite', str, x: b.x - 30, y: C.rows[b.sub % 3], vx: -sp, vy: 0, life: 5, hw: 40, hh: 8 });
+      b.sub++; sfx.toss(); hintFire('cite');
+    }
+    if (b.t >= C.cite.wind + (n - 1) * C.cite.gap + 0.8) r2Next();
+  } else if (m === 'fact') {
+    while (b.sub < b.n && b.t >= b.sub * C.fact.gap) {
+      shots.push({ kind: 'fact', str: FACT_STRS[b.sub % FACT_STRS.length], x: b.x - 50, y: 100 + rand(0, 60), vx: -55, vy: 0, life: 3.2, hw: 50, hh: 10, rot: 0 });
+      b.sub++; sfx.bah();
+    }
+    if (b.t >= (b.n - 1) * C.fact.gap + 2.0) r2Next();
+  } else if (m === 'redpen') {
+    if (at(C.redpen.tel)) {
+      // strikethrough sweep on the telegraphed row
+      shots.push({ kind: 'tip', x: camX + W + 10, y: C.rows[b.rowLine], vx: -320, vy: 0, life: 2, dmg: 0 });
+      // fake a row hazard: hurt if she is on that tier
+      if (p.tier === b.rowLine) hurtPlayer(p.x + 1);
+      shake = 0.2; tone(600, 100, 0.25, 'sawtooth', 0.05);
+    }
+    if (b.t >= C.redpen.tel + 0.6) r2Next();
+  } else if (m === 'tome') {
+    if (at(C.tome.wind)) {
+      const f = throwFlask(b.x - 10, FLOOR - 90, p.x, FLOOR, C.tome.flight);
+      f.kind = 'glob'; f.pool = true;
+      sfx.toss();
+    }
+    if (b.t >= C.tome.wind + C.tome.flight + 0.3) r2Next();
+  } else if (m === 'minor') {
+    if (enemies.filter(e => e.type === 'footnote').length < FOOTNOTE_CAP) {
+      for (let k = 0; k < 3; k++) spawnEnemy('footnote', b.x - 40 - k * 20, { enc: true, y: 60 + k * 20, num: k + 1 });
+    }
+    if (enemies.filter(e => e.type === 'typo').length < 2) spawnEnemy('typo', ARENA.x0 + 100, { enc: true });
+    if (b.t >= 1.0) r2Next();
+  } else if (m === 'rain') {
+    const R = C.rain;
+    if (at(R.tel)) {
+      for (let k = 0; k < R.n; k++) b.cols.push({ x: ARENA.x0 + 40 + k * R.pitch + rand(0, 24), t: -k * 0.1, fired: false });
+    }
+    for (const c of b.cols) {
+      c.t += dt;
+      if (!c.fired && c.t >= R.lead) {
+        c.fired = true;
+        shots.push({ kind: 'modal', str: 'ADDITIONAL EXPERIMENT', x: c.x, y: -10, vx: 0, vy: R.speed, life: 3, hw: 50, hh: 9 });
+      }
+    }
+    b.cols = b.cols.filter(c => c.t < R.lead + 1);
+    if (b.t >= R.tel + R.lead + 1.0) r2Next();
+  } else if (m === 'volley') {
+    if (!b.vol) { if (++b.sub < b.n) startVolley(0.1); else r2Next(); }
+  } else if (m === 'break') {
+    if (b.t >= C.breakT) { b.phase++; b.step = -1; r2Next(); }
+  }
+
+  if (b.phase >= 2 && m !== 'break' && m !== 'intro') {
+    b.x += b.dir * 22 * dt;
+    if (b.x <= ARENA.driftMin) { b.x = ARENA.driftMin; b.dir = 1; }
+    else if (b.x >= ARENA.driftMax) { b.x = ARENA.driftMax; b.dir = -1; }
+  } else b.x += clamp(ARENA.homeX - b.x, -C.lunge.back * dt, C.lunge.back * dt);
+
+  const lim = b.x - 45;
+  if (p.x > lim) p.x = lim;
+  p.x = Math.max(p.x, ARENA.x0 + 8);
+}
+function drawR2(b) {
+  const x = b.x, y = FLOOR - b.lift;
+  // journal stack
+  for (let i = 0; i < 4; i++) { rr(x - 28 + i * 2, y - 8 - i * 7, 56 - i * 4, 8, 1); paint('#6a4a3a', INK, 1); }
+  // body / cardigan
+  rr(x - 18, y - 70, 36, 55, 6); paint('#5a4a3a', INK, 1.2);
+  rr(x - 14, y - 60, 28, 20, 3); paint('#3a2a28', null);
+  // paper bag head
+  rr(x - 16, y - 98, 32, 30, 4); paint('#fff6e8', INK, 1.2);
+  text('2', x, y - 84, 16, '#e0283c');
+  // red pen
+  ctx.save(); ctx.translate(x - 28, y - 50); ctx.rotate(-0.6);
+  rr(0, -2, 22, 4, 1); paint('#e0283c', INK, 0.8);
+  ctx.restore();
+  if (b.shield > 0) {
+    circ(x, y - 60, 42); paint(null, 'rgba(224,40,60,.55)', 2);
+    text('REVIEWER 2, 1994', x, y - 60, 5, '#e0283c');
+  }
+  if (b.sayT > 0) bubble(b.say, x - 30, y - 110, '#e0283c');
+  if (b.mode === 'redpen' && b.t < BOSS6.redpen.tel) {
+    const y = BOSS6.rows[b.rowLine || 0];
+    ctx.setLineDash([6, 4]);
+    ctx.beginPath(); ctx.moveTo(ARENA.x0 + 8, y); ctx.lineTo(b.x - 40, y); paint(null, '#e0283c', 2);
+    ctx.setLineDash([]);
+  }
+}
+function drawR2Fx(b) {
+  for (const c of b.cols || []) {
+    if (c.t < 0 || c.fired) continue;
+    circ(c.x, 20, 4); paint(null, '#e0283c', 1.5);
+  }
+}
+function drawR2Hud(b) {
+  if (b.shield > 0) text('SELF-CITATION SHIELD  x' + b.shield, W / 2, 48, 7, '#ff6b78', 'center', INK);
+}
+
+// Cutscenes
+const SUBMITTED = {
+  id: 'SUBMITTED', len: 8, skipTo: 7.2,
+  tracks: {
+    nin: [[0, 0], [0.4, 0, 'step'], [2.2, 1, 'io'], [5.5, 1], [7.5, 2, 'lin']],
+    ninY: [[0, 0], [0.4, 0], [2.2, 1, 'io']],
+    dim: [[0, 0], [6.5, 0], [7.8, 1, 'lin']],
+  },
+  caps: [
+    [0.6, 2.4, null, 'SUBMISSION RECEIVED.', 'The portal goes dark.'],
+    [3.0, 5.2, null, 'Somewhere, a study section', 'clears its throat.'],
+  ],
+  cues: [[0.5, () => sfx.chime()], [2.0, () => sfx.land()]],
+  world(v) {},
+  pose(v) {
+    const p = player, u = v.nin;
+    p.x = cs.x0 + Math.min(u, 1) * 80; p.y = FLOOR; p.facing = 1; p.onGround = true; p.vx = u > 0 && u < 1 ? RUN : 0;
+    if (p.vx) p.run += STEP * 14;
+  },
+  done: finishLevel,
+};
+const CONCERNS = {
+  id: 'CONCERNS', len: 9, skipTo: 8.0,
+  tracks: {
+    nin: [[0, 0], [0.4, 0, 'step'], [2.5, 1, 'io'], [6, 1], [8.2, 2, 'lin']],
+    ninY: [[0, 0], [0.4, 0], [2.5, 1, 'io']],
+    dim: [[0, 0], [7.2, 0], [8.6, 1, 'lin']],
+  },
+  caps: [
+    [0.5, 2.6, null, 'FUNDABLE... PENDING COUNCIL.'],
+    [3.2, 6.0, null, 'A cardigan blocks the doorway.', '"I HAVE CONCERNS."'],
+  ],
+  cues: [[0.4, () => sfx.chime()], [3.4, () => sfx.bah()]],
+  world(v) {},
+  pose(v) {
+    const p = player, u = v.nin;
+    p.x = cs.x0 + Math.min(u, 1) * 90; p.y = FLOOR; p.facing = 1; p.onGround = true; p.vx = u > 0 && u < 1 ? RUN : 0;
+    if (p.vx) p.run += STEP * 14;
+  },
+  done: finishLevel,
+};
+const FUNDED = {
+  id: 'FUNDED', len: 12, skipTo: 10.5,
+  tracks: {
+    nin: [[0, 0], [0.5, 0, 'step'], [3, 1, 'io'], [8, 1], [11, 1]],
+    ninY: [[0, 0], [0.5, 0], [3, 1, 'io']],
+    letter: [[0, 0], [4, 0], [5.2, 1, 'out'], [10, 1]],
+    stamp: [[0, 0], [6.2, 0], [7.0, 1, 'out']],
+    dim: [[0, 0], [10, 0], [11.5, 1, 'lin']],
+  },
+  caps: [
+    [0.6, 2.8, null, '...I WILL RAISE MY SCORE.'],
+    [3.4, 5.8, null, 'An award letter flutters down.', 'The postdocs line up to clap.'],
+    [7.2, 9.5, null, 'GRANT: FUNDED.', 'Crytobacter can wait. The budget cannot.'],
+  ],
+  cues: [[0.5, () => sfx.chime()], [6.4, () => { sfx.chime(); shake = 0.2; }], [7.2, () => sfx.pickup()]],
+  world(v) {
+    if (v.letter > 0) {
+      ctx.save();
+      ctx.translate(W / 2 + camX, 80 + 40 * (1 - v.letter)); ctx.rotate(-0.05);
+      rr(-90, -40, 180, 100, 4); paint('#fff6e8', INK, 2);
+      text('NOTICE OF AWARD', 0, -20, 9, INK);
+      text('Direct costs: enough.', 0, 0, 7, '#3a2a28');
+      text('Indirects: also enough.', 0, 14, 7, '#3a2a28');
+      if (v.stamp > 0) {
+        ctx.translate(40, 28); ctx.rotate(-0.25); ctx.scale(v.stamp, v.stamp);
+        rr(-40, -12, 80, 24, 3); paint(null, '#1a5a20', 2.5);
+        text('FUNDED', 0, 1, 14, '#1a5a20');
+      }
+      ctx.restore();
+    }
+  },
+  pose(v) {
+    const p = player, u = v.nin;
+    p.x = cs.x0 + Math.min(u, 1) * 70; p.y = FLOOR; p.facing = 1; p.onGround = true; p.vx = u > 0 && u < 1 ? RUN : 0;
+    if (p.vx) p.run += STEP * 14;
+  },
+  done: finishLevel,
+};
+
+
 // ---------- Bosses ----------
 // One row per boss, picked by the level's boss key. bar is the health bar label, name and title the entrance banner,
 // C the tunables (hp, introT, breakT, volley, rows, lunge), marks the health at which phases 2 and 3 start.
@@ -2470,6 +3442,18 @@ const BOSSES = {
            make: makeChair, start: null, update: updateChair, hit: bulletVsChair, blast: blastChair, box: (x, y) => inChairBox(x, y),
            break: chairBreak, down: chairDown,
            draw: drawEndowedChair, fx: drawChairFx },
+  portal: { bar: 'THE PORTAL', name: 'THE SUBMISSION PORTAL', title: 'THE PORTAL', C: BOSS4, marks: [BOSS4.p2, BOSS4.p3],
+            make: makePortal, start: null, update: updatePortal, hit: bulletVsPortal, blast: blastPortal, box: (x, y) => inPortalBox(x, y),
+            break: portalBreak, down: portalDown, hud: drawPortalHud,
+            draw: drawPortal, fx: drawPortalFx },
+  panel: { bar: 'THE PANEL', name: 'STUDY SECTION', title: 'THE PANEL', C: BOSS5, marks: [BOSS5.p2, BOSS5.p3],
+           make: makePanel, start: startPanel, update: updatePanel, hit: bulletVsPanel, blast: blastPanel, box: (x, y) => inPanel(x, y),
+           break: panelBreak, down: panelDown,
+           draw: drawPanel, fx: drawPanelFx },
+  r2: { bar: 'REVIEWER 2', name: 'REVIEWER 2', title: 'RESPONSE TO REVIEWERS', C: BOSS6, marks: [BOSS6.p2, BOSS6.p3],
+        make: makeR2, start: null, update: updateR2, hit: bulletVsR2, blast: blastR2, box: (x, y) => inR2Box(x, y),
+        break: r2Break, down: r2Down, hud: drawR2Hud,
+        draw: drawR2, fx: drawR2Fx },
 };
 function bossSay(str, t = 1.4) { boss.say = str; boss.sayT = t; sfx.bah(); }
 function startBoss() {
@@ -2796,7 +3780,7 @@ function updateDefeat(dt, at) {
     tone(110, 40, 0.6, 'sawtooth', 0.1);
     b.wreck = true;
     b.prof = { x: b.x - 6, y: FLOOR - 46, vx: -70, vy: -260, sayT: 0 };
-    const chair = b.kind === 'chair', x = chair ? b.x + 34 : b.x - 10, y = chair ? FLOOR - 112 : FLOOR - 80, T = 1.6;
+    const chair = b.kind === 'chair' || b.kind === 'r2', x = chair ? b.x + 34 : b.x - 10, y = chair ? FLOOR - 112 : FLOOR - 80, T = 1.6;
     b.vial = { x, y, vx: (ARENA.vialX - x) / T, vy: (FLOOR - 6 - y - 0.5 * FLASK_GRAV * T * T) / T, n: 0, rest: false };
   }
   if (!b.wreck) return;
@@ -3522,7 +4506,7 @@ const ESCAPE = {
   done: finishLevel,
 };
 // The closing cutscene of each level, by the level's outro key.
-const CUTS = { ESCAPE, CLIMB, ENDING };
+const CUTS = { ESCAPE, CLIMB, ENDING, SUBMITTED, CONCERNS, FUNDED };
 // Runs the level's closing cutscene. x0, y0, vx0 and px0 are where the ninja, the vial and the professor were.
 function startOutro() {
   const p = player, b = boss;
@@ -3804,7 +4788,7 @@ function updateBiofilm(e, dt, mult) {
 // A boss glob lands on the arena floor: a puddle, and from phase 2 of Peer Review a rat crawls out of it.
 function globSplat(x) {
   const C = BOSS2, D = BOSS3.drip;
-  if (boss.kind === 'chair') { pools.push({ x, w: D.w, life: D.life }); return; }   // broth from the cracked vial
+  if (boss.kind === 'chair' || boss.kind === 'r2') { pools.push({ x, w: D.w, life: D.life }); return; }   // broth / tome thud
   pools.push({ x, w: C.lob.poolW, life: C.lob.poolT });
   if (boss.active && boss.phase >= 2 && enemies.length < C.ratCap) spawnEnemy('rat', x, { enc: true });
 }
@@ -3828,11 +4812,21 @@ function bulletVsProps(b) {
     }
   }
   for (const s of shots) {
-    const letter = s.kind === 'letter', hw = letter ? 8 : 6;
-    if ((s.kind === 'dart' || s.kind === 'glob' || letter) && s.life > 0 && Math.abs(b.x - s.x) < hw && Math.abs(b.y - s.y) < hw) {
-      s.life = 0; score += SCORE[s.kind];
-      burst(s.x, s.y, s.kind === 'glob' ? '#8fc43a' : letter ? '#fff6e8' : '#ffe066', 4, 50);
+    if (s.life <= 0) continue;
+    const letter = s.kind === 'letter', staple = s.kind === 'staple', modal = s.kind === 'modal', cite = s.kind === 'cite';
+    const hw = s.hw ?? (letter || staple ? 8 : modal || cite ? (s.hw || 30) : 6);
+    const hh = s.hh ?? hw;
+    if ((s.kind === 'dart' || s.kind === 'glob' || letter || staple || modal || cite) && Math.abs(b.x - s.x) < hw && Math.abs(b.y - s.y) < hh) {
+      if (cite && !s.rebut) {
+        // shooting a citation rebuts it: it flips and flies back at Reviewer 2
+        s.rebut = true; s.vx = Math.abs(s.vx) || 180; s.vy = -20; s.life = Math.max(s.life, 2.5);
+        floater(s.x, s.y - 10, 'REBUTTED!', '#7dff5a'); sfx.chime();
+        score += SCORE.cite; return true;
+      }
+      s.life = 0; score += SCORE[s.kind] || 5;
+      burst(s.x, s.y, s.kind === 'glob' ? '#8fc43a' : modal || cite ? '#fff6e8' : letter ? '#fff6e8' : '#ffe066', 4, 50);
       if (letter) floater(s.x, s.y - 8, 'REJECTED', '#ff6b78');
+      if (modal) floater(s.x, s.y - 8, 'CLOSED', '#7dff5a');
       return true;
     }
   }
@@ -4055,14 +5049,28 @@ function updateWorld(dt) {
 
   for (const s of shots) {
     s.life -= dt; s.x += s.vx * dt; s.y += s.vy * dt;
-    const hb = SHOT_HIT[s.kind];
-    if (s.life > 0 && Math.abs(s.x - px) < hb[0] && Math.abs(s.y - py) < hb[1] && p.inv <= 0 && state === 'play') { hurtPlayer(s.x); s.life = 0; }
-    if (s.x < camX - 20 || s.x > camX + W + 20 || s.y < -30) s.life = 0;
-    if (boss.active && s.x < ARENA.x0 + 6) s.life = 0;         // stops at the arena shutter
-    if (s.kind === 'paper') {
-      // rejection letters ignore platforms and end on the floor
-      s.rot += dt * 10;
-      if (s.life > 0 && s.y >= FLOOR - 3) { s.life = 0; burst(s.x, FLOOR - 3, '#fff6e8', 4, 50); }
+    const hb = SHOT_HIT[s.kind] || [6, 6], hw = s.hw ?? hb[0], hh = s.hh ?? hb[1];
+    // a rebutted citation damages Reviewer 2 (or the portal) instead of the ninja
+    if (s.rebut && boss.active && !boss.wreck && s.life > 0) {
+      const box = BOSSES[boss.kind].box;
+      if (box && box(s.x, s.y)) {
+        bossDamage(10); s.life = 0; burst(s.x, s.y, '#7dff5a', 8, 90); floater(s.x, s.y - 12, 'CITED!', '#7dff5a'); sfx.pop();
+        if (boss.shield) boss.shield = Math.max(0, boss.shield - 1);
+      }
+    } else if (s.life > 0 && !s.rebut && Math.abs(s.x - px) < hw && Math.abs(s.y - py) < hh && p.inv <= 0 && state === 'play') {
+      hurtPlayer(s.x); s.life = 0;
+    }
+    if (s.x < camX - 40 || s.x > camX + W + 40 || s.y < -40 || s.y > H + 40) s.life = 0;
+    if (boss.active && !s.rebut && s.x < ARENA.x0 + 6) s.life = 0;         // stops at the arena shutter
+    if (s.kind === 'paper' || s.kind === 'fact') {
+      s.rot = (s.rot || 0) + dt * (s.kind === 'fact' ? 2 : 10);
+      if (s.kind === 'fact') {
+        s.y += Math.sin((s.age = (s.age || 0) + dt) * 2) * 10 * dt;
+        if (s.life > 0 && s.life < 0.05) {
+          for (let k = -1; k <= 1; k++) shots.push({ kind: 'ibid', x: s.x, y: s.y, vx: -90 + k * 40, vy: 40 + Math.abs(k) * 20, life: 2.5 });
+          burst(s.x, s.y, '#fff6e8', 6, 60);
+        }
+      } else if (s.life > 0 && s.y >= FLOOR - 3) { s.life = 0; burst(s.x, FLOOR - 3, '#fff6e8', 4, 50); }
     }
     if (s.kind === 'letter') {
       // a rejection letter of the Endowed Chair homes in for a while, then flies straight. It ends on the floor.
@@ -4078,6 +5086,12 @@ function updateWorld(dt) {
       s.life = 0;
       burst(s.x, FLOOR - 3, '#dff1ff', 6, 70); burst(s.x, FLOOR - 3, '#f0525e', 3, 50);
       sfx.glass();
+    }
+    if ((s.kind === 'modal' || s.kind === 'cite') && s.str) {
+      // keep measured hit box in sync with the label
+      ctx.font = `bold 7px ${FONT}`;
+      const w = Math.max(40, ctx.measureText(s.str).width + 10);
+      s.hw = w / 2; s.hh = 8;
     }
   }
   shots = shots.filter(s => s.life > 0);
@@ -4704,6 +5718,27 @@ function drawShot(s) {
     return;
   }
   if (s.kind === 'glob') { drawGlob(s.x, s.y); return; }
+  if (s.kind === 'staple') {
+    ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(Math.atan2(s.vy, s.vx));
+    rr(-4, -1.2, 8, 2.4, 0.8); paint('#c9d4f5', INK, 0.8);
+    ctx.restore(); return;
+  }
+  if (s.kind === 'modal' || s.kind === 'cite' || s.kind === 'fact') {
+    const str = s.str || (s.kind === 'modal' ? 'ERROR' : s.kind === 'cite' ? '(ET AL., 1974)' : 'DID YOU KNOW?');
+    const col = s.rebut ? '#7dff5a' : s.kind === 'modal' ? '#fff6e8' : '#fff6e8';
+    const ol = s.rebut ? '#1a5a20' : s.kind === 'modal' ? '#e0283c' : INK;
+    ctx.font = `bold 7px ${FONT}`;
+    const w = Math.max(40, ctx.measureText(str).width + 10), h = 14;
+    rr(s.x - w / 2, s.y - h / 2, w, h, 2); paint(col, ol, 1.2);
+    if (s.kind === 'modal') { rr(s.x + w / 2 - 10, s.y - 5, 8, 8, 1); paint('#ff6b78', INK, 0.8); text('X', s.x + w / 2 - 6, s.y + 0.5, 6, INK); }
+    text(str, s.x - (s.kind === 'modal' ? 4 : 0), s.y + 0.5, 7, ol);
+    return;
+  }
+  if (s.kind === 'ibid' || s.kind === 'errbar') {
+    rr(s.x - 5, s.y - 3, 10, 6, 1); paint('#fff6e8', INK, 0.8);
+    text(s.kind === 'ibid' ? 'ibid.' : '±', s.x, s.y + 0.5, 5, INK);
+    return;
+  }
   if (s.kind === 'paper') {
     // a rejection letter
     ctx.save();
@@ -4850,6 +5885,24 @@ function drawPlat(pl) {
       circ(dx + 7, y + 13, 1.4); paint('#5ae6ff', INK, 0.6);
     }
     frost(x, y, w);
+  } else if (look === 'cabinet') {
+    rr(x, y, w, FLOOR - y, 2); paint(vgrad(y, FLOOR, '#6a5a4a', '#3a3228'));
+    for (let dy = y + 10; dy < FLOOR - 4; dy += 12) { ctx.beginPath(); ctx.moveTo(x + 3, dy); ctx.lineTo(x + w - 3, dy); paint(null, '#fff6e8', 1); }
+  } else if (look === 'printer') {
+    rr(x, y, w, 18, 3); paint('#8494bd', INK, 1.2);
+    rr(x + 6, y + 4, w - 12, 8, 2); paint('#1c2240', INK, 0.8);
+    rr(x + 4, y + 18, w - 8, FLOOR - y - 18, 2); paint('#5d6f9e', INK, 1);
+  } else if (look === 'banquet') {
+    rr(x, y, w, 8, 2); paint(vgrad(y, y + 8, '#c9b88a', '#8a7a50'));
+    for (const bx of [x + 10, x + w - 10]) { ctx.beginPath(); ctx.moveTo(bx, y + 8); ctx.lineTo(bx, FLOOR); paint(null, INK, 2); paint(null, '#6a5a4a', 1); }
+  } else if (look === 'lectern') {
+    rr(x + w / 2 - 8, y, 16, FLOOR - y, 2); paint('#5a4a3a', INK, 1);
+    rr(x, y, w, 8, 2); paint('#fff6e8', INK, 1.2);
+  } else if (look === 'page') {
+    rr(x, y, w, 6, 1); paint('#fff6e8', '#e0283c', 1);
+    ctx.beginPath(); for (let fx = 4; fx < w - 2; fx += 6) { ctx.moveTo(x + fx, y + 2); ctx.lineTo(x + fx + 3, y + 2); } paint(null, '#c9d4f5', 1);
+  } else if (look === 'bookstack') {
+    for (let i = 0; i < 3; i++) { rr(x + i * 2, y - i * 6, w - i * 4, 7, 1); paint(['#6a4a3a', '#4a5a6a', '#5a3a4a'][i], INK, 1); }
   } else if (look === 'crate') {
     const h = y >= 176 ? FLOOR - y : 30;
     if (h === 30) { chain(x + 6, y); chain(x + w - 6, y); }
@@ -5332,10 +6385,12 @@ const SCENERY = {
   },
   boss4() {
     const down = boss.active ? 0 : -222;
-    rr(1900, down, 8, 230, 2); paint('#ff9d2e', INK, 1.5);
-    rr(ARENA.homeX - 40, 120, 80, FLOOR - 120, 4); paint(vgrad(120, FLOOR, '#4a6a8a', '#1a2a40'), INK, 1.5);
-    rr(ARENA.homeX - 28, 140, 56, 36, 2); paint('#1c2240', INK, 1);
-    text('UPLOAD', ARENA.homeX, 160, 6, '#7dff5a');
+    rr(ARENA.x0, down, 8, 230, 2); paint('#ff9d2e', INK, 1.5);
+    if (boss.kind !== 'portal' || boss.wreck) {
+      rr(ARENA.homeX - 40, 120, 80, FLOOR - 120, 4); paint(vgrad(120, FLOOR, '#4a6a8a', '#1a2a40'), INK, 1.5);
+      rr(ARENA.homeX - 28, 140, 56, 36, 2); paint('#1c2240', INK, 1);
+      text('UPLOAD', ARENA.homeX, 160, 6, '#7dff5a');
+    }
   },
   lobby(x0, x1) {
     ctx.globalAlpha = 0.5;
@@ -5367,14 +6422,7 @@ const SCENERY = {
   },
   boss5() {
     const down = boss.active ? 0 : -222;
-    rr(1900, down, 8, 230, 2); paint('#ff9d2e', INK, 1.5);
-    rr(ARENA.homeX - 70, 200, 140, 12, 2); paint('#5a4a3a', INK, 1.2);
-    for (let i = 0; i < 3; i++) {
-      const x = ARENA.homeX - 50 + i * 50;
-      circ(x, 180, 10); paint('#f0c8a6', INK, 1);
-      rr(x - 12, 190, 24, 20, 3); paint('#3a3550', INK, 1);
-      text(['R1', 'CH', 'R3'][i], x, 202, 5, '#ffe066');
-    }
+    rr(ARENA.x0, down, 8, 230, 2); paint('#ff9d2e', INK, 1.5);
   },
   summary(x0, x1) {
     ctx.strokeStyle = 'rgba(200,40,40,.15)'; ctx.lineWidth = 1;
@@ -5408,11 +6456,7 @@ const SCENERY = {
   },
   boss6() {
     const down = boss.active ? 0 : -222;
-    rr(1900, down, 8, 230, 2); paint('#e0283c', INK, 1.5);
-    rr(ARENA.homeX - 30, 150, 60, 40, 4); paint('#5a4a3a', INK, 1.2);
-    rr(ARENA.homeX - 18, 130, 36, 28, 3); paint('#fff6e8', INK, 1);
-    text('2', ARENA.homeX, 146, 14, '#e0283c');
-    for (let i = 0; i < 4; i++) { rr(ARENA.homeX - 40 + i * 4, FLOOR - 20 - i * 8, 80 - i * 8, 8, 1); paint('#6a4a3a', INK, 1); }
+    rr(ARENA.x0, down, 8, 230, 2); paint('#e0283c', INK, 1.5);
   },
 };
 
@@ -5580,7 +6624,7 @@ function drawHazards() {
     if (!vis(j.x - 12, 28)) continue;
     const ph = jetPhase(j);
     if (ph === 2) {
-      ctx.fillStyle = j.kind === 'steam' ? 'rgba(255,255,255,.7)' : j.kind === 'fume' ? 'rgba(157,240,106,.75)' : 'rgba(191,233,255,.8)';
+      ctx.fillStyle = j.kind === 'steam' ? 'rgba(255,255,255,.7)' : j.kind === 'toner' ? 'rgba(40,40,50,.75)' : j.kind === 'coffee' ? 'rgba(180,120,60,.7)' : j.kind === 'fume' ? 'rgba(157,240,106,.75)' : 'rgba(191,233,255,.8)';
       for (let i = 0; i < 6; i++) {
         const u = (time * 2.2 + i / 6) % 1;
         circ(j.x + Math.sin(time * 9 + i * 2) * 2.5, FLOOR - 4 - u * (JET.h - 8), 4 + u * 3.5); ctx.fill();
@@ -6522,7 +7566,7 @@ function drawHud() {
   }
   text(String(score).padStart(5, '0'), W - 8, 13, 11, '#ffffff', 'right', INK);
   text(fmtTime(runTime), W - 8, 26, 7, '#c9d4f5', 'right');
-  if (boss.active && !boss.wreck) { drawBossBar(boss); if (boss.kind === 'chair') drawChairHud(boss); }
+  if (boss.active && !boss.wreck) { drawBossBar(boss); const Hn = BOSSES[boss.kind]; if (Hn.hud) Hn.hud(boss); else if (boss.kind === 'chair') drawChairHud(boss); }
 
   if (state !== 'play') return;
   const K = BOSSES[boss.kind];
@@ -6552,12 +7596,14 @@ function drawHud() {
   if (lock && lock.warns) {
     for (const w of lock.warns) {
       if (Math.floor(time * 16) % 2 || w.sp.from === 'floor') continue;
-      text('!', w.left ? 10 : W - 10, w.sp.type === 'puff' ? 120 : w.sp.type === 'pigeon' ? 56 : 180, 14, '#ff4d5e', 'center', INK);
+      text('!', w.left ? 10 : W - 10, w.sp.type === 'puff' || w.sp.type === 'comment' || w.sp.type === 'redtape' ? 120 : w.sp.type === 'pigeon' || w.sp.type === 'pointer' || w.sp.type === 'footnote' || w.sp.type === 'pvalue' ? 56 : 180, 14, '#ff4d5e', 'center', INK);
     }
   }
 }
 
-const DRAW_ENEMY = { blob: drawBlob, puff: drawPuffer, rod: drawRod, phage: drawPhage, rat: drawRat, biofilm: drawBiofilm, taq: drawTaq, pigeon: drawPigeon };
+const DRAW_ENEMY = { blob: drawBlob, puff: drawPuffer, rod: drawRod, phage: drawPhage, rat: drawRat, biofilm: drawBiofilm, taq: drawTaq, pigeon: drawPigeon,
+  spinner: drawSpinner, stapler: drawStapler, redtape: drawRedtape, comment: drawComment, pointer: drawPointer,
+  scorecard: drawScorecard, typo: drawTypo, footnote: drawFootnote, pvalue: drawPvalue };
 
 function render() {
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -7015,7 +8061,7 @@ window.__cb = {
       kit: { ...kit, ammo: { ...kit.ammo } }, hint: hint.t > 0 ? hint.str : '',
       nBombs: bombs.length, nClouds: clouds.length, nPools: pools.length, nWaves: waves.length,
       nRes: enemies.filter(e => e.res).length, nItems: pickups.filter(k => k.item != null).length,
-      crack: boss.kind === 'chair' ? crackOf(boss.hp) : 0, shield: boss.shield || 0, wind: windAt(p.x),
+      crack: boss.kind === 'chair' ? crackOf(boss.hp) : 0, shield: boss.shield || 0, wind: windAt(p.x), timeout: boss.timeout || 0,
     };
   },
   // goto(level, target, t): level is 1 based. target is 'start', a checkpoint id, 'boss' (the last checkpoint of any level),
