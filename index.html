@@ -105,6 +105,7 @@ const SCORE = {
 // A level report is graded against the level's grades row, the final report ranked on the campaign total.
 const GRADES = ['REJECTED', 'MAJOR REVISIONS', 'MINOR REVISIONS', 'ACCEPTED', 'ACCEPTED WITHOUT REVISIONS'];
 const RANKS = [[0, 'UNDERGRAD'], [15000, 'GRAD STUDENT'], [24000, 'POSTDOC'], [33000, 'PRINCIPAL INVESTIGATOR'], [42000, 'NOBEL LAUREATE']];
+const GRANT_RANKS = [[0, 'NOT DISCUSSED'], [12000, 'SCORED'], [20000, 'FUNDABLE'], [28000, 'FUNDED'], [36000, 'MERIT AWARD']];
 const BOSS_NAME = 'Professor Emeritus Jabroni';
 const BOSS_SCALE = 1.3;
 const BOMB = { max: 3, cd: 0.5, vx: 150, vy: -230, lobVx: 80, lobVy: -330, dropVx: 40, dropVy: 60, grav: 600, fuse: 1.4,
@@ -115,7 +116,14 @@ const INGREDIENT_MAX = 3;        // spare bleach jugs or GTC bottles carried whi
 const RES = { body: ['#7a83a6', '#2b3050'], lid: '#4a5278', ol: '#1a0d2e', glow: '#ff3df0', ok: { blob: 1, puff: 1, rod: 1, rat: 1 } };
 const DROP = { blobL: 0.08, puff: 0.08, phage: 0.15, rod: 0.2, rat: 0.05, biofilm: 0.15, taq: 0.15, pigeon: 0.1 };   // loose tip drop chance on a kill
 // Minimum kit at the start of each level. Level 1 is also the new game kit.
-const LEVEL_KIT = [{ bombs: 1 }, { abxGun: true, abx: 12, p20: 40, bombs: 1 }, { abxGun: true, abx: 12, p20: 40, p200: 20, ethanol: 90, bombs: 2 }];
+const LEVEL_KIT = [
+  { bombs: 1 },
+  { abxGun: true, abx: 12, p20: 40, bombs: 1 },
+  { abxGun: true, abx: 12, p20: 40, p200: 20, ethanol: 90, bombs: 2 },
+  { abxGun: true, abx: 12, p20: 40, bombs: 1 },                                          // L4 like L2
+  { abxGun: true, abx: 12, p20: 40, p200: 20, ethanol: 90, bombs: 2 },                     // L5 like L3
+  { abxGun: true, abx: 12, p20: 40, p200: 20, p1000: 4, ethanol: 90, bombs: 2 },            // L6 plus p1000
+];
 const PICK_COL = { ppe: '#4aa3ff', p20: '#ffe066', p200: '#5ae6ff', p1000: '#4aa3ff', ethanol: '#ffb347', multi: '#a9b4ff',
   abx: '#ff3df0', abxgun: '#ff3df0', bleach: '#f4f7fc', gtc: '#b8742a', bomb: '#d8f24a' };
 const HINT_T = 4.5;              // seconds a hint pill stays up
@@ -128,7 +136,7 @@ const DECON = { reach: 12, prompt: 60, hint: 150, inv: 1.0, back: 140, skip: 40 
 const PAUSE_ICON = { x: 226, y: 2, w: 28, h: 20 };
 const PAUSE_BTN = [{ x: 170, y: 124, w: 140, h: 20 }, { x: 170, y: 168, w: 140, h: 20 }, { x: 170, y: 147, w: 140, h: 18 }, { x: 170, y: 226, w: 140, h: 18 }];   // resume, quit, controls, music
 const PAUSE_ORDER = [0, 2, 1, 3];   // PAUSE_BTN indices from top to bottom
-const MENU = [0, 1, 2].map(i => ({ x: 110, y: 159 + 13 * i, w: 260, h: 13 }));               // title rows: new game, continue, controls
+const MENU = [0, 1, 2, 3].map(i => ({ x: 110, y: 148 + 12 * i, w: 260, h: 12 }));   // new game, continue, resubmission, controls
 // The controls screen: one row per action with a key cell and an alternate cell, then two buttons.
 const KEYS_UI = { y: 37, step: 15, reset: { x: 96, y: 207, w: 150, h: 16 }, back: { x: 254, y: 207, w: 130, h: 16 } };
 const keyCell = (i, c) => ({ x: c ? 314 : 224, y: KEYS_UI.y + KEYS_UI.step * i, w: 86, h: 13 });
@@ -814,7 +822,209 @@ const LEVELS = [
     hints: [{ id: 'gust', x: 2300 }],
     // A is the fuel bowser, B the truss above the barrier. The floor left of x0 + 80 never gets a broth pool.
     arena: { x0: 4800, trig: 4870, homeX: 5204, lungeX: 5062, driftMin: 5184, driftMax: 5220, vialX: 5080 } },
+  // RESUBMISSION campaign stubs (fleshed out in later milestones). Portal / Panel / Reviewer 2.
+  { id: 'portal', name: 'THE SUBMISSION PORTAL', worldW: 2400, par: 300, encCap: 6, boss: 'track', bossScore: 3000, outro: 'ESCAPE',
+    grades: [0, 3000, 5000, 7000, 9000],
+    card: ['Office of Sponsored Research. 4:59 PM. Deadline day.',
+           'LAB SAFETY TIP: Flatten the PDF. Then flatten it again.'],
+    sections: [
+      { id: 'osr',    x0: 0,    x1: 700,  name: '4-1  SPONSORED RESEARCH', tier: 1.10, wall: ['#4a5568', '#2a3040'], floor: ['#3a4254', '#1e2434'] },
+      { id: 'copy',   x0: 700,  x1: 1300, name: '4-2  COPY ROOM',          tier: 1.14, wall: ['#5a4a58', '#2e2430'], floor: ['#403848', '#221c28'] },
+      { id: 'server', x0: 1300, x1: 1900, name: '4-3  SERVER ROOM',        tier: 1.18, wash: 'rgba(120,200,255,.06)', wall: ['#3a4a66', '#1a2438'], floor: ['#2e3a50', '#141c2c'] },
+      { id: 'boss4',  x0: 1900, x1: 2400, name: 'THE PORTAL', boss: true,  tier: 1.18, wall: ['#3a4a66', '#1a2438'], floor: ['#2e3a50', '#141c2c'] },
+    ],
+    plats: [
+      { x: 280,  y: 175, w: 90, look: 'shelf' }, { x: 520, y: 175, w: 80, look: 'shelf' },
+      { x: 860,  y: 180, w: 70, look: 'cart' }, { x: 1100, y: 175, w: 90, look: 'shelf' },
+      { x: 1480, y: 185, w: 64, look: 'crate' }, { x: 1680, y: 145, w: 70, look: 'crate' },
+      { x: 2040, y: 176, w: 90, look: 'crate' }, { x: 1928, y: 150, w: 80, look: 'pallet' },
+    ],
+    pits: [{ x: 1560, w: 48 }],
+    gantries: [
+      { x: 140, w: 120, door: 200, label: 'OSR' }, { x: 900, w: 140, door: 1000 },
+      { x: 1600, w: 140, door: 1700 }, { x: 2140, w: 160, door: 2260 },
+    ],
+    vents: [500, 1050, 1720], signs: [200, 780, 1360], puddles: [{ x: 360, w: 28 }],
+    jets: [{ x: 820, phase: 0, kind: 'steam' }, { x: 880, phase: 1.5, kind: 'steam' }],
+    placed: [
+      { type: 'blob', size: 1, x: 220 }, { type: 'blob', size: 1, x: 260 }, { type: 'blob', size: 2, x: 480 },
+      { type: 'puff', x: 900, base: 120 }, { type: 'rod', x: 1180 },
+      { type: 'phage', x: 1520 }, { type: 'puff', x: 1710, base: 100 },
+    ],
+    encounters: [
+      { id: 'g1', trig: 560, lockX: 360, prof: 'g1', drop: 'ppe', spawns: [
+        { t: 0, type: 'blob', size: 2, from: 'vent', x: 500 }, { t: 1.5, type: 'blob', size: 1, from: 'vent', x: 500 },
+        { t: 3, type: 'puff', from: 'R' }, { t: 5, type: 'rod', from: 'R' },
+      ] },
+      { id: 'g2', trig: 1180, lockX: 980, prof: null, drop: 'ethanol', spawns: [
+        { t: 0, type: 'rod', from: 'R' }, { t: 1.5, type: 'blob', size: 1, from: 'vent', x: 1050 },
+        { t: 4, type: 'phage', from: 'L' }, { t: 6, type: 'puff', from: 'R' },
+      ] },
+      { id: 'g3', trig: 1760, lockX: 1560, prof: 'g3', drop: 'multi', spawns: [
+        { t: 0, type: 'phage', from: 'R' }, { t: 1, type: 'puff', from: 'L' },
+        { t: 3.5, type: 'rod', from: 'R' }, { t: 6, type: 'blob', size: 2, from: 'vent', x: 1720 },
+      ] },
+    ],
+    postdocs: [
+      { x: 325, y: 175, gives: 'ethanol', hair: '#3a2a1a' },
+      { x: 1145, y: 175, gives: 'ppe', hair: '#c9552e' },
+      { x: 1715, y: 145, gives: 'p200', hair: '#1a1a22' },
+    ],
+    checkpoints: [
+      { x: 60, id: 'osr' }, { x: 720, id: 'copy' }, { x: 1320, id: 'server' },
+      { x: 1860, id: 'boss4', gate: true, supplies: [{ type: 'p20', x: 1790 }, { type: 'ppe', x: 1820 }, { type: 'bomb', x: 1880 }] },
+    ],
+    profSpots: [
+      { id: 'g0', trig: 0, x: 200, max: 0, wait: 1.5, say: ['AD HOC REVIEWER, REPORTING!'] },
+      { id: 'g1', enc: 'g1', x: 480, first: 2, every: 3.5, max: 3, say: ['UPLOAD FAILED!', 'PDF NOT FLATTENED!', 'FONT BELOW 11 PT!'] },
+      { id: 'g2', trig: 780, x: 960, first: 0.8, every: 2.2, max: 2, say: ['BIOSKETCH EXPIRED!', 'PAGE LIMIT!'] },
+      { id: 'g3', enc: 'g3', x: 1680, first: 2, every: 3.5, max: 4, say: ['SESSION TIMEOUT!', 'CAPTCHA FAILED!', 'TRY AGAIN LATER!'], bye: 'SEE YOU IN STUDY SECTION!' },
+    ],
+    items: [
+      { type: 'p20', x: 160 }, { type: 'bleach', x: 540, on: 175 }, { type: 'gtc', x: 580, on: 175 },
+      { type: 'p20', x: 900, on: 180 }, { type: 'abx', x: 1500, on: 185 }, { type: 'p200', x: 1705, on: 145 },
+    ],
+    hints: [{ id: 'p10', x: 70 }],
+    arena: { x0: 1900, trig: 1970, homeX: 2304, lungeX: 2162, driftMin: 2284, driftMax: 2320, vialX: 2187, hatchX: 2160 } },
+  { id: 'panel', name: 'STUDY SECTION', worldW: 2400, par: 320, encCap: 6, boss: 'track', bossScore: 3500, outro: 'ESCAPE',
+    grades: [0, 3500, 5500, 7500, 9500],
+    card: ['Airport conference hotel. The panel meets in Ballroom B.',
+           'LAB SAFETY TIP: Free coffee is never free.'],
+    sections: [
+      { id: 'lobby',  x0: 0,    x1: 700,  name: '5-1  HOTEL LOBBY',   tier: 1.14, wall: ['#5a4a3a', '#2e241c'], floor: ['#4a3c30', '#241c16'] },
+      { id: 'coffee', x0: 700,  x1: 1300, name: '5-2  COFFEE BREAK',  tier: 1.18, wall: ['#4a5540', '#242c1e'], floor: ['#3a4234', '#1c2218'] },
+      { id: 'ball',   x0: 1300, x1: 1900, name: '5-3  BALLROOM B',    tier: 1.22, alarm: 0.3, wall: ['#3a3550', '#1a1628'], floor: ['#2e2a3e', '#16121f'] },
+      { id: 'boss5',  x0: 1900, x1: 2400, name: 'THE PANEL', boss: true, tier: 1.22, wall: ['#3a3550', '#1a1628'], floor: ['#2e2a3e', '#16121f'] },
+    ],
+    plats: [
+      { x: 280, y: 180, w: 90, look: 'shelf' }, { x: 520, y: 140, w: 70, look: 'shelf' },
+      { x: 860, y: 180, w: 80, look: 'cart' }, { x: 1100, y: 175, w: 90, look: 'shelf' },
+      { x: 1480, y: 185, w: 70, look: 'crate' }, { x: 1680, y: 145, w: 70, look: 'crate' },
+      { x: 2040, y: 176, w: 90, look: 'crate' }, { x: 1928, y: 150, w: 80, look: 'pallet' },
+    ],
+    pits: [{ x: 1560, w: 48 }],
+    gantries: [
+      { x: 140, w: 120, door: 200, label: 'LOBBY' }, { x: 900, w: 140, door: 1000 },
+      { x: 1600, w: 140, door: 1700 }, { x: 2140, w: 160, door: 2260, label: 'EXIT' },
+    ],
+    vents: [500, 1050, 1720], signs: [200, 780, 1360],
+    jets: [{ x: 820, phase: 0, kind: 'steam' }, { x: 880, phase: 1.5, kind: 'steam' }],
+    placed: [
+      { type: 'blob', size: 1, x: 220 }, { type: 'rat', x: 480 }, { type: 'puff', x: 900, base: 120 },
+      { type: 'rod', x: 1180 }, { type: 'phage', x: 1520 }, { type: 'biofilm', x: 1640 },
+    ],
+    encounters: [
+      { id: 'h1', trig: 560, lockX: 360, prof: 'h1', drop: 'ppe', spawns: [
+        { t: 0, type: 'rat', from: 'R' }, { t: 1.2, type: 'rat', from: 'L' },
+        { t: 3, type: 'blob', size: 2, from: 'vent', x: 500 }, { t: 5, type: 'puff', from: 'R' },
+      ] },
+      { id: 'h2', trig: 1180, lockX: 980, prof: null, drop: 'ethanol', spawns: [
+        { t: 0, type: 'rod', from: 'R' }, { t: 2, type: 'rat', from: 'L' },
+        { t: 4, type: 'phage', from: 'R' }, { t: 6, type: 'puff', from: 'L' },
+      ] },
+      { id: 'h3', trig: 1760, lockX: 1560, prof: 'h3', drop: 'multi', spawns: [
+        { t: 0, type: 'phage', from: 'R' }, { t: 1, type: 'rat', from: 'L' },
+        { t: 3.5, type: 'biofilm', from: 'floor', x: 1700 }, { t: 6, type: 'rod', from: 'R' },
+      ] },
+    ],
+    postdocs: [
+      { x: 555, y: 140, gives: 'bomb', hair: '#5a3a8a' },
+      { x: 1145, y: 175, gives: 'ppe', hair: '#d98a3a' },
+      { x: 1715, y: 145, gives: 'p1000', hair: '#f0e6d0' },
+    ],
+    checkpoints: [
+      { x: 60, id: 'lobby' }, { x: 720, id: 'coffee' }, { x: 1320, id: 'ball' },
+      { x: 1860, id: 'boss5', gate: true, supplies: [{ type: 'ppe', x: 1790 }, { type: 'abx', x: 1820 }, { type: 'bomb', x: 1880 }] },
+    ],
+    profSpots: [
+      { id: 'h0', trig: 0, x: 200, max: 0, wait: 1.5, say: ['THE PANEL WILL SEE YOU NOW!'] },
+      { id: 'h1', enc: 'h1', x: 480, first: 2, every: 3.5, max: 3, say: ['LOOKS GREAT!', 'MINOR TYPOS!', 'NICE FIGURES!'] },
+      { id: 'h2', trig: 780, x: 960, first: 0.8, every: 2.2, max: 2, say: ['WHERE IS THE MOUSE MODEL?', 'CITE MY PAPERS!'] },
+      { id: 'h3', enc: 'h3', x: 1680, first: 2, every: 3.5, max: 4, say: ['DID NOT READ IT!', 'OUT OF SCOPE!', 'STRONGLY DISAGREE!'], bye: 'I HAVE CONCERNS!' },
+    ],
+    items: [
+      { type: 'p20', x: 160 }, { type: 'abx', x: 540, on: 140 }, { type: 'p20', x: 900, on: 180 },
+      { type: 'bleach', x: 1500, on: 185 }, { type: 'gtc', x: 1540, on: 185 }, { type: 'p200', x: 1705, on: 145 },
+    ],
+    hints: [],
+    arena: { x0: 1900, trig: 1970, homeX: 2304, lungeX: 2162, driftMin: 2284, driftMax: 2320, vialX: 2187, hatchX: 2160 } },
+  { id: 'rebuttal', name: 'RESPONSE TO REVIEWERS', worldW: 2400, par: 340, encCap: 7, boss: 'track', bossScore: 5000, outro: 'ESCAPE',
+    grades: [0, 4000, 6500, 9000, 11500],
+    card: ['Inside the summary statement. Red ink everywhere.',
+           'LAB SAFETY TIP: Cite Reviewer 2. Especially Reviewer 2.'],
+    sections: [
+      { id: 'summary', x0: 0,    x1: 700,  name: '6-1  SUMMARY STATEMENT', tier: 1.22, wall: ['#e8e4d8', '#c8c0b0'], floor: ['#d8d0c0', '#b8b0a0'] },
+      { id: 'lit',     x0: 700,  x1: 1300, name: '6-2  THE LITERATURE',    tier: 1.26, wall: ['#4a3a34', '#241a18'], floor: ['#3a2e28', '#1c1412'] },
+      { id: 'archive', x0: 1300, x1: 1900, name: '6-3  THE 1974 ARCHIVE',  tier: 1.30, wash: 'rgba(180,140,60,.06)', wall: ['#5a4a30', '#2e2414'], floor: ['#4a3c28', '#241c10'] },
+      { id: 'boss6',   x0: 1900, x1: 2400, name: 'REVIEWER 2', boss: true, tier: 1.30, wall: ['#3a2a28', '#1a1210'], floor: ['#2e221e', '#16100e'] },
+    ],
+    plats: [
+      { x: 280, y: 175, w: 90, look: 'shelf' }, { x: 520, y: 140, w: 70, look: 'shelf' },
+      { x: 860, y: 180, w: 80, look: 'cart' }, { x: 1100, y: 175, w: 90, look: 'shelf' },
+      { x: 1480, y: 185, w: 70, look: 'crate' }, { x: 1680, y: 145, w: 70, look: 'crate' },
+      { x: 2040, y: 176, w: 90, look: 'crate' }, { x: 1928, y: 150, w: 80, look: 'pallet' },
+    ],
+    pits: [{ x: 1560, w: 48 }],
+    gantries: [
+      { x: 140, w: 120, door: 200, label: 'PAGE 1' }, { x: 900, w: 140, door: 1000 },
+      { x: 1600, w: 140, door: 1700 }, { x: 2140, w: 160, door: 2260 },
+    ],
+    vents: [500, 1050, 1720], signs: [200, 780, 1360], icicles: [780, 820, 1100],
+    jets: [{ x: 820, phase: 0, kind: 'steam' }],
+    placed: [
+      { type: 'blob', size: 1, x: 220 }, { type: 'taq', x: 480 }, { type: 'puff', x: 900, base: 120 },
+      { type: 'pigeon', x: 1180, base: 60 }, { type: 'phage', x: 1520 }, { type: 'rod', x: 1640, res: true },
+    ],
+    encounters: [
+      { id: 'r1', trig: 560, lockX: 360, prof: 'r1', drop: 'ppe', spawns: [
+        { t: 0, type: 'taq', from: 'R' }, { t: 1.5, type: 'blob', size: 2, from: 'vent', x: 500 },
+        { t: 4, type: 'puff', from: 'R' }, { t: 6, type: 'rod', from: 'L' },
+      ] },
+      { id: 'r2', trig: 1180, lockX: 980, prof: null, drop: 'ethanol', spawns: [
+        { t: 0, type: 'pigeon', from: 'R' }, { t: 2, type: 'phage', from: 'L' },
+        { t: 4, type: 'taq', from: 'R' }, { t: 6, type: 'puff', from: 'L' },
+      ] },
+      { id: 'r3', trig: 1760, lockX: 1560, prof: 'r3', drop: 'multi', spawns: [
+        { t: 0, type: 'rod', from: 'R', res: true }, { t: 1.5, type: 'pigeon', from: 'L' },
+        { t: 4, type: 'phage', from: 'R', burst: 2 }, { t: 7, type: 'taq', from: 'L' },
+      ] },
+    ],
+    postdocs: [
+      { x: 555, y: 140, gives: 'p200', hair: '#2a2a2a' },
+      { x: 1145, y: 175, gives: 'ppe', hair: '#e8c35a' },
+      { x: 1715, y: 145, gives: 'p1000', hair: '#c9552e' },
+    ],
+    checkpoints: [
+      { x: 60, id: 'summary' }, { x: 720, id: 'lit' }, { x: 1320, id: 'archive' },
+      { x: 1860, id: 'boss6', gate: true, supplies: [{ type: 'ppe', x: 1790 }, { type: 'abx', x: 1820 }, { type: 'p1000', x: 1850 }, { type: 'bomb', x: 1880 }] },
+    ],
+    profSpots: [
+      { id: 'r0', trig: 0, x: 200, max: 0, wait: 1.5, say: ['I REMAIN UNCONVINCED!'] },
+      { id: 'r1', enc: 'r1', x: 480, first: 2, every: 3.5, max: 3, say: ['THIS WAS DONE IN 1974.', 'N IS TOO SMALL.', 'WHY NOT ZEBRAFISH?'] },
+      { id: 'r2', trig: 780, x: 960, first: 0.8, every: 2.2, max: 2, say: ['THE ENGLISH NEEDS WORK!', 'PLEASE CITE ME!'] },
+      { id: 'r3', enc: 'r3', x: 1680, first: 2, every: 3.5, max: 5, say: ['LACKS NOVELTY!', 'FATAL FLAW!', 'I WOULD ALSO LIKE TO SEE...'], bye: '...I WILL RAISE MY SCORE.' },
+    ],
+    items: [
+      { type: 'p20', x: 160 }, { type: 'abx', x: 540, on: 140 }, { type: 'p20', x: 900, on: 180 },
+      { type: 'bleach', x: 1500, on: 185 }, { type: 'gtc', x: 1540, on: 185 }, { type: 'p200', x: 1705, on: 145 },
+    ],
+    hints: [],
+    arena: { x0: 1900, trig: 1970, homeX: 2304, lungeX: 2162, driftMin: 2284, driftMax: 2320, vialX: 2187, hatchX: 2160 } },
 ];
+// Two campaigns share LEVELS. camp is the active one; its levels array is absolute indices into LEVELS.
+const CAMPAIGNS = [
+  { id: 'breach', title: 'CONTAINMENT BREACH', levels: [0, 1, 2], save: 'cb-level', ranks: RANKS, sub: 'CRYPTOBACTER: CONTAINED',
+    report: 'INCIDENT REPORT', best: 'cb-best', fast: 'cb-fast', doneKey: 'cb-done',
+    bands: [[2, 'ROOF + HELIPAD', '#1c2444'], [0, 'BSL-3 WING', '#3d4d7c'], [1, 'UNDERCROFT', '#2f4a44']] },
+  { id: 'grant', title: 'RESUBMISSION', levels: [3, 4, 5], save: 'cb-grant', ranks: GRANT_RANKS, sub: 'GRANT: FUNDED',
+    report: 'RESPONSE', best: 'cb-grant-best', fast: 'cb-grant-fast', doneKey: 'cb-grant-done',
+    bands: [[5, 'THE DOCUMENT', '#3a2a28'], [3, 'OFFICE', '#4a5568'], [4, 'HOTEL', '#5a4a3a']] },
+];
+let camp = CAMPAIGNS[0];
+const campOf = n => CAMPAIGNS.find(c => c.levels.includes(n)) || CAMPAIGNS[0];
+const campIdx = n => camp.levels.indexOf(n);
+const campNext = n => { const i = camp.levels.indexOf(n); return i >= 0 && i < camp.levels.length - 1 ? camp.levels[i + 1] : -1; };
+const campLast = () => camp.levels[camp.levels.length - 1];
 let L, levelN = 0;               // current level row and its index
 let SECTIONS, PLATS, PITS, GANTRIES, VENTS, LAMPS, SIGNS, PUDDLES, JETS, ICICLES, PLACED, ENCOUNTERS,
     POSTDOCS, CHECKPOINTS, PROF_SPOTS, ITEMS, HINTS, FLUSHES, STEAMERS, WIND_ZONES, SOCKS, ARENA, WORLD_W;
@@ -1185,8 +1395,9 @@ let state = 'title';             // intro | title | play | pause | dead | over |
 let stateT = 0;
 let time = 0;
 let score = 0;
-let best = 0;
+let best = 0, grantBest = 0;
 try { best = +localStorage.getItem('cb-best') || 0; } catch (e) {}
+try { grantBest = +localStorage.getItem('cb-grant-best') || 0; } catch (e) {}
 let shake = 0;
 let banner = 0, bannerText = '';
 let goT = 0;                     // GO arrow after a cleared scroll lock
@@ -1206,13 +1417,17 @@ let wantPause = false;           // a pause asked for in the death beat, served 
 let hint = { str: '', t: 0, q: [] };   // the hint pill on screen and the ones waiting behind it
 let hud = { shake: null };       // shake: { id, t } jitters a weapon slot after a refused select
 let results = null;              // tally shown on the results screen, see finishLevel
-let fastest = 0;
+let fastest = 0, grantFast = 0;
 try { fastest = +localStorage.getItem('cb-fast') || 0; } catch (e) {}
-let progress = 1;                // highest level reached, 1 based
-try { progress = clamp(Math.floor(+localStorage.getItem('cb-level')) || 1, 1, LEVELS.length); } catch (e) {}
-let done = false;                // the campaign has been beaten at least once
+try { grantFast = +localStorage.getItem('cb-grant-fast') || 0; } catch (e) {}
+let progress = 1;                // highest breach level reached, 1 based within that campaign
+try { progress = clamp(Math.floor(+localStorage.getItem('cb-level')) || 1, 1, 3); } catch (e) {}
+let grantProgress = 1;           // highest grant level reached, 1 based within that campaign
+try { grantProgress = clamp(Math.floor(+localStorage.getItem('cb-grant')) || 1, 1, 3); } catch (e) {}
+let done = false, grantDone = false;
 try { done = !!localStorage.getItem('cb-done'); } catch (e) {}
-let menuSel = 0;                 // highlighted title row: 0 new game, 1 continue, 2 controls
+try { grantDone = !!localStorage.getItem('cb-grant-done'); } catch (e) {}
+let menuSel = 0;                 // highlighted title row: 0 new, 1 continue, 2 resubmission, 3 controls
 let pauseSel = 0;                // highlighted pause button, an index into PAUSE_BTN
 // The controls screen: sel is the row (actions, then reset, then back), col the key or its alternate,
 // wait is true while the next key pressed becomes the binding, from is the state to go back to.
@@ -1297,7 +1512,8 @@ function shuffle(a) {
 }
 // Starts a campaign run at level n: score, lives, kit and the deck of postdoc lines.
 function initRun(n) { overStreak = 0; ppeMax = PPE;
-  run = { from: n, score0: 0, continues: 0, time: 0, stats: LEVELS.map(() => null), saved: [], hints: {},
+  camp = campOf(n);
+  run = { from: n, score0: 0, continues: 0, time: 0, stats: camp.levels.map(() => null), saved: [], hints: {},
           deck: [0, ...shuffle(PD_LINES.map((_, i) => i).slice(1))], said: 0 };
   score = 0; lives = LIVES;
   kit = freshKit();
@@ -1331,15 +1547,27 @@ function initLevel(n) {
   hint = { str: '', t: 0, q: [] }; hud.shake = null;
   ITEMS.forEach((it, i) => pickups.push({ type: it.type, x: it.x, y: (it.on ?? FLOOR) - 7, landed: true, life: Infinity, item: i }));
 }
-function initGame() { initRun(0); initLevel(0); }
-function newGame() { initRun(0); startLevel(0); }
-// Picks the campaign up at the highest level reached, with that level's starting kit.
+function initGame() { camp = CAMPAIGNS[0]; initRun(0); initLevel(0); }
+function newGame() { camp = CAMPAIGNS[0]; initRun(0); startLevel(0); }
+// Picks the breach campaign up at the highest level reached, with that level's starting kit.
 function continueGame() { const n = progress - 1; initRun(n); startInter(n); }
+// RESUBMISSION: continue if a grant save exists, otherwise start from level 4.
+function startGrant() {
+  camp = CAMPAIGNS[1];
+  const n = grantProgress >= 2 ? camp.levels[grantProgress - 1] : camp.levels[0];
+  initRun(n); startInter(n);
+}
 function startLevel(n) { inter = null; initLevel(n); setState('play'); settlePause(); }
 // Level n is next: saves the progress and shows the card for it.
-function startInter(n) { saveProgress(n + 1); inter = { n }; sfx.chime(); setState('inter'); }
-function saveProgress(k) { if (k > progress) { progress = k; try { localStorage.setItem('cb-level', k); } catch (e) {} } }
-// With a save the title menu opens on Continue.
+function startInter(n) { saveProgress(campIdx(n) + 1); inter = { n }; sfx.chime(); setState('inter'); }
+// k is 1-based within the active campaign.
+function saveProgress(k) {
+  if (camp.id === 'grant') {
+    if (k > grantProgress) { grantProgress = k; try { localStorage.setItem(camp.save, k); } catch (e) {} }
+  } else if (k > progress) { progress = k; try { localStorage.setItem(camp.save, k); } catch (e) {} }
+}
+const campProg = () => camp.id === 'grant' ? grantProgress : progress;
+// With a breach save the title menu opens on Continue.
 const menuReset = () => { menuSel = progress >= 2 ? 1 : 0; };
 function startIntro() { initGame(); skipArm = 0; menuReset(); setState('intro'); csStart(INTRO); }
 // The title screen is the last frame of the intro, held.
@@ -1438,16 +1666,18 @@ function press(code, x, y, m = 0) {
     if (results.t < TALLY_END) results.t = TALLY_END;
     else if (stateT > 1.5) {
       if (results.kind === 'final') toTitle();
-      else if (levelN < LEVELS.length - 1) startInter(levelN + 1);
-      else finishRun();
+      else {
+        const next = campNext(levelN);
+        if (next >= 0) startInter(next);
+        else finishRun();
+      }
     }
   }
 }
 // Q is the quit shortcut of the pause screen as long as no other action took the key.
 const quitKeyFree = () => !KEYMAP.KeyQ && (!KEYACT.KeyQ || KEYACT.KeyQ === 'prev');
-// The title menu: new game, continue (only with a save) and controls. Up and down move, a tap on a row picks it,
-// and anything else confirms the highlighted row.
-const titleRows = () => progress >= 2 ? [0, 1, 2] : [0, 2];
+// The title menu: new game, continue (breach save), resubmission (always), controls.
+const titleRows = () => progress >= 2 ? [0, 1, 2, 3] : [0, 2, 3];
 const menuRow = (i, n) => ({ ...MENU[i], y: MENU[i].y + (MENU.length - n) * MENU[0].h / 2 });   // fewer rows sit centred
 function titlePress(code, x, y, m) {
   const rows = titleRows(), dir = menuDir(code);
@@ -1460,7 +1690,10 @@ function titlePress(code, x, y, m) {
   if (stateT <= 0.4) return;
   const row = tapRow(rows.map((r, i) => menuRow(i, rows.length)), x, y, Math.min(m, 3));
   if (row >= 0) menuSel = rows[row];
-  if (menuSel === 2) openKeys('title'); else if (menuSel === 1 && progress >= 2) continueGame(); else newGame();
+  if (menuSel === 3) openKeys('title');
+  else if (menuSel === 2) startGrant();
+  else if (menuSel === 1 && progress >= 2) continueGame();
+  else newGame();
 }
 
 // ---------- Controls screen ----------
@@ -1827,7 +2060,9 @@ function update(dt) {
       if (lives > 0) respawn();
       else {
         setState('over'); overStreak++;
-        if (score > best) { best = score; try { localStorage.setItem('cb-best', best); } catch (e) {} }
+        if (camp.id === 'grant') {
+          if (score > grantBest) { grantBest = score; try { localStorage.setItem(camp.best, grantBest); } catch (e) {} }
+        } else if (score > best) { best = score; try { localStorage.setItem(camp.best, best); } catch (e) {} }
       }
     }
   }
@@ -3311,34 +3546,49 @@ function finishLevel() { overStreak = 0;
   ];
   const total = rows.reduce((s, r) => s + r[1], 0);
   score = run.score0 + total;
-  run.stats[levelN] = { total, time: secs, rescued: lvl.rescued, of: POSTDOCS.length, deaths: lvl.deaths };
+  const ki = Math.max(0, campIdx(levelN));
+  run.stats[ki] = { total, time: secs, rescued: lvl.rescued, of: POSTDOCS.length, deaths: lvl.deaths };
   run.time += secs;
   const gain = lives < LIVES_MAX;
   lives = Math.min(LIVES_MAX, lives + 1);
   let rank = GRADES[0];
   L.grades.forEach((g, i) => { if (total >= g) rank = GRADES[i]; });
-  results = { kind: 'level', head: 'INCIDENT REPORT ' + (levelN + 1) + ' OF ' + LEVELS.length, sub: L.name, rows, total, rank,
+  results = { kind: 'level', head: camp.report + ' ' + (ki + 1) + ' OF ' + camp.levels.length, sub: L.name, rows, total, rank,
               info: 'CAMPAIGN ' + score + (gain ? '    +1 LIFE' : ''), newBest: false, t: 0 };
-  if (levelN < LEVELS.length - 1) saveProgress(levelN + 2);   // the clear is saved as soon as the report shows
+  if (campNext(levelN) >= 0) saveProgress(ki + 2);   // the clear is saved as soon as the report shows
   setState('results');
 }
 // The campaign report, after the last level's own. Its total is the score that counts for the best.
 function finishRun() {
-  const rows = LEVELS.map((lv, i) => [(i + 1) + '  ' + lv.name + (run.stats[i] ? '' : '  SKIPPED'), run.stats[i] ? run.stats[i].total : 0]);
+  const rows = camp.levels.map((li, i) => {
+    const lv = LEVELS[li];
+    return [(i + 1) + '  ' + lv.name + (run.stats[i] ? '' : '  SKIPPED'), run.stats[i] ? run.stats[i].total : 0];
+  });
   rows.push(['LIVES ' + lives + (run.continues ? ', CONTINUES ' + run.continues : ', NO CONTINUES'),
              SCORE.lifeLeft * lives + (run.continues ? 0 : SCORE.noContinue)]);
   const total = rows.reduce((s, r) => s + r[1], 0);
   score = total;
-  let rank = RANKS[0][1];
-  for (const r of RANKS) if (total >= r[0]) rank = r[1];
-  const of = LEVELS.reduce((n, lv) => n + lv.postdocs.length, 0);
-  results = { kind: 'final', head: 'FINAL INCIDENT REPORT', sub: 'CRYPTOBACTER: CONTAINED', rows, total, rank,
-              info: 'TIME ' + fmtTime(run.time) + '    POSTDOCS ' + run.saved.length + ' / ' + of, newBest: total > best, t: 0 };
-  if (total > best) { best = total; try { localStorage.setItem('cb-best', best); } catch (e) {} }
-  done = true;
-  try { localStorage.setItem('cb-done', 1); } catch (e) {}
-  // the fastest time only counts for a whole campaign
-  if (run.from === 0 && run.time > 0 && (!fastest || run.time < fastest)) { fastest = run.time; try { localStorage.setItem('cb-fast', fastest); } catch (e) {} }
+  let rank = camp.ranks[0][1];
+  for (const r of camp.ranks) if (total >= r[0]) rank = r[1];
+  const of = camp.levels.reduce((n, li) => n + LEVELS[li].postdocs.length, 0);
+  const isGrant = camp.id === 'grant';
+  const curBest = isGrant ? grantBest : best;
+  results = { kind: 'final', head: isGrant ? 'FINAL RESPONSE' : 'FINAL INCIDENT REPORT', sub: camp.sub, rows, total, rank,
+              info: 'TIME ' + fmtTime(run.time) + '    POSTDOCS ' + run.saved.length + ' / ' + of, newBest: total > curBest, t: 0 };
+  if (isGrant) {
+    if (total > grantBest) { grantBest = total; try { localStorage.setItem(camp.best, grantBest); } catch (e) {} }
+    grantDone = true;
+    try { localStorage.setItem(camp.doneKey, 1); } catch (e) {}
+    if (run.from === camp.levels[0] && run.time > 0 && (!grantFast || run.time < grantFast)) {
+      grantFast = run.time; try { localStorage.setItem(camp.fast, grantFast); } catch (e) {}
+    }
+  } else {
+    if (total > best) { best = total; try { localStorage.setItem(camp.best, best); } catch (e) {} }
+    done = true;
+    try { localStorage.setItem(camp.doneKey, 1); } catch (e) {}
+    // the fastest time only counts for a whole campaign from the start
+    if (run.from === 0 && run.time > 0 && (!fastest || run.time < fastest)) { fastest = run.time; try { localStorage.setItem(camp.fast, fastest); } catch (e) {} }
+  }
   setState('results');
 }
 function updateResults(dt) {
@@ -5047,7 +5297,125 @@ const SCENERY = {
     for (let y = down + 10; y < down + 228; y += 10) { ctx.moveTo(4801, y + 3); ctx.lineTo(4807, y - 3); }
     paint(null, INK, 1.4);
   },
+  // RESUBMISSION stubs: full dressing lands with each level milestone
+  osr(x0, x1) {
+    ctx.globalAlpha = 0.55;
+    farProps(220, 40, (x, k) => {
+      rr(x, 150, 40, 80, 2); paint('#3a4254', INK, 1);
+      rr(x + 6, 158, 28, 18, 1); paint('#c9d4f5', INK, 0.8);
+      text('IN', x + 20, 168, 5, INK);
+      rr(x + 60, 170, 36, 60, 2); paint('#5a4a3a', INK, 1);
+      for (let y = 178; y < 220; y += 10) { ctx.beginPath(); ctx.moveTo(x + 64, y); ctx.lineTo(x + 92, y); paint(null, '#fff6e8', 1); }
+    });
+    ctx.globalAlpha = 1;
+    signPlate('OSR', Math.max(x0 + 40, 80), 50, 6);
+  },
+  copy(x0, x1) {
+    ctx.globalAlpha = 0.5;
+    farProps(200, 20, x => {
+      rr(x, 168, 50, 62, 3); paint('#8494bd', INK, 1);
+      rr(x + 8, 176, 34, 20, 2); paint('#1c2240', INK, 1);
+      text('XEROX', x + 25, 210, 4.5, INK);
+    });
+    ctx.globalAlpha = 1;
+  },
+  server(x0, x1) {
+    ctx.globalAlpha = 0.55;
+    farProps(70, 10, (x, k) => {
+      rr(x, 140, 28, 90, 2); paint(vgrad(140, 230, '#4a6a8a', '#1a2a40'), INK, 1);
+      for (let y = 150; y < 220; y += 8) {
+        circ(x + 8, y, 1.2); paint((Math.floor(time * 4) + k + y) % 3 ? '#7dff5a' : '#ff4d5e', null);
+        circ(x + 16, y, 1.2); paint('#5ae6ff', null);
+      }
+    });
+    ctx.globalAlpha = 1;
+  },
+  boss4() {
+    const down = boss.active ? 0 : -222;
+    rr(1900, down, 8, 230, 2); paint('#ff9d2e', INK, 1.5);
+    rr(ARENA.homeX - 40, 120, 80, FLOOR - 120, 4); paint(vgrad(120, FLOOR, '#4a6a8a', '#1a2a40'), INK, 1.5);
+    rr(ARENA.homeX - 28, 140, 56, 36, 2); paint('#1c2240', INK, 1);
+    text('UPLOAD', ARENA.homeX, 160, 6, '#7dff5a');
+  },
+  lobby(x0, x1) {
+    ctx.globalAlpha = 0.5;
+    farProps(240, 30, x => {
+      rr(x, 140, 50, 90, 4); paint('#6a5a4a', INK, 1);
+      rr(x + 10, 150, 30, 40, 2); paint('#c9d4f5', INK, 0.8);
+      text('FRONT DESK', x + 25, 210, 4, INK);
+    });
+    ctx.globalAlpha = 1;
+    signPlate('LOBBY', Math.max(x0 + 40, 80), 50, 6);
+  },
+  coffee(x0, x1) {
+    ctx.globalAlpha = 0.5;
+    farProps(180, 10, x => {
+      rr(x, 180, 28, 50, 8); paint('#5a4030', INK, 1);
+      rr(x + 6, 170, 16, 14, 3); paint('#3a2a20', INK, 1);
+      text('URN', x + 14, 205, 4, '#fff6e8');
+    });
+    ctx.globalAlpha = 1;
+  },
+  ball(x0, x1) {
+    ctx.fillStyle = 'rgba(255,240,180,.04)'; ctx.fillRect(x0, 40, x1 - x0, 100);
+    ctx.globalAlpha = 0.45;
+    farProps(260, 50, x => {
+      rr(x, 120, 70, 20, 2); paint('#2a2440', INK, 1);
+      for (let i = 0; i < 3; i++) { circ(x + 14 + i * 20, 150, 10); paint('#f0c8a6', INK, 1); rr(x + 6 + i * 20, 160, 16, 30, 2); paint('#3a3550', INK, 1); }
+    });
+    ctx.globalAlpha = 1;
+  },
+  boss5() {
+    const down = boss.active ? 0 : -222;
+    rr(1900, down, 8, 230, 2); paint('#ff9d2e', INK, 1.5);
+    rr(ARENA.homeX - 70, 200, 140, 12, 2); paint('#5a4a3a', INK, 1.2);
+    for (let i = 0; i < 3; i++) {
+      const x = ARENA.homeX - 50 + i * 50;
+      circ(x, 180, 10); paint('#f0c8a6', INK, 1);
+      rr(x - 12, 190, 24, 20, 3); paint('#3a3550', INK, 1);
+      text(['R1', 'CH', 'R3'][i], x, 202, 5, '#ffe066');
+    }
+  },
+  summary(x0, x1) {
+    ctx.strokeStyle = 'rgba(200,40,40,.15)'; ctx.lineWidth = 1;
+    ctx.beginPath();
+    for (let y = 40; y < FLOOR; y += 14) { ctx.moveTo(x0, y); ctx.lineTo(x1, y); }
+    ctx.stroke();
+    ctx.globalAlpha = 0.4;
+    farProps(300, 20, x => {
+      rr(x, 60, 4, FLOOR - 60, 1); paint('#e0283c', null);
+      text('MARGIN', x + 20, 80, 5, '#e0283c');
+    });
+    ctx.globalAlpha = 1;
+  },
+  lit(x0, x1) {
+    ctx.globalAlpha = 0.5;
+    farProps(80, 0, (x, k) => {
+      rr(x, 100, 36, 130, 2); paint(vgrad(100, 230, '#6a4a3a', '#3a2a20'), INK, 1);
+      for (let y = 110; y < 220; y += 12) { ctx.beginPath(); ctx.moveTo(x + 2, y); ctx.lineTo(x + 34, y); paint(null, '#fff6e8', 2); }
+      text(['J.', 'NAT', 'CELL', 'SCI'][k % 4], x + 18, 120, 4, INK);
+    });
+    ctx.globalAlpha = 1;
+  },
+  archive(x0, x1) {
+    ctx.globalAlpha = 0.5;
+    farProps(160, 30, x => {
+      rr(x, 160, 40, 70, 3); paint('#8a7a50', INK, 1);
+      rr(x + 6, 168, 28, 20, 2); paint('#c9b88a', INK, 0.8);
+      text('1974', x + 20, 210, 5, INK);
+    });
+    ctx.globalAlpha = 1;
+  },
+  boss6() {
+    const down = boss.active ? 0 : -222;
+    rr(1900, down, 8, 230, 2); paint('#e0283c', INK, 1.5);
+    rr(ARENA.homeX - 30, 150, 60, 40, 4); paint('#5a4a3a', INK, 1.2);
+    rr(ARENA.homeX - 18, 130, 36, 28, 3); paint('#fff6e8', INK, 1);
+    text('2', ARENA.homeX, 146, 14, '#e0283c');
+    for (let i = 0; i < 4; i++) { rr(ARENA.homeX - 40 + i * 4, FLOOR - 20 - i * 8, 80 - i * 8, 8, 1); paint('#6a4a3a', INK, 1); }
+  },
 };
+
 // Where the getaway helicopter hovers over the helipad. It leaves once the Endowed Chair is beaten.
 const heliX = () => 5150 + (camX - camMax) * 0.4 + (boss.heli || 0);
 // The floor hatch in the Level 1 arena, 32 wide, drawn from its hinge at the top left corner.
@@ -5158,7 +5526,7 @@ function drawSection(s) {
   ctx.fillRect(x0, FLOOR, x1 - x0, H - FLOOR + 20);
   ctx.fillStyle = 'rgba(255,255,255,.05)';
   for (let x = Math.floor(x0 / 48) * 48; x < x1; x += 48) ctx.fillRect(x, FLOOR, 24, H - FLOOR + 20);
-  SCENERY[s.id](x0, x1);
+  if (SCENERY[s.id]) SCENERY[s.id](x0, x1);
   ctx.restore();
 }
 
@@ -6306,7 +6674,10 @@ function render() {
       text(['RESUME', armed ? 'SURE? AGAIN TO QUIT' : 'QUIT TO TITLE', 'CONTROLS', 'MUSIC: ' + (musicOn ? 'ON' : 'OFF')][i], W / 2, R.y + R.h / 2 + 0.5, i ? 9 : 10, INK);
     });
     if (!isTouch) textFit(keyNames('pause') + ' or Esc: resume    Up, Down, Enter: choose' + (quitKeyFree() ? '    Q: quit' : ''), W / 2, 200, 6.5, W - 16, '#ffffff', 'center', INK);
-    text(progress > levelN + 1 ? 'Quitting ends this run. Continue on the title starts level ' + progress + '.' : 'Quitting restarts this level from its beginning.', W / 2, 212, 6, '#c9d4f5');
+    {
+      const prog = campProg(), ahead = prog > campIdx(levelN) + 1;
+      text(ahead ? 'Quitting ends this run. Continue on the title starts level ' + prog + '.' : 'Quitting restarts this level from its beginning.', W / 2, 212, 6, '#c9d4f5');
+    }
   } else if (state === 'over') {
     ctx.fillStyle = 'rgba(20,26,51,.55)'; ctx.fillRect(0, 0, W, H);
     text('CONTAINMENT FAILED', W / 2, 108, 24, '#ff6b78', 'center', INK);
@@ -6417,24 +6788,27 @@ function drawTitle(v) {
   text('BREACH', 0, 15, 30, '#ffffff', 'center', INK);
   ctx.restore();
   ctx.globalAlpha = v.dim;
-  text(BOSS_NAME + ' has the Cryptobacter vial.', W / 2, 146, 8, '#ff6b78', 'center', INK);
+  text(BOSS_NAME + ' has the Cryptobacter vial.', W / 2, 140, 7, '#ff6b78', 'center', INK);
   const blink = Math.floor(time * 4) % 2 === 0;
   // the menu: with no save the first row is the start prompt
   const rows = titleRows(), save = progress >= 2;
   rows.forEach((r, i) => {
-    const on = r === menuSel, y = menuRow(i, rows.length).y + 6.5;
-    const str = r === 2 ? 'CONTROLS' : r === 1 ? 'CONTINUE: LEVEL ' + progress + '  ' + LEVELS[progress - 1].name
+    const on = r === menuSel, y = menuRow(i, rows.length).y + 6;
+    const str = r === 3 ? 'CONTROLS'
+      : r === 2 ? (grantProgress >= 2 ? 'CONTINUE: RESUBMISSION ' + grantProgress + '  ' + LEVELS[CAMPAIGNS[1].levels[grantProgress - 1]].name : 'RESUBMISSION')
+      : r === 1 ? 'CONTINUE: LEVEL ' + progress + '  ' + LEVELS[progress - 1].name
       : save ? 'NEW GAME' : !on ? 'START GAME' : isTouch ? 'TAP TO START' : 'PRESS ANY KEY TO START';
     if (on && (save || r)) {
-      ctx.font = `bold 10px ${FONT}`;
+      ctx.font = `bold 9px ${FONT}`;
       const x = W / 2 - ctx.measureText(str).width / 2 - 11;
       ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + 6, y); ctx.lineTo(x, y + 4); ctx.closePath(); paint('#ffe066', INK, 1);
     }
-    if (!on || blink) text(str, W / 2, y, 10, on ? '#ffe066' : '#c9d4f5', 'center', INK);
+    if (!on || blink) text(str, W / 2, y, 9, on ? '#ffe066' : '#c9d4f5', 'center', INK);
   });
-  const rec = [best ? 'BEST ' + String(best).padStart(5, '0') : '', fastest ? 'FASTEST ' + fmtTime(fastest) : ''].filter(Boolean).join('    ');
-  if (rec) text(rec, W / 2, 202, 7, '#c9d4f5', 'center', INK);
-  if (done) text('CAMPAIGN CLEARED', W / 2, 213, 6, '#9df06a', 'center', INK);
+  const rec = [best ? 'BEST ' + String(best).padStart(5, '0') : '', fastest ? 'FASTEST ' + fmtTime(fastest) : '',
+               grantBest ? 'GRANT ' + String(grantBest).padStart(5, '0') : ''].filter(Boolean).join('    ');
+  if (rec) text(rec, W / 2, 205, 6.5, '#c9d4f5', 'center', INK);
+  if (done || grantDone) text([done ? 'BREACH CLEARED' : '', grantDone ? 'GRANT FUNDED' : ''].filter(Boolean).join('  ·  '), W / 2, 215, 6, '#9df06a', 'center', INK);
   if (!isTouch) text('Up, Down: choose    any other key: go', W / 2, 228, 5.5, 'rgba(255,255,255,.6)');
   textFit(HELP_TXT[0], W / 2, 241, 6, W - 16, '#ffffff', 'center', INK);
   textFit(HELP_TXT[1], W / 2, 250, 6, W - 16, '#ffffff', 'center', INK);
@@ -6537,25 +6911,25 @@ function renderKeys() {
 }
 
 // ---------- Card between levels ----------
-// A cutaway of the institute, top to bottom: [level index, label, colour].
-const INTER_BANDS = [[2, 'ROOF + HELIPAD', '#1c2444'], [0, 'BSL-3 WING', '#3d4d7c'], [1, 'UNDERCROFT', '#2f4a44']];
+// A cutaway of the institute (or the grant path), top to bottom: [absolute level index, label, colour].
 function renderInter() {
-  const n = inter.n, T = stateT, lv = LEVELS[n];
+  const n = inter.n, T = stateT, lv = LEVELS[n], bands = camp.bands, ki = campIdx(n);
   ctx.fillStyle = '#0b0d1c'; ctx.fillRect(0, 0, W, H);
   drawVignette();
   rr(70, 30, 340, 124, 8); paint('#141a33', INK, 2);
-  const bandY = k => 40 + 36 * INTER_BANDS.findIndex(B => B[0] === k);
-  for (const [k, label, col] of INTER_BANDS) {
+  const bandY = k => 40 + 36 * bands.findIndex(B => B[0] === k);
+  for (const [k, label, col] of bands) {
     const y = bandY(k);
     rr(84, y, 312, 32, 4); paint(col, INK, 1.2);
     text(label, 92, y + 8, 6, '#c9d4f5', 'left');
-    if (k < n) {
+    if (campIdx(k) < ki) {
       // cleared
       ctx.beginPath(); ctx.moveTo(378, y + 16); ctx.lineTo(382, y + 20); ctx.lineTo(389, y + 11); paint(null, INK, 3.4); paint(null, '#7dff5a', 1.8);
     }
   }
   // the route: from the right end of the last level's band to the left end of this one
-  const y1 = bandY(n) + 21, x1 = 104, x0 = n ? 362 : x1, y0 = n ? bandY(n - 1) + 21 : y1;
+  const prev = ki > 0 ? camp.levels[ki - 1] : n;
+  const y1 = bandY(n) + 21, x1 = 104, x0 = ki ? 362 : x1, y0 = ki ? bandY(prev) + 21 : y1;
   const u = EASE.io(clamp((T - 0.2) / 1.6, 0, 1)), nx = x0 + (x1 - x0) * u, ny = y0 + (y1 - y0) * u;
   ctx.setLineDash([2, 4]);
   ctx.beginPath(); ctx.moveTo(x0, y0); ctx.lineTo(x1, y1); paint(null, 'rgba(255,255,255,.45)', 1);
@@ -6572,8 +6946,8 @@ function renderInter() {
   circ(nx, ny, 5); paint('#1a2040', INK, 1.2);
   rr(nx - 5, ny - 3.6, 10, 2, 0.8); paint('#f0525e', null);
   rr(nx - 3, ny - 1, 6.5, 2.4, 1); paint('#f2c9a4', null);
-  text('LEVEL ' + (n + 1), W / 2, 172, 8, '#ff6b78', 'center', INK);
-  text(lv.name, W / 2, 190, 20, '#ffffff', 'center', INK);
+  text((camp.id === 'grant' ? 'RESPONSE ' : 'LEVEL ') + (ki + 1), W / 2, 172, 8, '#ff6b78', 'center', INK);
+  text(lv.name, W / 2, 190, 18, '#ffffff', 'center', INK);
   if (lv.card) {
     text(lv.card[0], W / 2, 208, 7, '#c9d4f5');
     text(lv.card[1], W / 2, 226, 6.5, '#9df06a');
@@ -6602,11 +6976,20 @@ window.__cb = {
   get pickups() { return pickups; },
   get bullets() { return bullets; },
   get progress() { return progress; },
-  set progress(v) { progress = clamp(v | 0, 1, LEVELS.length); try { localStorage.setItem('cb-level', progress); } catch (e) {} },
+  set progress(v) { progress = clamp(v | 0, 1, 3); try { localStorage.setItem('cb-level', progress); } catch (e) {} },
+  get grantProgress() { return grantProgress; },
+  set grantProgress(v) { grantProgress = clamp(v | 0, 1, 3); try { localStorage.setItem('cb-grant', grantProgress); } catch (e) {} },
+  get camp() { return camp.id; },
   get done() { return done; },
+  get grantDone() { return grantDone; },
   get inter() { return inter; },
-  menu(i) { menuSel = i === 2 ? 2 : i ? 1 : 0; },
-  clearSave() { progress = 1; done = false; menuSel = 0; best = 0; fastest = 0; resetBinds(); for (const k of ['cb-level', 'cb-best', 'cb-fast', 'cb-done', KEYS_STORE]) try { localStorage.removeItem(k); } catch (e) {} },
+  menu(i) { menuSel = clamp(i | 0, 0, 3); },
+  clearSave() {
+    progress = 1; grantProgress = 1; done = false; grantDone = false; menuSel = 0;
+    best = 0; grantBest = 0; fastest = 0; grantFast = 0; resetBinds();
+    for (const k of ['cb-level', 'cb-best', 'cb-fast', 'cb-done', 'cb-grant', 'cb-grant-best', 'cb-grant-fast', 'cb-grant-done', KEYS_STORE])
+      try { localStorage.removeItem(k); } catch (e) {}
+  },
   // key bindings: action id -> [key, alternate or null], as KeyboardEvent.code values
   get actions() { return ACTIONS.map(a => ({ id: a.id, name: a.name, def: a.def.slice() })); },
   get bindings() { return Object.fromEntries(ACTIONS.map(a => [a.id, binds[a.id].slice()])); },
@@ -6646,7 +7029,7 @@ window.__cb = {
     if (typeof a === 'number') {
       if (!LEVELS[a - 1]) return false;
       if (b === 'inter') { initRun(a - 1); startInter(a - 1); return true; }
-      if (b === 'final' && a !== LEVELS.length) return false;
+      if (b === 'final' && a - 1 !== campOf(a - 1).levels.slice(-1)[0]) return false;
       if (state !== 'play' && state !== 'pause' && state !== 'dead' && state !== 'over' || levelN !== a - 1) { initRun(a - 1); startLevel(a - 1); }
       return b == null || b === 'start' ? true : this.goto(b, c);
     }
@@ -6661,7 +7044,7 @@ window.__cb = {
       return true;
     }
     if (id === 'over') { if (state === 'intro' || state === 'title') initGame(); setState('over'); return true; }
-    if (id === 'final' && levelN !== LEVELS.length - 1) return false;
+    if (id === 'final' && levelN !== campLast()) return false;
     if (id === 'bossfight' || id === 'bossdown' || id === 'ending' || id === 'results' || id === 'final') {
       this.goto('boss');
       if (id === 'bossfight' && t >= 1 && t <= 3) boss = makeBoss(t);
@@ -6671,7 +7054,10 @@ window.__cb = {
       if (id === 'bossfight') return true;
       // fast forward through the defeat until the level's exit is ready
       BOSSES[boss.kind].down();
-      const ready = () => boss.kind === 'review' ? boss.wreck : boss.vial && boss.vial.rest;
+      const ready = () => {
+        if (boss.kind === 'review' || boss.kind === 'panel' || boss.kind === 'portal') return boss.wreck;
+        return boss.vial && boss.vial.rest;
+      };
       for (let i = 0; i < 600 && state === 'play' && !ready(); i++) updateBoss(STEP);
       particles = []; shake = 0;
       if (id === 'bossdown') return true;
