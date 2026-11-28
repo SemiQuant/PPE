@@ -2,7 +2,7 @@
 
 A small run and gun browser game. A scientist ninja chases Professor Emeritus Jabroni through three levels to recover a stolen vial of Cryptobacter.
 
-After the breach is contained, **RESUBMISSION** opens a second three-level campaign: the grant came back NOT DISCUSSED, and the ninja fights through the Office of Sponsored Research, a study-section hotel, and the summary statement itself — ending with Reviewer 2.
+After the breach is contained, **RESUBMISSION** opens a second three-level campaign: the grant came back NOT DISCUSSED, and the ninja fights through the Office of Sponsored Research, a study-section hotel, and the summary statement itself — ending with Reviewer 2. The kit turns into office supplies (ballpoint, red pen, Sharpie, staple gun, highlighter, 3-hole punch, track changes), and filing cabinets that are too tall to climb can be shot open: each hit slides out a drawer to stand on.
 
 ## Play
 

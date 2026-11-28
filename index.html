@@ -73,6 +73,11 @@ const WEAPONS = {
   abx:     { name: 'NINJAMYCIN',   kind: 'abx', dmg: 1, resDmg: 2, cd: 0.25, speed: 300, pick: 12, max: 24, floor: 6, regen: 1.2 },
 };
 const TIP_COL = ['#e6edf7', '#ffe066', '#5ae6ff'];   // tip colour by tier: P10, P20, P200
+// RESUBMISSION reskins the kit as office supplies. Same stats, new names and looks.
+const WEAPON_NAME_GRANT = { p10: 'BALLPOINT', p20: 'RED PEN', p200: 'SHARPIE', p1000: 'STAPLE GUN', ethanol: 'HIGHLIGHTER',
+  multi: '3-HOLE PUNCH', abx: 'TRACK CHANGES' };
+const INK_COL = ['#2a4aa8', '#e0283c', '#10142b'];   // grant shot colour by tier: ballpoint, red pen, sharpie
+const wName = id => isGrant() ? WEAPON_NAME_GRANT[id] : WEAPONS[id].name;
 const FLASK_GRAV = 500;
 const FLASK_T = 1.1;             // flight time of a thrown flask, also its reticle warning
 const FLASK_BLOB_CAP = 8;        // a broken flask only hatches a blob below this many enemies
@@ -93,7 +98,7 @@ const WIND = { period: 5.0, warn: 0.8, on: 1.7, air: -42, ground: -16 };   // ca
 const TAQ = { hp: 5, r: 8, walk: 30, near: 62, telT: 0.7, ventT: 0.35, ventR: 30, cd: 2.6 };
 const PIGEON = { hp: 3, r: 7, cruise: 55, telT: 0.6, dive: 230, climb: 120, cd: 2.4, min: 40, max: 160 };
 const SHOT_HIT = { dart: [6, 11], tip: [8, 12], tube: [9, 13], glob: [7, 8], paper: [5, 5], letter: [7, 6],
-  staple: [5, 5], modal: [28, 10], cite: [36, 8], fact: [40, 10], ibid: [6, 6], errbar: [5, 4] };   // half width, half height against the ninja centre
+  staple: [5, 5], modal: [28, 10], cite: [36, 8], fact: [40, 10], ibid: [8, 6], errbar: [5, 4] };   // half width, half height against the ninja centre
 const SLOW_T = 3.0;              // tangled / latched slow duration
 const ENC = { warn: 0.7, bonus: 200, side: 44 };   // side: how far off screen a lock spawn walks in from
 const JET = { period: 3.0, warn: 0.6, on: 0.9, w: 14, h: 72 };     // off 1.5 s, warn 0.6 s, on 0.9 s
@@ -115,21 +120,23 @@ const BOSS_SCALE = 1.3;
 const BOMB = { max: 3, cd: 0.5, vx: 150, vy: -230, lobVx: 80, lobVy: -330, dropVx: 40, dropVy: 60, grav: 600, fuse: 1.4,
   r: 46, dmg: 6, bossDmg: 12, gasR: 36, gasT: 2.5, gasTick: 0.25, gasDmg: 1, gasGrace: 0.9, gasMax: 3 };   // gasGrace: a run straight through takes 0.57 s
 const BOMB_LINES = ['DO NOT MIX THESE.', 'SDS? NEVER READ IT.', 'FUME HOOD RECOMMENDED.', 'EH&S WILL HEAR OF THIS.'];
+const WHITEOUT_LINES = ['CORRECTED.', 'NEVER HAPPENED.', 'MARGIN NOTES ERASED.', 'TRACK CHANGES: ACCEPT ALL.'];
+const isGrant = () => camp.id === 'grant';
 const INGREDIENT_MAX = 3;        // spare bleach jugs or GTC bottles carried while the other half is missing
 // Resistant cells: grey body, magenta halo. Only the antibiotic gun, a bleach bomb or its gas hurts them.
 const RES = { body: ['#7a83a6', '#2b3050'], lid: '#4a5278', ol: '#1a0d2e', glow: '#ff3df0', ok: { blob: 1, puff: 1, rod: 1, rat: 1 } };
 const DROP = { blobL: 0.08, puff: 0.08, phage: 0.15, rod: 0.2, rat: 0.05, biofilm: 0.15, taq: 0.15, pigeon: 0.1,
   spinner: 0.12, stapler: 0.15, redtape: 0.12, comment: 0.1, pointer: 0.15, scorecard: 0.18, typo: 0.08, footnote: 0.04, pvalue: 0.2 };
 // New enemy tunables (RESUBMISSION)
-const SPINNER = { hp: 4, r: 9, roll: 110, bufferT: 1.4, rollT: 1.8 };
-const STAPLER = { hp: 5, r: 9, walk: 32, telT: 0.55, cd: 2.0, spread: 0.28, speed: 200 };
-const REDTAPE = { hp: 4, r: 8, cruise: 50, dropT: 0.5, cd: 2.8, strandT: 3.0 };
-const COMMENT = { hp: 3, r: 8, cruise: 48, dive: 210, latchT: 0.35 };
-const POINTER = { hp: 4, r: 7, cruise: 40, sweep: 90, lockT: 0.7, beamT: 0.45, cd: 2.6 };
-const SCORECARD = { hp: 6, r: 10, walk: 28, raiseT: 0.6, holdT: 1.4, cd: 2.2 };
-const TYPO = { hp: 3, r: 8, burrowT: 1.2, upT: 1.0, cd: 2.4 };
-const FOOTNOTE = { hp: 1, r: 6, home: 55 };
-const PVALUE = { hp: 5, r: 10, jitter: 30, flipT: 1.8, dartCd: 1.6, dartSpeed: 160 };
+const SPINNER = { hp: 4, r: 11, roll: 100, bufferT: 1.6, rollT: 2.0 };
+const STAPLER = { hp: 5, r: 11, walk: 30, telT: 0.75, cd: 2.2, spread: 0.32, speed: 190 };
+const REDTAPE = { hp: 4, r: 8, cruise: 48, telT: 0.55, dropT: 0.45, cd: 2.6, strandT: 3.4 };
+const COMMENT = { hp: 3, r: 8, cruise: 46, dive: 200, telT: 0.4, latchT: 0.35 };
+const POINTER = { hp: 4, r: 7, cruise: 38, sweep: 90, lockT: 0.9, beamT: 0.5, cd: 2.4 };
+const SCORECARD = { hp: 6, r: 10, walk: 26, raiseT: 0.7, holdT: 1.6, cd: 2.0 };
+const TYPO = { hp: 3, r: 8, burrowT: 1.1, telT: 0.55, upT: 1.2, cd: 2.2 };
+const FOOTNOTE = { hp: 1, r: 6, home: 50 };
+const PVALUE = { hp: 5, r: 10, jitter: 28, flipT: 2.0, sigT: 1.5, dartCd: 1.8, dartSpeed: 150 };
 // Minimum kit at the start of each level. Level 1 is also the new game kit.
 const LEVEL_KIT = [
   { bombs: 1 },
@@ -141,7 +148,7 @@ const LEVEL_KIT = [
 ];
 const PICK_COL = { ppe: '#4aa3ff', p20: '#ffe066', p200: '#5ae6ff', p1000: '#4aa3ff', ethanol: '#ffb347', multi: '#a9b4ff',
   abx: '#ff3df0', abxgun: '#ff3df0', bleach: '#f4f7fc', gtc: '#b8742a', bomb: '#d8f24a' };
-const HINT_T = 4.5;              // seconds a hint pill stays up
+const HINT_T = 6.5;              // seconds a hint pill stays up
 const HINT_URGENT = { decon: 1, flush: 1, steam: 1, gust: 1, shield: 1 };   // hints about the spot she is in: these jump the queue
 const INTER_T = 9;               // seconds the card between levels waits before it starts the level by itself
 const HUD_SLOT = { x: 266, y: 4, w: 19, h: 22, step: 20 };   // weapon slots, one per WEAPON_ORDER entry
@@ -165,6 +172,12 @@ const OVER_GIFTS = [
   { x: 22, y: 190, w: 140, h: 24, name: 'BOSS RESURRECTION', why: '+3 PPE layers this retry.' },
   { x: 170, y: 190, w: 140, h: 24, name: 'MULTICHANNEL', why: 'On loan from a company rep.' },
   { x: 318, y: 190, w: 140, h: 24, name: 'TIP BOXES', why: 'Free samples from a company rep.' },
+];
+// The same three offers in RESUBMISSION, as office help.
+const OVER_GIFTS_GRANT = [
+  { name: 'NO-COST EXTENSION', why: '+3 PPE layers this retry.' },
+  { name: '3-HOLE PUNCH', why: 'Borrowed from the department office.' },
+  { name: 'SHARPIE BOX', why: 'Red pens, Sharpies, staples. Supply closet.' },
 ];
 const BOSS = { hp: 300, p2: 200, p3: 100, breakT: 1.8, introT: 3.6, blobCap: 3,
   rows: [218, 164, 138],                                   // tip row y for player tier floor, A, B
@@ -259,9 +272,12 @@ const PD_LINES = [
   'HE CALLS IT MENTORING. HR CALLS IT A FILE.',
   "DON'T TELL HIM I USED HIS GOOD PIPETTES.",
 ];
-const PD_SAY_T = 2.4;            // how long the line shows before the postdoc legs it
+const PD_SAY_T = 5.2;            // how long the line shows before the postdoc legs it
+const SAY_T = 4.0;               // default speech-bubble hold (boss / professor)
 const GIFT_NAME = { ethanol: 'ETHANOL!', ppe: 'GLOVES!', multi: 'MULTICHANNEL!', p20: 'P20 TIPS!', p200: 'P200 TIPS!',
   p1000: 'P1000 TIPS!', abx: 'NINJAMYCIN!', bomb: 'BLEACH BOMB!' };
+const GIFT_NAME_GRANT = { ...GIFT_NAME, bomb: 'WHITE-OUT!', ethanol: 'HIGHLIGHTER!', p20: 'RED PENS!', p200: 'SHARPIES!',
+  p1000: 'STAPLES!', multi: '3-HOLE PUNCH!', abx: 'TRACK CHANGES!' };
 
 // ---------- Level data ----------
 // One row per level. loadLevel() points the table globals below at a row, the rest of the code reads those.
@@ -837,118 +853,158 @@ const LEVELS = [
     hints: [{ id: 'gust', x: 2300 }],
     // A is the fuel bowser, B the truss above the barrier. The floor left of x0 + 80 never gets a broth pool.
     arena: { x0: 4800, trig: 4870, homeX: 5204, lungeX: 5062, driftMin: 5184, driftMax: 5220, vialX: 5080 } },
-  // RESUBMISSION campaign stubs (fleshed out in later milestones). Portal / Panel / Reviewer 2.
-  { id: 'portal', name: 'THE SUBMISSION PORTAL', worldW: 5000, par: 420, encCap: 6, boss: 'portal', bossScore: 3500, outro: 'SUBMITTED',
+  // RESUBMISSION campaign. Portal / Panel / Reviewer 2.
+  // Reach: a jump rises 62 px, so floor → y ≥ 175 and each step after that ≤ 50 px.
+  // A cabinet with drawers is too tall to climb until it is shot: each hit slides the lowest shut drawer out on its side.
+  { id: 'portal', name: 'THE SUBMISSION PORTAL', worldW: 4480, hatch: 'stapler', par: 420, encCap: 6, boss: 'portal', bossScore: 3500, outro: 'SUBMITTED',
     grades: [0, 3000, 5000, 7000, 9000],
     card: ['Office of Sponsored Research. 4:59 PM. Deadline day.',
            'LAB SAFETY TIP: Flatten the PDF. Then flatten it again.'],
     sections: [
-      { id: 'osr',    x0: 0,    x1: 1400, name: '4-1  SPONSORED RESEARCH', tier: 1.10, wall: ['#4a5568', '#2a3040'], floor: ['#3a4254', '#1e2434'] },
-      { id: 'copy',   x0: 1400, x1: 2600, name: '4-2  COPY ROOM',          tier: 1.14, wall: ['#5a4a58', '#2e2430'], floor: ['#403848', '#221c28'] },
-      { id: 'server', x0: 2600, x1: 4000, name: '4-3  SERVER ROOM',        tier: 1.18, wash: 'rgba(120,200,255,.06)', wall: ['#3a4a66', '#1a2438'], floor: ['#2e3a50', '#141c2c'] },
-      { id: 'boss4',  x0: 4000, x1: 5000, name: 'THE PORTAL', boss: true,  tier: 1.18, wall: ['#3a4a66', '#1a2438'], floor: ['#2e3a50', '#141c2c'] },
+      { id: 'osr',    x0: 0,    x1: 1400, name: '4-1  SPONSORED RESEARCH', tier: 1.10, wall: ['#6a6458', '#3a3830'], floor: ['#5a5448', '#2e2a24'] },
+      { id: 'copy',   x0: 1400, x1: 2600, name: '4-2  COPY ROOM',          tier: 1.14, wash: 'rgba(80,50,90,.08)', wall: ['#5a4050', '#2e2030'], floor: ['#483848', '#221828'] },
+      { id: 'server', x0: 2600, x1: 4000, name: '4-3  SERVER ROOM',        tier: 1.18, wash: 'rgba(80,220,180,.07)', wall: ['#1a3a3a', '#0a1a1a'], floor: ['#143030', '#0a1818'] },
+      { id: 'boss4',  x0: 4000, x1: 4480, name: 'THE PORTAL', boss: true,  tier: 1.18, wash: 'rgba(80,220,180,.07)', wall: ['#1a3a3a', '#0a1a1a'], floor: ['#143030', '#0a1818'] },
     ],
     plats: [
-      { x: 320,  y: 175, w: 100, look: 'cabinet' }, { x: 560, y: 175, w: 90, look: 'cabinet' },
-      { x: 820,  y: 140, w: 80, look: 'cabinet' }, { x: 1100, y: 175, w: 100, look: 'shelf' },
-      { x: 1600, y: 180, w: 80, look: 'printer' }, { x: 1900, y: 175, w: 90, look: 'printer' },
-      { x: 2200, y: 140, w: 80, look: 'cart' }, { x: 2500, y: 175, w: 70, look: 'printer' },
-      { x: 2900, y: 185, w: 64, look: 'rack' }, { x: 3200, y: 145, w: 80, look: 'rack' },
-      { x: 3500, y: 185, w: 70, look: 'rack' }, { x: 3800, y: 150, w: 80, look: 'rack' },
-      { x: 4240, y: 176, w: 90, look: 'crate' }, { x: 4120, y: 150, w: 80, look: 'pallet' },
+      // OSR
+      { x: 300,  y: 182, w: 90, look: 'desk' },
+      { x: 470,  y: 110, w: 56, look: 'cabinet', drawers: 3, side: -1 },   // postdoc 1 + antibiotics on top: shoot it open
+      { x: 640,  y: 176, w: 40, look: 'cooler' },
+      { x: 790,  y: 184, w: 130, look: 'cubicle' },  // arena g1
+      { x: 1010, y: 182, w: 90, look: 'desk' },      // arena g1
+      { x: 1190, y: 140, w: 50, look: 'cabinet', drawers: 2, side: -1 },   // arena g1
+      // copy room
+      { x: 1520, y: 180, w: 70, look: 'printer' },
+      { x: 1640, y: 140, w: 60, look: 'ream' },      // reached from the copier
+      { x: 1900, y: 184, w: 60, look: 'cart' },
+      { x: 2080, y: 178, w: 80, look: 'printer' },   // arena g2
+      { x: 2180, y: 130, w: 70, look: 'shelf' },     // postdoc 2 on top, arena g2
+      { x: 2420, y: 186, w: 60, look: 'ream' },      // arena g2
+      // server room
+      { x: 2760, y: 180, w: 50, look: 'server' },
+      { x: 2870, y: 150, w: 110, look: 'tray' },     // cable tray over pit A
+      { x: 3120, y: 176, w: 50, look: 'server' },
+      { x: 3180, y: 130, w: 50, look: 'server' },    // postdoc 3 on top
+      { x: 3505, y: 196, w: 100, look: 'tray' },     // low tray over pit B
+      { x: 3700, y: 180, w: 50, look: 'server' },    // arena g3
+      { x: 3790, y: 140, w: 90, look: 'tray' },      // arena g3
+      { x: 3900, y: 180, w: 50, look: 'server' },    // arena g3
+      // boss arena: A from the floor, B only from A
+      { x: 4180, y: 176, w: 80, look: 'desk' },
+      { x: 4090, y: 138, w: 70, look: 'tray' },
     ],
-    pits: [{ x: 3000, w: 52 }, { x: 3600, w: 100 }],
+    pits: [{ x: 2900, w: 50 }, { x: 3520, w: 70 }],
     gantries: [
-      { x: 160, w: 140, door: 230, label: 'OSR' }, { x: 1000, w: 160, door: 1120 },
-      { x: 2000, w: 140, door: 2100 }, { x: 3300, w: 140, door: 3400 },
-      { x: 4500, w: 180, door: 4640 },
+      { x: 140, w: 160, door: 220, label: 'OSR' }, { x: 1060, w: 140, door: 1160 },
+      { x: 1700, w: 140, door: 1800 }, { x: 3700, w: 140, door: 3800 },
     ],
-    vents: [700, 1200, 2100, 2800, 3700], signs: [240, 1500, 2700], puddles: [{ x: 400, w: 32 }],
-    jets: [{ x: 1700, phase: 0, kind: 'toner' }, { x: 1760, phase: 1.5, kind: 'toner' }, { x: 2400, phase: 0.8, kind: 'toner' }],
+    vents: [640, 1280, 2050, 2950, 3650], signs: [220, 1480, 2680], puddles: [{ x: 410, w: 40 }],
+    jets: [{ x: 1620, phase: 0, kind: 'toner' }, { x: 1820, phase: 1.5, kind: 'toner' }, { x: 2330, phase: 0.8, kind: 'toner' }],
     wind: [{ x0: 2700, x1: 3900, phase: 0 }],
     placed: [
-      { type: 'blob', size: 1, x: 240 }, { type: 'blob', size: 1, x: 280 }, { type: 'spinner', x: 500 },
-      { type: 'stapler', x: 900 }, { type: 'redtape', x: 1300, base: 70 },
-      { type: 'spinner', x: 1800 }, { type: 'stapler', x: 2100 },
-      { type: 'redtape', x: 2550, base: 60 }, { type: 'phage', x: 3100 },
-      { type: 'spinner', x: 3400 }, { type: 'puff', x: 3750, base: 100 },
+      { type: 'stapler', x: 250 }, { type: 'spinner', x: 580 },
+      { type: 'redtape', x: 880, base: 70 }, { type: 'stapler', x: 1300 },
+      { type: 'spinner', x: 1700 }, { type: 'stapler', x: 1980 },
+      { type: 'redtape', x: 2460, base: 60 }, { type: 'spinner', x: 3050 },
+      { type: 'stapler', x: 3350 }, { type: 'redtape', x: 3620, base: 80 },
     ],
     encounters: [
       { id: 'g1', trig: 980, lockX: 780, prof: 'g1', drop: 'ppe', spawns: [
-        { t: 0, type: 'spinner', from: 'R' }, { t: 1.2, type: 'blob', size: 2, from: 'vent', x: 700 },
-        { t: 3, type: 'stapler', from: 'L' }, { t: 5, type: 'spinner', from: 'R' }, { t: 7, type: 'puff', from: 'R' },
+        { t: 0, type: 'spinner', from: 'R' }, { t: 1.2, type: 'redtape', from: 'L' },
+        { t: 3, type: 'stapler', from: 'L' }, { t: 5, type: 'spinner', from: 'R' }, { t: 7, type: 'redtape', from: 'R' },
       ] },
       { id: 'g2', trig: 2300, lockX: 2100, prof: null, drop: 'ethanol', spawns: [
         { t: 0, type: 'stapler', from: 'R' }, { t: 1.5, type: 'redtape', from: 'L' },
-        { t: 3.5, type: 'spinner', from: 'R' }, { t: 5, type: 'blob', size: 1, from: 'vent', x: 2100 },
-        { t: 7, type: 'stapler', from: 'L' }, { t: 9, type: 'redtape', from: 'R' },
+        { t: 3.5, type: 'spinner', from: 'R' }, { t: 5, type: 'stapler', from: 'L' },
+        { t: 7, type: 'redtape', from: 'R' }, { t: 9, type: 'spinner', from: 'L' },
       ] },
       { id: 'g3', trig: 3700, lockX: 3500, prof: 'g3', drop: 'multi', spawns: [
         { t: 0, type: 'spinner', from: 'R' }, { t: 1, type: 'redtape', from: 'L' },
         { t: 3, type: 'stapler', from: 'R' }, { t: 5, type: 'spinner', from: 'L' },
-        { t: 7, type: 'phage', from: 'R' }, { t: 9, type: 'redtape', from: 'R' },
+        { t: 7, type: 'stapler', from: 'R' }, { t: 9, type: 'redtape', from: 'R' },
       ] },
     ],
     postdocs: [
-      { x: 860, y: 140, gives: 'ethanol', hair: '#3a2a1a' },
-      { x: 2240, y: 140, gives: 'ppe', hair: '#c9552e' },
-      { x: 3240, y: 145, gives: 'p200', hair: '#1a1a22' },
+      { x: 486, y: 110, gives: 'ethanol', hair: '#3a2a1a' },
+      { x: 2205, y: 130, gives: 'ppe', hair: '#c9552e' },
+      { x: 3205, y: 130, gives: 'p200', hair: '#1a1a22' },
     ],
     checkpoints: [
       { x: 60, id: 'osr' }, { x: 1450, id: 'copy' }, { x: 2650, id: 'server' },
-      { x: 3960, id: 'boss4', gate: true, supplies: [{ type: 'p20', x: 3890 }, { type: 'ppe', x: 3920 }, { type: 'bomb', x: 3980 }] },
+      { x: 3960, id: 'boss4', gate: true, supplies: [{ type: 'p20', x: 3890 }, { type: 'ppe', x: 3920 }, { type: 'bomb', x: 3985 }] },
     ],
     profSpots: [
       { id: 'g0', trig: 0, x: 230, max: 0, wait: 1.5, say: ['AD HOC REVIEWER, REPORTING!'] },
-      { id: 'g1', enc: 'g1', x: 1000, first: 2, every: 3.5, max: 3, say: ['UPLOAD FAILED!', 'PDF NOT FLATTENED!', 'FONT BELOW 11 PT!'] },
-      { id: 'g2', trig: 1550, x: 2060, first: 0.8, every: 2.2, max: 2, say: ['BIOSKETCH EXPIRED!', 'PAGE LIMIT!'] },
-      { id: 'g3', enc: 'g3', x: 3380, first: 2, every: 3.5, max: 4, say: ['SESSION TIMEOUT!', 'CAPTCHA FAILED!', 'TRY AGAIN LATER!'], bye: 'SEE YOU IN STUDY SECTION!' },
+      { id: 'g1', enc: 'g1', x: 1110, first: 2, every: 3.5, max: 3, say: ['UPLOAD FAILED!', 'PDF NOT FLATTENED!', 'FONT BELOW 11 PT!'] },
+      { id: 'g2', trig: 1550, x: 1750, first: 0.8, every: 2.2, max: 2, say: ['BIOSKETCH EXPIRED!', 'PAGE LIMIT!'] },
+      { id: 'g3', enc: 'g3', x: 3750, first: 2, every: 3.5, max: 4, say: ['SESSION TIMEOUT!', 'CAPTCHA FAILED!', 'TRY AGAIN LATER!'], bye: 'SEE YOU IN STUDY SECTION!' },
     ],
     items: [
-      { type: 'p20', x: 160 }, { type: 'bleach', x: 580, on: 175 }, { type: 'gtc', x: 620, on: 175 },
-      { type: 'p20', x: 1650, on: 180 }, { type: 'abx', x: 2220, on: 140 }, { type: 'p200', x: 3220, on: 145 },
-      { type: 'bleach', x: 3520, on: 185 }, { type: 'gtc', x: 3560, on: 185 },
+      { type: 'p20', x: 160 }, { type: 'abx', x: 512, on: 110 }, { type: 'bleach', x: 660, on: 176 },
+      { type: 'gtc', x: 1055, on: 182 }, { type: 'p20', x: 1670, on: 140 }, { type: 'abx', x: 2235, on: 130 },
+      { type: 'p200', x: 3835, on: 140 }, { type: 'bleach', x: 3725, on: 180 }, { type: 'gtc', x: 3925, on: 180 },
     ],
-    hints: [{ id: 'p10', x: 70 }, { id: 'spinner', x: 450 }, { id: 'stapler', x: 850 }, { id: 'redtape', x: 1250 }],
-    arena: { x0: 4000, trig: 4070, homeX: 4800, lungeX: 4600, driftMin: 4700, driftMax: 4850, vialX: 4650, hatchX: 4600, exitX: 4920, dropX: 4070 } },
-  { id: 'panel', name: 'STUDY SECTION', worldW: 5300, par: 450, encCap: 6, boss: 'panel', bossScore: 4000, outro: 'CONCERNS',
+    hints: [{ id: 'p10', x: 70 }, { id: 'drawer', x: 380 }, { id: 'spinner', x: 520 }, { id: 'stapler', x: 720 }, { id: 'redtape', x: 860 }],
+    arena: { x0: 4000, trig: 4070, homeX: 4400, lungeX: 4300, driftMin: 4380, driftMax: 4420, vialX: 4250, hatchX: 4300, exitX: 4460, dropX: 4070 } },
+  { id: 'panel', name: 'STUDY SECTION', worldW: 4780, hatch: 'comment', par: 450, encCap: 6, boss: 'panel', bossScore: 4000, outro: 'CONCERNS',
     grades: [0, 3500, 5500, 7500, 9500],
     card: ['Airport conference hotel. The panel meets in Ballroom B.',
            'LAB SAFETY TIP: Free coffee is never free.'],
     sections: [
-      { id: 'lobby',  x0: 0,    x1: 1400, name: '5-1  HOTEL LOBBY',   tier: 1.14, wall: ['#5a4a3a', '#2e241c'], floor: ['#4a3c30', '#241c16'] },
-      { id: 'coffee', x0: 1400, x1: 2800, name: '5-2  COFFEE BREAK',  tier: 1.18, wall: ['#4a5540', '#242c1e'], floor: ['#3a4234', '#1c2218'] },
-      { id: 'ball',   x0: 2800, x1: 4300, name: '5-3  BALLROOM B',    tier: 1.22, alarm: 0.3, wall: ['#3a3550', '#1a1628'], floor: ['#2e2a3e', '#16121f'] },
-      { id: 'boss5',  x0: 4300, x1: 5300, name: 'THE PANEL', boss: true, tier: 1.22, wall: ['#3a3550', '#1a1628'], floor: ['#2e2a3e', '#16121f'] },
+      { id: 'lobby',  x0: 0,    x1: 1400, name: '5-1  HOTEL LOBBY',   tier: 1.14, wash: 'rgba(255,220,140,.05)', wall: ['#8a7a60', '#4a3c28'], floor: ['#c9b88a', '#6a5a40'] },
+      { id: 'coffee', x0: 1400, x1: 2800, name: '5-2  COFFEE BREAK',  tier: 1.18, wash: 'rgba(120,80,40,.08)', wall: ['#5a6848', '#2a3420'], floor: ['#4a5840', '#243020'] },
+      { id: 'ball',   x0: 2800, x1: 4300, name: '5-3  BALLROOM B',    tier: 1.22, alarm: 0.3, wash: 'rgba(180,140,255,.06)', wall: ['#2a2048', '#120e28'], floor: ['#1e1838', '#0e0a1c'] },
+      { id: 'boss5',  x0: 4300, x1: 4780, name: 'THE PANEL', boss: true, tier: 1.22, wash: 'rgba(180,140,255,.06)', wall: ['#2a2048', '#120e28'], floor: ['#1e1838', '#0e0a1c'] },
     ],
     plats: [
-      { x: 300, y: 180, w: 100, look: 'banquet' }, { x: 600, y: 140, w: 80, look: 'lectern' },
-      { x: 1000, y: 175, w: 90, look: 'banquet' }, { x: 1300, y: 140, w: 70, look: 'shelf' },
-      { x: 1700, y: 180, w: 80, look: 'cart' }, { x: 2100, y: 175, w: 90, look: 'banquet' },
-      { x: 2500, y: 140, w: 80, look: 'lectern' }, { x: 3100, y: 185, w: 90, look: 'banquet' },
-      { x: 3500, y: 145, w: 80, look: 'lectern' }, { x: 3900, y: 180, w: 90, look: 'banquet' },
-      { x: 4540, y: 180, w: 90, look: 'banquet' }, { x: 4420, y: 140, w: 70, look: 'lectern' },
+      // lobby
+      { x: 280,  y: 185, w: 120, look: 'banquet' },
+      { x: 480,  y: 178, w: 60,  look: 'luggage' },
+      { x: 560,  y: 132, w: 70,  look: 'chandelier' },   // postdoc 1 on top, from the luggage cart
+      { x: 950,  y: 185, w: 120, look: 'banquet' },      // arena h1
+      { x: 1120, y: 140, w: 70,  look: 'chandelier' },   // arena h1
+      { x: 1250, y: 178, w: 60,  look: 'luggage' },      // arena h1
+      // coffee break
+      { x: 1540, y: 182, w: 70,  look: 'urn' },
+      { x: 1720, y: 140, w: 80,  look: 'chandelier' },
+      { x: 1980, y: 185, w: 130, look: 'banquet' },      // over steamer A
+      { x: 2260, y: 178, w: 60,  look: 'luggage' },      // arena h2
+      { x: 2330, y: 132, w: 70,  look: 'chandelier' },   // postdoc 2 on top, arena h2
+      { x: 2420, y: 185, w: 110, look: 'banquet' },      // over steamer B, arena h2
+      { x: 2640, y: 180, w: 70,  look: 'urn' },          // arena h2
+      // ballroom
+      { x: 2960, y: 185, w: 140, look: 'banquet' },
+      { x: 3200, y: 176, w: 55,  look: 'lectern' },
+      { x: 3290, y: 132, w: 70,  look: 'chandelier' },   // postdoc 3 on top
+      { x: 3480, y: 172, w: 100, look: 'chandelier' },   // over the orchestra pit
+      { x: 3850, y: 185, w: 120, look: 'banquet' },      // arena h3
+      { x: 4020, y: 176, w: 55,  look: 'lectern' },      // arena h3
+      { x: 4100, y: 132, w: 80,  look: 'chandelier' },   // arena h3
+      // boss arena
+      { x: 4420, y: 196, w: 70,  look: 'luggage' },      // A: from the floor, level with R1 and R3
+      { x: 4500, y: 150, w: 70,  look: 'chandelier' },   // B: only from A, level with the chair
     ],
-    pits: [{ x: 3200, w: 52 }, { x: 3700, w: 90 }],
+    pits: [{ x: 3500, w: 60 }],
     gantries: [
-      { x: 150, w: 140, door: 230, label: 'LOBBY' }, { x: 1100, w: 140, door: 1200 },
-      { x: 2200, w: 140, door: 2300 }, { x: 3600, w: 140, door: 3700 },
-      { x: 4900, w: 180, door: 5050, label: 'EXIT' },
+      { x: 140, w: 150, door: 220, label: 'LOBBY' }, { x: 1180, w: 140, door: 1280 },
+      { x: 1650, w: 140, door: 1750 }, { x: 3900, w: 140, door: 4000 },
+      { x: 4480, w: 160, door: 4600, label: 'EXIT' },
     ],
-    vents: [700, 1600, 2400, 3400, 4100], signs: [250, 1500, 2900],
-    jets: [{ x: 1800, phase: 0, kind: 'coffee' }, { x: 1860, phase: 1.5, kind: 'coffee' }, { x: 2300, phase: 0.7, kind: 'coffee' }],
-    steamers: [{ x: 2000, w: 120, phase: 0 }, { x: 2450, w: 100, phase: 2 }],
+    vents: [640, 1580, 2480, 3350, 4050], signs: [230, 1480, 2880],
+    jets: [{ x: 1650, phase: 0, kind: 'coffee' }, { x: 1880, phase: 1.5, kind: 'coffee' }, { x: 2580, phase: 0.7, kind: 'coffee' }],
+    steamers: [{ x: 1980, w: 130, phase: 0 }, { x: 2420, w: 110, phase: 2 }],
     placed: [
-      { type: 'blob', size: 1, x: 240 }, { type: 'comment', x: 500, base: 70 }, { type: 'pointer', x: 900, base: 50 },
-      { type: 'scorecard', x: 1200 }, { type: 'comment', x: 1800, base: 65 },
-      { type: 'pointer', x: 2300, base: 45 }, { type: 'scorecard', x: 2700 },
-      { type: 'comment', x: 3300, base: 70 }, { type: 'pointer', x: 3800, base: 50 },
-      { type: 'scorecard', x: 4100 },
+      { type: 'comment', x: 420, base: 70 }, { type: 'pointer', x: 820, base: 50 },
+      { type: 'scorecard', x: 1180 }, { type: 'comment', x: 1780, base: 65 },
+      { type: 'pointer', x: 2200, base: 45 }, { type: 'scorecard', x: 2700 },
+      { type: 'comment', x: 3280, base: 70 }, { type: 'pointer', x: 3700, base: 50 },
+      { type: 'scorecard', x: 3600 },
     ],
     encounters: [
       { id: 'h1', trig: 1100, lockX: 900, prof: 'h1', drop: 'ppe', spawns: [
         { t: 0, type: 'comment', from: 'R' }, { t: 1.2, type: 'scorecard', from: 'L' },
-        { t: 3, type: 'pointer', from: 'R' }, { t: 5, type: 'comment', from: 'L' }, { t: 7, type: 'blob', size: 2, from: 'vent', x: 700 },
+        { t: 3, type: 'pointer', from: 'R' }, { t: 5, type: 'comment', from: 'L' }, { t: 7, type: 'scorecard', from: 'R' },
       ] },
       { id: 'h2', trig: 2500, lockX: 2300, prof: null, drop: 'ethanol', spawns: [
         { t: 0, type: 'scorecard', from: 'R' }, { t: 1.5, type: 'pointer', from: 'L' },
@@ -962,58 +1018,78 @@ const LEVELS = [
       ] },
     ],
     postdocs: [
-      { x: 640, y: 140, gives: 'bomb', hair: '#5a3a8a' },
-      { x: 2540, y: 140, gives: 'ppe', hair: '#d98a3a' },
-      { x: 3540, y: 145, gives: 'p1000', hair: '#f0e6d0' },
+      { x: 580, y: 132, gives: 'bomb', hair: '#5a3a8a' },
+      { x: 2345, y: 132, gives: 'ppe', hair: '#d98a3a' },
+      { x: 3305, y: 132, gives: 'p1000', hair: '#f0e6d0' },
     ],
     checkpoints: [
       { x: 60, id: 'lobby' }, { x: 1450, id: 'coffee' }, { x: 2850, id: 'ball' },
-      { x: 4260, id: 'boss5', gate: true, supplies: [{ type: 'ppe', x: 4190 }, { type: 'abx', x: 4220 }, { type: 'bomb', x: 4280 }] },
+      { x: 4260, id: 'boss5', gate: true, supplies: [{ type: 'ppe', x: 4190 }, { type: 'abx', x: 4220 }, { type: 'bomb', x: 4285 }] },
     ],
     profSpots: [
       { id: 'h0', trig: 0, x: 230, max: 0, wait: 1.5, say: ['THE PANEL WILL SEE YOU NOW!'] },
-      { id: 'h1', enc: 'h1', x: 1080, first: 2, every: 3.5, max: 3, say: ['LOOKS GREAT!', 'MINOR TYPOS!', 'NICE FIGURES!'] },
-      { id: 'h2', trig: 1600, x: 2260, first: 0.8, every: 2.2, max: 2, say: ['WHERE IS THE MOUSE MODEL?', 'CITE MY PAPERS!'] },
-      { id: 'h3', enc: 'h3', x: 3680, first: 2, every: 3.5, max: 4, say: ['DID NOT READ IT!', 'OUT OF SCOPE!', 'STRONGLY DISAGREE!'], bye: 'I HAVE CONCERNS!' },
+      { id: 'h1', enc: 'h1', x: 1230, first: 2, every: 3.5, max: 3, say: ['LOOKS GREAT!', 'MINOR TYPOS!', 'NICE FIGURES!'] },
+      { id: 'h2', trig: 1600, x: 1700, first: 0.8, every: 2.2, max: 2, say: ['WHERE IS THE MOUSE MODEL?', 'CITE MY PAPERS!'] },
+      { id: 'h3', enc: 'h3', x: 3950, first: 2, every: 3.5, max: 4, say: ['DID NOT READ IT!', 'OUT OF SCOPE!', 'STRONGLY DISAGREE!'], bye: 'I HAVE CONCERNS!' },
     ],
     items: [
-      { type: 'p20', x: 160 }, { type: 'abx', x: 620, on: 140 }, { type: 'p20', x: 1720, on: 180 },
-      { type: 'bleach', x: 2520, on: 140 }, { type: 'gtc', x: 2560, on: 140 }, { type: 'p200', x: 3520, on: 145 },
+      { type: 'p20', x: 160 }, { type: 'abx', x: 615, on: 132 }, { type: 'p20', x: 1760, on: 140 },
+      { type: 'bleach', x: 2385, on: 132 }, { type: 'gtc', x: 2675, on: 180 }, { type: 'p200', x: 3345, on: 132 },
+      { type: 'bleach', x: 4125, on: 132 }, { type: 'gtc', x: 4160, on: 132 },
     ],
-    hints: [{ id: 'comment', x: 450 }, { id: 'pointer', x: 850 }, { id: 'scorecard', x: 1150 }],
-    arena: { x0: 4300, trig: 4370, bodyX: 5100, limX: 4980, exitX: 5200, dropX: 4370, homeX: 5100 } },
-  { id: 'rebuttal', name: 'RESPONSE TO REVIEWERS', worldW: 5600, par: 500, encCap: 7, boss: 'r2', bossScore: 5000, outro: 'FUNDED', icicleLook: 'journal',
+    hints: [{ id: 'comment', x: 380 }, { id: 'pointer', x: 780 }, { id: 'scorecard', x: 1140 }],
+    arena: { x0: 4300, trig: 4370, bodyX: 4700, limX: 4580, exitX: 4600, dropX: 4370, homeX: 4700 } },
+  { id: 'rebuttal', name: 'RESPONSE TO REVIEWERS', worldW: 5080, hatch: 'footnote', par: 500, encCap: 7, boss: 'r2', bossScore: 5000, outro: 'FUNDED', icicleLook: 'journal',
     grades: [0, 4000, 6500, 9000, 11500],
     card: ['Inside the summary statement. Red ink everywhere.',
            'LAB SAFETY TIP: Cite Reviewer 2. Especially Reviewer 2.'],
     sections: [
-      { id: 'summary', x0: 0,    x1: 1500, name: '6-1  SUMMARY STATEMENT', tier: 1.22, wall: ['#e8e4d8', '#c8c0b0'], floor: ['#d8d0c0', '#b8b0a0'] },
-      { id: 'lit',     x0: 1500, x1: 3000, name: '6-2  THE LITERATURE',    tier: 1.26, wall: ['#4a3a34', '#241a18'], floor: ['#3a2e28', '#1c1412'] },
-      { id: 'archive', x0: 3000, x1: 4600, name: '6-3  THE 1974 ARCHIVE',  tier: 1.30, wash: 'rgba(180,140,60,.06)', wall: ['#5a4a30', '#2e2414'], floor: ['#4a3c28', '#241c10'] },
-      { id: 'boss6',   x0: 4600, x1: 5600, name: 'REVIEWER 2', boss: true, tier: 1.30, wall: ['#3a2a28', '#1a1210'], floor: ['#2e221e', '#16100e'] },
+      { id: 'summary', x0: 0,    x1: 1500, name: '6-1  SUMMARY STATEMENT', tier: 1.22, wash: 'rgba(255,255,255,.08)', wall: ['#f0ece0', '#d0c8b8'], floor: ['#e8e0d0', '#c8c0b0'] },
+      { id: 'lit',     x0: 1500, x1: 3000, name: '6-2  THE LITERATURE',    tier: 1.26, wash: 'rgba(80,40,20,.1)', wall: ['#3a2818', '#1a1008'], floor: ['#2a1c10', '#120c08'] },
+      { id: 'archive', x0: 3000, x1: 4600, name: '6-3  THE 1974 ARCHIVE',  tier: 1.30, wash: 'rgba(200,160,40,.1)', wall: ['#6a5a28', '#3a3010'], floor: ['#5a4a20', '#2a220c'] },
+      { id: 'boss6',   x0: 4600, x1: 5080, name: 'REVIEWER 2', boss: true, tier: 1.30, wash: 'rgba(200,40,40,.08)', wall: ['#4a2020', '#1a0a0a'], floor: ['#3a1818', '#140808'] },
     ],
     plats: [
-      { x: 300, y: 175, w: 100, look: 'page' }, { x: 600, y: 140, w: 80, look: 'page' },
-      { x: 1000, y: 175, w: 90, look: 'page' }, { x: 1400, y: 140, w: 70, look: 'page' },
-      { x: 1800, y: 180, w: 80, look: 'bookstack' }, { x: 2200, y: 145, w: 90, look: 'bookstack' },
-      { x: 2600, y: 180, w: 80, look: 'bookstack' }, { x: 3300, y: 185, w: 70, look: 'shelf' },
-      { x: 3700, y: 145, w: 80, look: 'bookstack' }, { x: 4200, y: 180, w: 90, look: 'shelf' },
-      { x: 4840, y: 176, w: 90, look: 'bookstack' }, { x: 4720, y: 150, w: 80, look: 'page' },
+      // summary statement
+      { x: 260,  y: 185, w: 90, look: 'page' },
+      { x: 400,  y: 150, w: 70, look: 'page' },
+      { x: 540,  y: 115, w: 80, look: 'page' },      // postdoc 1 on top
+      { x: 1050, y: 180, w: 90, look: 'page' },      // arena r1
+      { x: 1200, y: 140, w: 80, look: 'page' },      // arena r1
+      { x: 1360, y: 182, w: 80, look: 'bookstack' }, // arena r1
+      // the literature
+      { x: 1620, y: 184, w: 60, look: 'bookstack' },
+      { x: 1720, y: 140, w: 60, look: 'bookstack' },
+      { x: 1960, y: 110, w: 50, look: 'archive', drawers: 3, side: -1 },   // postdoc 2 on top
+      { x: 2440, y: 182, w: 90, look: 'bookstack' }, // arena r2
+      { x: 2580, y: 140, w: 70, look: 'page' },      // arena r2
+      { x: 2720, y: 182, w: 90, look: 'shelf' },     // arena r2
+      // the 1974 archive
+      { x: 3160, y: 184, w: 80, look: 'shelf' },
+      { x: 3290, y: 176, w: 90, look: 'page' },      // over pit A
+      { x: 3500, y: 110, w: 56, look: 'archive', drawers: 3, side: -1 },   // P1000 on top
+      { x: 3620, y: 150, w: 70, look: 'bookstack' }, // postdoc 3, only from the archive drawers
+      { x: 3790, y: 196, w: 90, look: 'page' },      // over pit B
+      { x: 4140, y: 182, w: 90, look: 'shelf' },     // arena r3
+      { x: 4280, y: 140, w: 70, look: 'page' },      // arena r3
+      { x: 4420, y: 182, w: 80, look: 'bookstack' }, // arena r3
+      // boss arena: A from the floor, B only from A
+      { x: 4740, y: 180, w: 80, look: 'bookstack' },
+      { x: 4660, y: 136, w: 70, look: 'page' },
     ],
-    pits: [{ x: 3400, w: 52 }, { x: 4000, w: 100 }],
+    pits: [{ x: 3300, w: 70 }, { x: 3800, w: 70 }],
     gantries: [
-      { x: 150, w: 140, door: 230, label: 'PAGE 1' }, { x: 1200, w: 140, door: 1300 },
-      { x: 2400, w: 140, door: 2500 }, { x: 3800, w: 140, door: 3900 },
-      { x: 5100, w: 180, door: 5250 },
+      { x: 140, w: 150, door: 220, label: 'PAGE 1' }, { x: 1100, w: 140, door: 1200 },
+      { x: 1820, w: 140, door: 1920 }, { x: 4180, w: 140, door: 4280 },
     ],
-    vents: [800, 1900, 2700, 3600, 4400], signs: [250, 1600, 3100],
-    icicles: [1600, 1650, 2100, 2550, 3500, 3550],
+    vents: [720, 1880, 2680, 3550, 4350], signs: [230, 1580, 3080],
+    icicles: [1680, 1800, 2180, 2520, 3420, 4050],
     placed: [
-      { type: 'typo', x: 350 }, { type: 'footnote', x: 500, y: 80, num: 1 }, { type: 'pvalue', x: 800, base: 90 },
-      { type: 'typo', x: 1300 }, { type: 'footnote', x: 1700, y: 70, num: 2 },
-      { type: 'pvalue', x: 2100, base: 85 }, { type: 'typo', x: 2500 },
-      { type: 'footnote', x: 3200, y: 60, num: 3 }, { type: 'pvalue', x: 3800, base: 95 },
-      { type: 'typo', x: 4300 },
+      { type: 'typo', x: 340 }, { type: 'footnote', x: 480, y: 80, num: 1 }, { type: 'pvalue', x: 780, base: 90 },
+      { type: 'typo', x: 1280 }, { type: 'footnote', x: 1720, y: 70, num: 2 },
+      { type: 'pvalue', x: 2160, base: 85 }, { type: 'typo', x: 2540 },
+      { type: 'footnote', x: 3280, y: 60, num: 3 }, { type: 'pvalue', x: 3880, base: 95 },
+      { type: 'typo', x: 4320 },
     ],
     encounters: [
       { id: 'r1', trig: 1200, lockX: 1000, prof: 'r1', drop: 'ppe', spawns: [
@@ -1033,27 +1109,27 @@ const LEVELS = [
       ] },
     ],
     postdocs: [
-      { x: 640, y: 140, gives: 'p200', hair: '#2a2a2a' },
-      { x: 2240, y: 145, gives: 'ppe', hair: '#e8c35a' },
-      { x: 3740, y: 145, gives: 'p1000', hair: '#c9552e' },
+      { x: 565, y: 115, gives: 'p200', hair: '#2a2a2a' },
+      { x: 1985, y: 110, gives: 'ppe', hair: '#e8c35a' },
+      { x: 3655, y: 150, gives: 'p1000', hair: '#c9552e' },
     ],
     checkpoints: [
       { x: 60, id: 'summary' }, { x: 1550, id: 'lit' }, { x: 3050, id: 'archive' },
-      { x: 4560, id: 'boss6', gate: true, supplies: [{ type: 'ppe', x: 4490 }, { type: 'abx', x: 4520 }, { type: 'p1000', x: 4550 }, { type: 'bomb', x: 4580 }] },
+      { x: 4560, id: 'boss6', gate: true, supplies: [{ type: 'ppe', x: 4490 }, { type: 'abx', x: 4520 }, { type: 'p1000', x: 4550 }, { type: 'bomb', x: 4585 }] },
     ],
     profSpots: [
       { id: 'r0', trig: 0, x: 230, max: 0, wait: 1.5, say: ['I REMAIN UNCONVINCED!'] },
-      { id: 'r1', enc: 'r1', x: 1180, first: 2, every: 3.5, max: 3, say: ['THIS WAS DONE IN 1974.', 'N IS TOO SMALL.', 'WHY NOT ZEBRAFISH?'] },
-      { id: 'r2', trig: 1700, x: 2460, first: 0.8, every: 2.2, max: 2, say: ['THE ENGLISH NEEDS WORK!', 'PLEASE CITE ME!'] },
-      { id: 'r3', enc: 'r3', x: 3880, first: 2, every: 3.5, max: 5, say: ['LACKS NOVELTY!', 'FATAL FLAW!', 'I WOULD ALSO LIKE TO SEE...'], bye: '...I WILL RAISE MY SCORE.' },
+      { id: 'r1', enc: 'r1', x: 1150, first: 2, every: 3.5, max: 3, say: ['THIS WAS DONE IN 1974.', 'N IS TOO SMALL.', 'WHY NOT ZEBRAFISH?'] },
+      { id: 'r2', trig: 1700, x: 1870, first: 0.8, every: 2.2, max: 2, say: ['THE ENGLISH NEEDS WORK!', 'PLEASE CITE ME!'] },
+      { id: 'r3', enc: 'r3', x: 4230, first: 2, every: 3.5, max: 5, say: ['LACKS NOVELTY!', 'FATAL FLAW!', 'I WOULD ALSO LIKE TO SEE...'], bye: '...I WILL RAISE MY SCORE.' },
     ],
     items: [
-      { type: 'p20', x: 160 }, { type: 'abx', x: 620, on: 140 }, { type: 'p20', x: 1820, on: 180 },
-      { type: 'bleach', x: 2620, on: 180 }, { type: 'gtc', x: 2660, on: 180 }, { type: 'p200', x: 3720, on: 145 },
-      { type: 'p1000', x: 4220, on: 180 },
+      { type: 'p20', x: 160 }, { type: 'abx', x: 605, on: 115 }, { type: 'p20', x: 1750, on: 140 },
+      { type: 'bleach', x: 2610, on: 140 }, { type: 'gtc', x: 2765, on: 182 }, { type: 'p1000', x: 3528, on: 110 },
+      { type: 'p200', x: 4315, on: 140 },
     ],
-    hints: [{ id: 'typo', x: 300 }, { id: 'footnote', x: 480 }, { id: 'pvalue', x: 750 }, { id: 'cite', x: 4700 }],
-    arena: { x0: 4600, trig: 4670, homeX: 5400, lungeX: 5200, driftMin: 5250, driftMax: 5450, vialX: 5300, dropX: 4670 } },
+    hints: [{ id: 'typo', x: 300 }, { id: 'footnote', x: 460 }, { id: 'pvalue', x: 740 }, { id: 'drawer', x: 1880 }, { id: 'cite', x: 4700 }],
+    arena: { x0: 4600, trig: 4670, homeX: 5000, lungeX: 4900, driftMin: 4960, driftMax: 5030, vialX: 4850, dropX: 4670 } },
 ];
 // Two campaigns share LEVELS. camp is the active one; its levels array is absolute indices into LEVELS.
 const CAMPAIGNS = [
@@ -1072,10 +1148,29 @@ const campLast = () => camp.levels[camp.levels.length - 1];
 let L, levelN = 0;               // current level row and its index
 let SECTIONS, PLATS, PITS, GANTRIES, VENTS, LAMPS, SIGNS, PUDDLES, JETS, ICICLES, PLACED, ENCOUNTERS,
     POSTDOCS, CHECKPOINTS, PROF_SPOTS, ITEMS, HINTS, FLUSHES, STEAMERS, WIND_ZONES, SOCKS, ARENA, WORLD_W;
+// A cabinet with drawers: n ledges, evenly spaced down its face, that stick out on side (-1 left, 1 right) once open.
+// They are plats like any other, skipped by collision until open (see solid). The cabinet keeps a list of them.
+const DRAWER = { w: 24, slide: 4 };      // ledge width, open speed (1 / seconds)
+function withDrawers(plats) {
+  const out = [];
+  for (const pl of plats) {
+    out.push(pl);
+    if (!pl.drawers) continue;
+    const step = (FLOOR - pl.y) / (pl.drawers + 1), side = pl.side || -1;
+    pl.dr = [];
+    for (let i = 0; i < pl.drawers; i++) {
+      const d = { x: side < 0 ? pl.x - DRAWER.w : pl.x + pl.w, y: Math.round(FLOOR - step * (i + 1)), w: DRAWER.w, look: 'drawer',
+                  drawer: true, cab: pl, side, open: 0, opening: false };
+      pl.dr.push(d); out.push(d);
+    }
+  }
+  return out;
+}
+const solid = pl => !pl.drawer || pl.open >= 0.8;
 // Points the table globals at level n. Touches no runtime state.
 function loadLevel(n) {
   L = LEVELS[n]; levelN = n;
-  SECTIONS = L.sections; PLATS = L.plats; PITS = L.pits || []; GANTRIES = L.gantries; VENTS = L.vents || [];
+  SECTIONS = L.sections; PLATS = L._plats || (L._plats = withDrawers(L.plats)); PITS = L.pits || []; GANTRIES = L.gantries; VENTS = L.vents || [];
   LAMPS = L.lamps || []; SIGNS = L.signs || []; PUDDLES = L.puddles || []; JETS = L.jets || []; ICICLES = L.icicles || [];
   PLACED = L.placed; ENCOUNTERS = L.encounters; POSTDOCS = L.postdocs; CHECKPOINTS = L.checkpoints;
   PROF_SPOTS = L.profSpots; ITEMS = L.items || []; HINTS = L.hints || [];
@@ -1169,6 +1264,14 @@ const sfx = {
     p1000: () => { tone(180, 90, 0.25, 'sawtooth', 0.06); tone(900, 1500, 0.3, 'sine', 0.02); },
     multi: () => tone(900, 420, 0.06, 'square', 0.03),
     abx: () => tone(1300, 1700, 0.07, 'triangle', 0.04),
+  },
+  fireGrant: {
+    p10: () => tone(2400, 1800, 0.025, 'square', 0.02),                                   // click
+    p20: () => tone(1700, 900, 0.05, 'sawtooth', 0.02),                                    // scratch
+    p200: () => tone(500, 300, 0.09, 'sawtooth', 0.03),                                    // squeak
+    p1000: () => { tone(160, 60, 0.18, 'square', 0.07); tone(2200, 1400, 0.06, 'square', 0.03); },   // ka-CHUNK
+    multi: () => { tone(300, 120, 0.08, 'square', 0.05); tone(1400, 1600, 0.03, 'square', 0.02); },
+    abx: () => tone(1000, 1500, 0.06, 'triangle', 0.04),
   },
 };
 
@@ -1266,12 +1369,12 @@ function buildTxt() {
        'Bomb: ' + K.bomb + ' (' + K.down + ' + ' + K.bomb + ' drops it)    Swap: ' + K.swap + ' or 1-7    Antibiotic: ' + keyName('abx') + '    Decon shower: ' + K.up + '    Pause: ' + keyNames('pause')];
   // Hint pills, one line each, shown once per run. Level rows fire by position, the rest from events.
   HINT_TXT = {
-    p10:   'P10 TIPS: WEAK, BUT THEY NEVER RUN OUT.',
-    p20:   'P20 TIPS HIT HARDER. ' + K.swap + ' SWAPS WEAPON.',
+    p10:   isGrant() ? 'BALLPOINT: WEAK, BUT IT NEVER RUNS DRY.' : 'P10 TIPS: WEAK, BUT THEY NEVER RUN OUT.',
+    p20:   (isGrant() ? 'RED PEN HITS HARDER. ' : 'P20 TIPS HIT HARDER. ') + K.swap + ' SWAPS WEAPON.',
     decon: 'DECON SHOWER: STAND IN IT AND PRESS ' + K.up + '. SAVES AND REFILLS PPE.',
     down:  'ON A PLATFORM, HOLD ' + K.down + ' AND SHOOT TO FIRE STRAIGHT DOWN.',
-    half:  'HALF A BLEACH BOMB. NOW FIND THE OTHER BOTTLE.',
-    bomb:  'BLEACH + GTC = BOMB. ' + K.bomb + ' THROWS, ' + K.down + ' + ' + K.bomb + ' DROPS. THE GAS HURTS YOU TOO.',
+    half:  isGrant() ? 'HALF A WHITE-OUT. NOW FIND THE ERASER.' : 'HALF A BLEACH BOMB. NOW FIND THE OTHER BOTTLE.',
+    bomb:  (isGrant() ? 'WHITE-OUT + ERASER = CORRECTION. ' : 'BLEACH + GTC = BOMB. ') + K.bomb + ' THROWS, ' + K.down + ' + ' + K.bomb + ' DROPS. THE MIST HURTS YOU TOO.',
     abx:   'ANTIBIOTIC GUN: THE ONLY CURE FOR RESISTANT CELLS. ' + K.abx + '.',
     res:   'RESISTANT CELL! TIPS BOUNCE OFF. ' + K.abx + (isTouch ? '.' : ' FOR THE ANTIBIOTIC GUN.'),
     p1000: 'P1000 TIPS: BASICALLY MISSILES. SLOW AND LOUD. ' + K.p1000 + '.',
@@ -1281,16 +1384,17 @@ function buildTxt() {
     steam: 'AUTOCLAVE BLAST: STAY OFF THE FLOOR WHEN THE LAMP BLINKS.',
     gust:  'WIND GUSTS: WATCH THE WIND SOCK BEFORE YOU JUMP.',
     shield:'BIOFILM SHIELD: USE THE ANTIBIOTIC GUN OR A BLEACH BOMB.',
+    drawer: 'TOO TALL? SHOOT A FILING CABINET. EACH HIT PULLS A DRAWER OUT TO STAND ON.',
     spinner: 'LOADING WHEEL: SHOOT IT WHILE IT ROLLS. BUFFERING BLOCKS SHOTS.',
     stapler: 'STAPLER: WAIT FOR THE JAW, THEN DODGE THE SPREAD. STAPLES ARE SHOOTABLE.',
     redtape: 'RED TAPE: AVOID THE STRAND OR JUMP TWICE TO UNTANGLE.',
     comment: 'MARGIN COMMENT: JUMP TWICE TO SHAKE IT OFF.',
     pointer: 'LASER POINTER: MOVE OFF THE DOT BEFORE IT LOCKS.',
-    scorecard:'SCORECARD: FRONTAL SHOTS PLINK. HIT IT FROM BEHIND, ABOVE, OR WITH A BOMB.',
-    typo:    'TYPO WORM: WAIT FOR IT TO POP UP, THEN SHOOT.',
+    scorecard:'SCORECARD: FRONTAL SHOTS PLINK. HIT FROM BEHIND, ABOVE, OR WITH WHITE-OUT / BOMB.',
+    typo:    'TYPO WORM: FOLLOW THE DIRT, WAIT FOR THE ! , THEN SHOOT WHEN IT POPS.',
     footnote:'FOOTNOTES: ONE HIT EACH. SWARMS HOME IN SLOWLY.',
-    pvalue:  'P-VALUE: ONLY VULNERABLE WHILE IT READS P < 0.05 (GREEN).',
-    cite:    'SHOOT A CITATION TO REBUT IT. REBUTTALS HURT REVIEWER 2.',
+    pvalue:  'P-VALUE: ONLY VULNERABLE WHILE GREEN (p < 0.05). WATCH FOR HIT!',
+    cite:    'CITATIONS: SHOOT THEM TO REBUT — THEY FLY BACK AND HURT REVIEWER 2.',
   };
 }
 // After any change to binds. Whatever is physically held is let go, so no key sticks to an action it has left.
@@ -1539,7 +1643,7 @@ function selectWeapon(id) {
   kit.last = kit.sel;
   kit.sel = player.weapon = id;
   sfx.swap();
-  floater(player.x, player.y - 36, WEAPONS[id].name, '#ffffff');
+  floater(player.x, player.y - 36, wName(id), '#ffffff');
 }
 // Next or previous weapon that has ammo. P10 always has, so this ends.
 function cycleWeapon(dir) {
@@ -1554,7 +1658,7 @@ function ammoOut(id) {
   kit.sel = player.weapon = 'p10';
   if (kit.last === id) kit.last = 'p10';
   sfx.out();
-  floater(player.x, player.y - 36, WEAPONS[id].name + ' EMPTY', '#ff6b78');
+  floater(player.x, player.y - 36, wName(id) + ' EMPTY', '#ff6b78');
 }
 // Shows a hint pill once per run. Hints queue up. An urgent one goes first and trims the pill on screen,
 // which comes back afterwards if it had most of its time left.
@@ -1577,6 +1681,7 @@ function initRun(n) { overStreak = 0; ppeMax = PPE;
           deck: [0, ...shuffle(PD_LINES.map((_, i) => i).slice(1))], said: 0 };
   score = 0; lives = LIVES;
   kit = freshKit();
+  buildTxt();   // grant campaign swaps bomb / half hint wording
 }
 // Builds level n fresh without leaving the current state.
 function initLevel(n) {
@@ -1606,6 +1711,7 @@ function initLevel(n) {
   kit.sel = kit.last = 'p10'; kit.bombCd = 0;
   hint = { str: '', t: 0, q: [] }; hud.shake = null;
   ITEMS.forEach((it, i) => pickups.push({ type: it.type, x: it.x, y: (it.on ?? FLOOR) - 7, landed: true, life: Infinity, item: i }));
+  for (const pl of PLATS) if (pl.drawer) { pl.open = 0; pl.opening = false; }
 }
 function initGame() { camp = CAMPAIGNS[0]; initRun(0); initLevel(0); }
 function newGame() { camp = CAMPAIGNS[0]; initRun(0); startLevel(0); }
@@ -1913,7 +2019,7 @@ function spawnEnemy(type, x, o = {}) {
     enemies.push(e);
   } else if (type === 'redtape') {
     const base = o.base ?? rand(50, 80);
-    e = { type, x, y: base, base, vx: (o.dir || -1) * REDTAPE.cruise, home: o.home ?? x, r: REDTAPE.r, hp: REDTAPE.hp,
+    e = { type, x, y: base, base, vx: (o.dir || -1) * REDTAPE.cruise, home: o.enc ? null : o.home ?? x, r: REDTAPE.r, hp: REDTAPE.hp,
           mode: 'cruise', t: 0, cd: rand(1, 2), flash: 0, strand: null, dropped: false };
     enemies.push(e);
   } else if (type === 'comment') {
@@ -1923,7 +2029,7 @@ function spawnEnemy(type, x, o = {}) {
     enemies.push(e);
   } else if (type === 'pointer') {
     const base = o.base ?? rand(40, 60);
-    e = { type, x, y: base, base, vx: (o.dir || -1) * POINTER.cruise, home: o.home ?? x, r: POINTER.r, hp: POINTER.hp,
+    e = { type, x, y: base, base, vx: (o.dir || -1) * POINTER.cruise, home: o.enc ? null : o.home ?? x, r: POINTER.r, hp: POINTER.hp,
           mode: 'sweep', t: 0, cd: 0, dotX: x, lockX: x, flash: 0 };
     enemies.push(e);
   } else if (type === 'scorecard') {
@@ -1957,7 +2063,7 @@ function burst(x, y, color, n = 10, speed = 90) {
     particles.push({ x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 30, life: rand(0.25, 0.55), max: 0.55, r: rand(1.2, 3), color });
   }
 }
-function floater(x, y, str, color = '#ffffff') { floaters.push({ x, y, str, color, life: 1 }); }
+function floater(x, y, str, color = '#ffffff') { floaters.push({ x, y, str, color, life: 2.6 }); }
 // Lobs a flask from (ox, oy) so it lands on (tx, ty) after t seconds. The target is kept for the reticle.
 // Returns the flask, so a caller can turn it into a glob (kind) that leaves a pool (pool).
 function throwFlask(ox, oy, tx, ty, t = FLASK_T) {
@@ -1989,7 +2095,7 @@ function moveBody(b, dt) {
   else if (b.vy > 0 && !(b.drop > 0)) {
     for (const pl of PLATS) {
       if (pl.x > b.x + 40 || pl.x + pl.w < b.x - 40) continue;
-      if (prev <= pl.y && b.y >= pl.y && b.x > pl.x - 3 && b.x < pl.x + pl.w + 3) {
+      if (solid(pl) && prev <= pl.y && b.y >= pl.y && b.x > pl.x - 3 && b.x < pl.x + pl.w + 3) {
         b.y = pl.y; b.onPlat = true; hit = true; break;
       }
     }
@@ -2263,12 +2369,12 @@ function fireWeapon() {
     shot(base, Wp.speed, { kind: 'abx', gnd });
   } else if (Wp.n) {
     // a fan of tips. No floor stop here: the lowest tip of a level fan would die at once.
-    for (let i = 0; i < Wp.n; i++) shot(base + (i - (Wp.n - 1) / 2) * Wp.spread, Wp.speed, { kind: 'tip', tier: Wp.tier, pierce: 0, hit: null });
+    for (let i = 0; i < Wp.n; i++) shot(base + (i - (Wp.n - 1) / 2) * Wp.spread, Wp.speed, { kind: 'tip', tier: Wp.tier, pierce: 0, hit: null, hole: true });
   } else {
     shot(base, Wp.speed, { kind: 'tip', tier: Wp.tier, pierce: Wp.pierce || 0, hit: null, gnd });
   }
   p.fireCd = Wp.cd;
-  if (sfx.fire[id]) sfx.fire[id]();
+  if (isGrant() && sfx.fireGrant[id]) sfx.fireGrant[id](); else if (sfx.fire[id]) sfx.fire[id]();
   // the antibiotic gun stays in hand when dry, so a held trigger fires each new dose
   if (id !== 'p10' && --kit.ammo[id] <= 0) { kit.ammo[id] = 0; if (id !== 'abx') ammoOut(id); }
 }
@@ -2358,13 +2464,14 @@ function updateLevel(dt) {
         r.lob = true;
         pickups.push({ type: d.gives, x: d.x, y: d.y - 14, landed: false, life: Infinity,
                        arc: { x0: d.x + 4, y0: d.y - 14, x1: d.x + 18, y1: d.y - 7, t: 0 } });
-        if (GIFT_NAME[d.gives]) floater(d.x, d.y - 52, GIFT_NAME[d.gives], '#ffe066');
+        const gifts = isGrant() ? GIFT_NAME_GRANT : GIFT_NAME;
+        if (gifts[d.gives]) floater(d.x, d.y - 52, gifts[d.gives], '#ffe066');
         sfx.toss();
       }
       if (r.t > PD_SAY_T) {
         // legs it for the exit, dropping off the platform edge on the way
         r.x -= 130 * dt;
-        const held = PLATS.some(pl => pl.y === d.y && r.x > pl.x - 3 && r.x < pl.x + pl.w + 3);
+        const held = PLATS.some(pl => solid(pl) && pl.y === d.y && r.x > pl.x - 3 && r.x < pl.x + pl.w + 3);
         if (!held) r.y = Math.min(FLOOR, r.y + 260 * dt);
         if (r.x < camX - 20) lvl.pd[i] = 2;
       }
@@ -2552,7 +2659,7 @@ function startSpot(sp) {
     x: sp.x, y: GANTRY_Y, mode: 'stand', spot: sp, timer: sp.max ? sp.first : sp.wait, thrown: 0,
     doorX: g ? g.door : sp.x, alpha: 1, arm: 0, flinch: 0, sayT: 0,
   });
-  if (!sp.max) { oldMan.say = sp.say[0]; oldMan.sayT = sp.wait; sfx.bah(); }
+  if (!sp.max) { oldMan.say = sp.say[0]; oldMan.sayT = Math.max(sp.wait, SAY_T); sfx.bah(); }
 }
 function updateOldMan(dt) {
   const om = oldMan, sp = om.spot;
@@ -2562,12 +2669,12 @@ function updateOldMan(dt) {
     om.timer -= dt;
     const done = sp.enc ? lvl.enc[sp.enc] === 2 : false;
     if (done || (om.timer <= 0 && om.thrown >= sp.max)) {
-      if (sp.max) { om.say = sp.bye || 'BAH!'; om.sayT = 1.1; sfx.bah(); }
+      if (sp.max) { om.say = sp.bye || 'BAH!'; om.sayT = SAY_T; sfx.bah(); }
       om.mode = 'leave';
     } else if (om.timer <= 0) {
       throwFlask(om.x + 10, om.y - 38, player.x, FLOOR);
       om.arm = 1;
-      om.say = sp.say[om.thrown % sp.say.length]; om.sayT = 1.1;
+      om.say = sp.say[om.thrown % sp.say.length]; om.sayT = SAY_T;
       om.thrown++;
       om.timer = om.thrown >= sp.max ? 1.3 : sp.every;
       sfx.toss();
@@ -2586,62 +2693,80 @@ function updateOldMan(dt) {
 
 // ---------- RESUBMISSION enemies ----------
 const SPINNER_CAP = 3, FOOTNOTE_CAP = 6;
+// A roaming flier turns at the edge of its patrol: span either side of home, or the view once it is in a fight.
+// Lock spawns start just off screen moving inwards, so they always come into view before the first turn.
+function roam(e, span, pad = 18) {
+  const free = e.enc || e.home == null;
+  const lo = free ? camX + pad : e.home - span, hi = free ? camX + W - pad : e.home + span;
+  if (e.x < lo && e.vx < 0) e.vx = -e.vx;
+  if (e.x > hi && e.vx > 0) e.vx = -e.vx;
+}
+const onScreen = (e, pad = 0) => e.x > camX + pad && e.x < camX + W - pad;
+// Ground walkers stop at a pit lip unless they are chasing straight at her over it.
+const pitAhead = (x, dir) => inPit(x + dir * 10);
 
 function updateSpinner(e, dt) {
   const p = player;
-  e.t -= dt;
+  e.t -= dt; e.plinkT = (e.plinkT || 0) - dt; e.ring = Math.max(0, (e.ring || 0) - dt);
+  e.trail = e.trail || [];
   if (e.mode === 'roll') {
+    if (e.enc && ((e.x < camX + 14 && e.dir < 0) || (e.x > camX + W - 14 && e.dir > 0))) e.dir = -e.dir;   // bounce off the view edge
     e.x += e.dir * SPINNER.roll * dt;
-    e.spin = (e.spin || 0) + dt * 14;
+    e.spin = (e.spin || 0) + dt * 14 * e.dir;
     if (e.y > FLOOR || inPit(e.x)) { e.vy += GRAV * dt; e.y += e.vy * dt; return; }
     e.y = FLOOR;
+    e.trail.unshift(e.x); if (e.trail.length > 6) e.trail.pop();
     if (e.t <= 0) { e.mode = 'buffer'; e.t = SPINNER.bufferT; e.vx = 0; floater(e.x, e.y - 22, 'BUFFERING...', '#5ae6ff'); }
   } else {
+    e.trail.pop();
     e.spin = (e.spin || 0) + dt * 2;
-    if (e.t <= 0) { e.mode = 'roll'; e.t = SPINNER.rollT; e.dir = Math.sign(p.x - e.x) || e.dir; }
+    if (e.t <= 0) { e.mode = 'roll'; e.t = SPINNER.rollT; e.dir = Math.sign(p.x - e.x) || e.dir; tone(400, 900, 0.12, 'square', 0.025); }
   }
   if (e.enc) e.x = clamp(e.x, camX + e.r, camX + W - e.r);
 }
 function updateStapler(e, dt) {
   const p = player;
-  e.sq *= Math.pow(0.001, dt);
+  e.sq *= Math.pow(0.001, dt); e.chomp = Math.max(0, (e.chomp || 0) - dt * 4);
   if (e.y > FLOOR || inPit(e.x)) { e.vy += GRAV * dt; e.y += e.vy * dt; return; }
   e.y = FLOOR;
   if (e.mode === 'walk') {
     e.dir = Math.sign(p.x - e.x) || e.dir;
-    e.x += e.dir * STAPLER.walk * dt;
+    if (!pitAhead(e.x, e.dir) || e.enc) e.x += e.dir * STAPLER.walk * dt;
+    e.hop = (e.hop || 0) + dt * 9;
     e.t -= dt;
-    if (e.t <= 0 && Math.abs(p.x - e.x) < 160) { e.mode = 'tel'; e.t = STAPLER.telT; tone(300, 600, STAPLER.telT, 'sine', 0.03); }
+    if (e.t <= 0 && Math.abs(p.x - e.x) < 170 && onScreen(e, 6)) { e.mode = 'tel'; e.t = STAPLER.telT; tone(280, 620, STAPLER.telT, 'sine', 0.035); }
   } else if (e.mode === 'tel') {
     e.t -= dt;
     if (e.t <= 0) {
-      for (let k = -1; k <= 1; k++) shots.push({ kind: 'staple', x: e.x + e.dir * 10, y: e.y - 10, vx: e.dir * STAPLER.speed, vy: k * 55, life: 2.2 });
-      sfx.shoot(); e.mode = 'walk'; e.t = STAPLER.cd;
+      for (let k = -1; k <= 1; k++) shots.push({ kind: 'staple', x: e.x + e.dir * 14, y: e.y - 12, vx: e.dir * STAPLER.speed, vy: k * 60, life: 2.2 });
+      particles.push({ x: e.x - e.dir * 6, y: e.y - 14, vx: -e.dir * rand(30, 60), vy: rand(-90, -60), life: 0.5, max: 0.5, r: 1.3, color: '#c9d4f5' });
+      sfx.shoot(); e.mode = 'walk'; e.t = STAPLER.cd; e.chomp = 1; e.sq = 0.3;
     }
   }
   if (e.enc) e.x = clamp(e.x, camX + e.r, camX + W - e.r);
 }
 function updateRedtape(e, dt) {
   const p = player;
-  e.t += dt;
+  e.t += dt; e.reel = (e.reel || 0) + dt * (e.mode === 'drop' ? 18 : 3);
   if (e.mode === 'cruise') {
     e.x += e.vx * dt;
     e.y = e.base + Math.sin(e.t * 2) * 8;
-    if (e.home != null) { if (e.x < e.home - 60 && e.vx < 0) e.vx = -e.vx; if (e.x > e.home + 60 && e.vx > 0) e.vx = -e.vx; }
+    roam(e, 60);
     e.cd -= dt;
-    if (e.cd <= 0 && Math.abs(p.x - e.x) < 140) { e.mode = 'drop'; e.t = 0; e.cd = REDTAPE.cd; }
+    if (e.cd <= 0 && Math.abs(p.x - e.x) < 150 && onScreen(e, 10)) { e.mode = 'tel'; e.t = 0; e.cd = REDTAPE.cd; tone(220, 90, REDTAPE.telT, 'sawtooth', 0.03); }
+  } else if (e.mode === 'tel') {
+    if (e.t >= REDTAPE.telT) { e.mode = 'drop'; e.t = 0; e.dropped = false; }
   } else {
-    e.t += dt;
     if (e.t >= REDTAPE.dropT && !e.dropped) {
       e.dropped = true;
       e.strand = { x: e.x, life: REDTAPE.strandT };
       tone(200, 80, 0.15, 'sawtooth', 0.04);
     }
-    if (e.t >= REDTAPE.dropT + 0.4) { e.mode = 'cruise'; e.dropped = false; e.t = 0; }
+    if (e.t >= REDTAPE.dropT + 0.45) { e.mode = 'cruise'; e.dropped = false; e.t = 0; }
   }
   if (e.strand) {
     e.strand.life -= dt;
-    if (e.strand.life > 0 && state === 'play' && p.onGround && Math.abs(p.x - e.strand.x) < 14) {
+    if (e.strand.life > 0 && state === 'play' && p.onGround && Math.abs(p.x - e.strand.x) < 16) {
       tanglePlayer('TANGLED!'); hintFire('redtape'); e.strand.life = 0;
     }
     if (e.strand.life <= 0) e.strand = null;
@@ -2650,54 +2775,64 @@ function updateRedtape(e, dt) {
 function updateComment(e, dt) {
   const p = player;
   e.t += dt;
+  e.ink = e.ink || [];
   if (e.mode === 'fly') {
     e.x += e.vx * dt;
-    e.y = e.base + Math.sin(e.t * 2.2) * 12;
+    e.y += (e.base + Math.sin(e.t * 2.2) * 12 - e.y) * Math.min(1, 4 * dt);   // eases back up after a dive
+    roam(e, 90);
     e.cd -= dt;
-    if (e.cd <= 0 && Math.abs(p.x - e.x) < 120) { e.mode = 'dive'; e.t = 0; }
+    if (e.cd <= 0 && Math.abs(p.x - e.x) < 130 && onScreen(e, 10)) { e.mode = 'tel'; e.t = 0; tone(500, 200, COMMENT.telT, 'sine', 0.03); }
+  } else if (e.mode === 'tel') {
+    if (e.t >= COMMENT.telT) { e.mode = 'dive'; e.t = 0; }
   } else if (e.mode === 'dive') {
     const dx = p.x - e.x, dy = p.y - 12 - e.y, d = Math.hypot(dx, dy) || 1;
     e.x += dx / d * COMMENT.dive * dt; e.y += dy / d * COMMENT.dive * dt;
+    e.y = Math.min(e.y, FLOOR - 10);
+    e.ink.push({ x: e.x, y: e.y + 10, life: 0.5 });
     if (Math.hypot(p.x - e.x, p.y - 12 - e.y) < 14) {
       hurtPlayer(e.x); tanglePlayer('CLARIFY?'); hintFire('comment');
-      e.mode = 'fly'; e.base = rand(50, 90); e.y = e.base; e.cd = 2.2; e.vx = (Math.random() < 0.5 ? -1 : 1) * COMMENT.cruise;
+      e.mode = 'fly'; e.base = rand(50, 90); e.cd = 2.4; e.vx = (Math.random() < 0.5 ? -1 : 1) * COMMENT.cruise;
     }
-    if (e.t > 1.4) { e.mode = 'fly'; e.base = Math.min(e.y, 100); e.cd = 1.6; }
+    if (e.t > 1.5) { e.mode = 'fly'; e.base = rand(50, 90); e.cd = 1.8; e.vx = e.vx || COMMENT.cruise; }
   }
+  for (const k of e.ink) k.life -= dt;
+  e.ink = e.ink.filter(k => k.life > 0);
 }
 function updatePointer(e, dt) {
   const p = player;
   e.t += dt;
-  e.x += e.vx * dt;
+  if (e.mode !== 'beam') e.x += e.vx * dt;      // holds still while it fires
   e.y = e.base + Math.sin(e.t * 1.5) * 6;
-  if (e.home != null) { if (e.x < e.home - 70 && e.vx < 0) e.vx = -e.vx; if (e.x > e.home + 70 && e.vx > 0) e.vx = -e.vx; }
+  roam(e, 70);
   if (e.mode === 'sweep') {
     e.dotX = e.x + Math.sin(e.t * 1.8) * POINTER.sweep;
-    if (Math.abs(p.x - e.dotX) < 10 && p.onGround) { e.mode = 'lock'; e.t = 0; e.lockX = p.x; tone(800, 1200, POINTER.lockT, 'sine', 0.03); }
     e.cd -= dt;
+    if (e.cd <= 0 && onScreen(e, 10) && Math.abs(p.x - e.dotX) < 12 && p.onGround) { e.mode = 'lock'; e.t = 0; e.lockX = p.x; tone(800, 1200, POINTER.lockT, 'sine', 0.03); }
   } else if (e.mode === 'lock') {
+    e.lockX += (p.x - e.lockX) * Math.min(1, 1.2 * dt); // slight tracking while locking
     if (e.t >= POINTER.lockT) {
       e.mode = 'beam'; e.t = 0;
       tone(200, 60, 0.2, 'sawtooth', 0.06);
     }
   } else {
-    if (state === 'play' && Math.abs(p.x - e.lockX) < 12) hurtPlayer(e.lockX);
+    if (state === 'play' && Math.abs(p.x - e.lockX) < 14) hurtPlayer(e.lockX);
     if (e.t >= POINTER.beamT) { e.mode = 'sweep'; e.cd = POINTER.cd; e.t = 0; }
   }
 }
 function updateScorecard(e, dt) {
   const p = player;
-  e.sq *= Math.pow(0.001, dt);
+  e.sq *= Math.pow(0.001, dt); e.plinkT = (e.plinkT || 0) - dt; e.ring = Math.max(0, (e.ring || 0) - dt);
   if (e.y > FLOOR || inPit(e.x)) { e.vy += GRAV * dt; e.y += e.vy * dt; return; }
   e.y = FLOOR;
-  e.dir = Math.sign(p.x - e.x) || e.dir;
   if (e.mode === 'walk') {
-    e.x += e.dir * SCORECARD.walk * dt;
+    e.dir = Math.sign(p.x - e.x) || e.dir;
+    if (!pitAhead(e.x, e.dir) || e.enc) e.x += e.dir * SCORECARD.walk * dt;
+    e.step = (e.step || 0) + dt * 8;
     e.t -= dt;
-    if (e.t <= 0 && Math.abs(p.x - e.x) < 150) { e.mode = 'raise'; e.t = SCORECARD.raiseT; }
+    if (e.t <= 0 && Math.abs(p.x - e.x) < 160) { e.mode = 'raise'; e.t = SCORECARD.raiseT; }
   } else if (e.mode === 'raise') {
     e.t -= dt;
-    if (e.t <= 0) { e.mode = 'block'; e.t = SCORECARD.holdT; }
+    if (e.t <= 0) { e.mode = 'block'; e.t = SCORECARD.holdT; e.num = 1 + Math.floor(rand(0, 9)); }   // flips to a fresh score
   } else {
     e.t -= dt;
     if (e.t <= 0) { e.mode = 'walk'; e.t = SCORECARD.cd; }
@@ -2706,15 +2841,21 @@ function updateScorecard(e, dt) {
 }
 function updateTypo(e, dt) {
   const p = player;
+  e.wig = (e.wig || 0) + dt * 10;
   if (e.mode === 'burrow') {
-    e.x += (p.x - e.x) * Math.min(1, 2.2 * dt);
+    e.x += (p.x - e.x) * Math.min(1, 2.0 * dt);
+    if (e.enc) e.x = clamp(e.x, camX + 12, camX + W - 12);
     e.y = FLOOR + 6;
     e.t -= dt;
-    if (e.t <= 0) { e.mode = 'tel'; e.t = 0.45; e.tx = p.x; tone(160, 320, 0.45, 'sine', 0.04); }
+    if (Math.random() < 0.35) particles.push({ x: e.x + rand(-6, 6), y: FLOOR - 1, vx: rand(-10, 10), vy: rand(-30, -8), life: 0.25, max: 0.25, r: 1.2, color: '#6a4a3a' });
+    if (e.t <= 0) { e.mode = 'tel'; e.t = TYPO.telT; e.tx = inPit(p.x) ? e.x : p.x; tone(160, 320, TYPO.telT, 'sine', 0.04); }
   } else if (e.mode === 'tel') {
     e.t -= dt;
     e.x = e.tx;
-    if (e.t <= 0) { e.mode = 'up'; e.t = TYPO.upT; e.y = FLOOR; sfx.land(); }
+    if (e.t <= 0) {
+      e.mode = 'up'; e.t = TYPO.upT; e.y = FLOOR; sfx.land();
+      for (const ch of 'TEH') floater(e.x + rand(-10, 10), FLOOR - 12, ch, '#e0283c');
+    }
   } else {
     e.y = FLOOR; e.t -= dt;
     if (e.t <= 0) { e.mode = 'burrow'; e.t = TYPO.burrowT + rand(0, 0.6); }
@@ -2724,105 +2865,256 @@ function updateFootnote(e, dt) {
   const p = player, dx = p.x - e.x, dy = p.y - 14 - e.y, d = Math.hypot(dx, dy) || 1;
   e.x += dx / d * FOOTNOTE.home * dt;
   e.y += dy / d * FOOTNOTE.home * dt;
-  e.y = clamp(e.y, 40, FLOOR - 20);
+  e.y = clamp(e.y, 44, FLOOR - 24);
+  e.bob = (e.bob || 0) + dt * 6;
+  e.dir = dx < 0 ? -1 : 1;
 }
 function updatePvalue(e, dt) {
   const p = player;
-  e.t += dt;
-  e.x = e.home + Math.sin(e.t * 1.7) * PVALUE.jitter;
+  e.t += dt; e.plinkT = (e.plinkT || 0) - dt; e.ring = Math.max(0, (e.ring || 0) - dt);
+  if (e.home == null) e.home = e.x;                // joinFight clears home: hover where it was, then drift into view
+  if (e.enc) e.home += (clamp(e.home, camX + 70, camX + W - 70) - e.home) * Math.min(1, 1.5 * dt);
+  e.x = e.home + Math.sin(e.t * 1.7) * PVALUE.jitter + (Math.random() - 0.5) * (e.sig ? 0 : 2);
   e.y = e.base + Math.cos(e.t * 2.1) * 10;
   if (e.t >= e.flipAt) {
     e.sig = !e.sig;
-    e.flipAt = e.t + PVALUE.flipT * (e.sig ? 0.7 : 1.2);
+    e.flipAt = e.t + (e.sig ? PVALUE.sigT : PVALUE.flipT);
     floater(e.x, e.y - 16, e.sig ? 'p < 0.05' : 'p = 0.051', e.sig ? '#7dff5a' : '#ff6b78');
+    if (e.sig) tone(700, 1400, 0.1, 'triangle', 0.03);
   }
   e.cd -= dt;
-  if (e.cd <= 0 && Math.abs(p.x - e.x) < 180) {
+  if (e.cd <= 0 && Math.abs(p.x - e.x) < 180 && onScreen(e, 10)) {
     shots.push({ kind: 'errbar', x: e.x, y: e.y, vx: Math.sign(p.x - e.x) * PVALUE.dartSpeed, vy: 20, life: 2 });
     e.cd = PVALUE.dartCd; sfx.shoot();
   }
 }
 
+// Shared look for the paperwork enemies: white when hit.
+const hotCol = (e, c) => e.flash > 0 ? '#ffffff' : c;
+const lookAt = (x, y) => { const dx = player.x - x, dy = player.y - 14 - y, d = Math.hypot(dx, dy) || 1; return [dx / d, dy / d]; };
+
 function drawSpinner(e) {
-  const c = centre(e);
+  const c = centre(e), buf = e.mode === 'buffer';
+  // motion smear behind a roll
+  if (e.trail) e.trail.forEach((tx, i) => { circ(tx, c.y, e.r + 3 - i); paint(`rgba(90,230,255,${0.18 - i * 0.028})`, null); });
   ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(e.spin || 0);
+  circ(0, 0, 13); paint(hotCol(e, '#1c2240'), INK, 1.4);
   for (let i = 0; i < 8; i++) {
-    ctx.rotate(TAU / 8);
-    rr(4, -2, 8, 4, 1.5); paint(e.mode === 'buffer' ? '#5ae6ff' : '#c9d4f5', INK, 1);
+    const a = i * TAU / 8, lit = buf ? (i + Math.floor(time * 10)) % 8 : i;
+    circ(Math.cos(a) * 9, Math.sin(a) * 9, 2.4 - lit * 0.18); paint(`rgba(${buf ? '90,230,255' : '201,212,245'},${1 - lit * 0.1})`, null);
   }
-  circ(0, 0, 4); paint('#1c2240', INK, 1);
   ctx.restore();
-  if (e.mode === 'buffer') { circ(c.x, c.y, e.r + 3); paint(null, '#5ae6ff', 1.5); }
+  // a cross little face in the hub, which stays upright
+  circ(c.x, c.y, 5.5); paint(hotCol(e, '#fff6e8'), INK, 1);
+  const [lx, ly] = lookAt(c.x, c.y);
+  eye(c.x - 2.2, c.y - 0.8, 1.7, lx, ly); eye(c.x + 2.2, c.y - 0.8, 1.7, lx, ly);
+  ctx.beginPath(); ctx.moveTo(c.x - 3.6, c.y - 3.2); ctx.lineTo(c.x - 0.8, c.y - 2.2); ctx.moveTo(c.x + 3.6, c.y - 3.2); ctx.lineTo(c.x + 0.8, c.y - 2.2); paint(null, INK, 1);
+  if (buf) {
+    const k = 1 - e.t / SPINNER.bufferT;
+    rr(c.x - 14, c.y - 24, 28, 5, 2); paint('#1c2240', INK, 1);
+    rr(c.x - 13, c.y - 23, 26 * k, 3, 1.5); paint('#5ae6ff', null);
+  }
+  if (buf || e.ring > 0) {
+    const pulse = buf ? 3 + Math.sin(time * 12) * 1.5 : 2;
+    circ(c.x, c.y, 13 + pulse); paint(null, `rgba(90,230,255,${buf ? 0.9 : 0.5})`, 2);
+  }
 }
 function drawStapler(e) {
-  const c = centre(e), open = e.mode === 'tel' ? 1 - e.t / STAPLER.telT : 0;
-  ctx.save(); ctx.translate(c.x, c.y); ctx.scale(e.dir || 1, 1);
-  rr(-10, -4, 18, 10, 2); paint('#ff6b78', INK, 1.2);
-  ctx.save(); ctx.translate(6, -2); ctx.rotate(-open * 0.9);
-  rr(0, -3, 12, 5, 1.5); paint('#c9d4f5', INK, 1);
+  // Swingline silhouette: long base + wedge top arm that lifts to telegraph and snaps shut on the shot
+  const c = centre(e), hit = e.flash > 0;
+  const open = e.mode === 'tel' ? 1 - e.t / STAPLER.telT : 0;
+  const red = hit ? '#ffffff' : '#e0283c', redHi = hit ? '#ffffff' : '#ff6b78';
+  const hop = e.mode === 'walk' ? Math.abs(Math.sin(e.hop || 0)) * 2.5 : 0;
+  ctx.save();
+  ctx.translate(c.x, e.y - hop);
+  ctx.scale((e.dir || 1) * (1 + (e.sq || 0) * 0.3), 1 - (e.sq || 0) * 0.25);
+  // feet + base
+  rr(-17, -2.5, 6, 2.5, 0.8); paint('#2a1a20', INK, 0.7);
+  rr(13, -2.5, 6, 2.5, 0.8); paint('#2a1a20', INK, 0.7);
+  rr(-20, -7, 42, 5, 1.5); paint(vgrad(-7, -2, '#d8e0f0', '#5a6478'), INK, 1.5);
+  rr(15, -9.5, 8, 3.5, 1); paint('#fff6e8', INK, 1);
+  // teeth along the anvil when the jaw is open
+  if (open > 0.2) { ctx.beginPath(); for (let i = 0; i < 5; i++) { ctx.moveTo(4 + i * 4, -7); ctx.lineTo(6 + i * 4, -10); ctx.lineTo(8 + i * 4, -7); } paint('#fff', INK, 0.8); }
+  ctx.save();
+  ctx.translate(-14, -9);
+  ctx.rotate(-open * 0.7 + (e.chomp || 0) * 0.15);
+  ctx.beginPath();
+  ctx.moveTo(-2, 1); ctx.lineTo(-2, -12); ctx.lineTo(10, -10); ctx.lineTo(34, -3); ctx.lineTo(34, 1);
+  ctx.closePath();
+  paint(vgrad(-12, 1, redHi, red), INK, 1.6);
+  rr(6, -7, 12, 3.5, 0.8); paint('#1c2240', INK, 0.7);
+  for (let i = 0; i < 4; i++) { rr(7.5 + i * 2.5, -6, 1.6, 1.6, 0.3); paint('#c9d4f5', null); }
+  {
+    const dx = (player.x - c.x) * (e.dir || 1), dy = player.y - 14 - (e.y - 12), d = Math.hypot(dx, dy) || 1;
+    eye(4, -6, 2.6, dx / d, dy / d, INK);
+    eye(11, -5.5, 2.6, dx / d, dy / d, INK);
+    // angry brows, lower the wider it opens
+    ctx.beginPath(); ctx.moveTo(1, -10 + open); ctx.lineTo(6, -8.5); ctx.moveTo(14, -8.5 + open); ctx.lineTo(9, -8); paint(null, INK, 1.3);
+  }
   ctx.restore();
+  circ(-14, -9, 2.8); paint('#ffe066', INK, 1.3);
+  circ(-14, -9, 1.2); paint('#fff6e8', null);
   ctx.restore();
 }
 function drawRedtape(e) {
-  const c = centre(e);
-  rr(c.x - 8, c.y - 6, 16, 12, 3); paint('#e0283c', INK, 1.2);
-  circ(c.x, c.y, 4); paint('#fff6e8', INK, 0.8);
+  const c = centre(e), tel = e.mode === 'tel';
+  // tape dispenser: weighted red body, clear roll on top, serrated blade at the front
+  const dir = Math.sign(e.vx) || 1;
+  ctx.save(); ctx.translate(c.x, c.y); ctx.scale(dir, 1);
+  ctx.beginPath(); ctx.moveTo(-12, 6); ctx.lineTo(-10, -2); ctx.quadraticCurveTo(0, -6, 10, -2); ctx.lineTo(14, 3); ctx.lineTo(12, 6); ctx.closePath();
+  paint(hotCol(e, tel ? '#ff6b78' : '#e0283c'), INK, 1.3);
+  ctx.beginPath(); for (let i = 0; i < 4; i++) { ctx.moveTo(12 + i * 0.6, 1 + i * 1.2); ctx.lineTo(15 + i * 0.6, 1.6 + i * 1.2); } paint(null, '#c9d4f5', 0.8);
+  circ(-1, -6, 6.5); paint('rgba(255,246,232,.6)', INK, 1);
+  ctx.save(); ctx.translate(-1, -6); ctx.rotate(e.reel || 0);
+  circ(0, 0, 3); paint('#fff6e8', INK, 0.8);
+  ctx.beginPath(); ctx.moveTo(-3, 0); ctx.lineTo(3, 0); paint(null, INK, 0.7);
+  ctx.restore();
+  const [lx, ly] = lookAt(c.x, c.y);
+  eye(-5, 1.5, 2.1, lx * dir, ly); eye(1, 1.5, 2.1, lx * dir, ly);
+  ctx.restore();
+  // the tape strip trailing from the blade
+  ctx.beginPath(); ctx.moveTo(c.x + dir * 14, c.y + 4);
+  if (tel) {
+    const len = 10 + (e.t / REDTAPE.telT) * (FLOOR - c.y - 10);
+    ctx.lineTo(c.x + dir * 14 + Math.sin(time * 8) * 3, c.y + len);
+    paint(null, '#e0283c', 3);
+  } else {
+    ctx.quadraticCurveTo(c.x + dir * 20, c.y + 10 + Math.sin(time * 5) * 3, c.x + dir * 12, c.y + 16);
+    paint(null, 'rgba(224,40,60,.8)', 2.2);
+  }
   if (e.strand) {
-    ctx.globalAlpha = clamp(e.strand.life, 0, 1);
-    rr(e.strand.x - 12, FLOOR - 3, 24, 4, 1); paint('#e0283c', INK, 0.8);
+    ctx.globalAlpha = clamp(e.strand.life / REDTAPE.strandT, 0.35, 1);
+    rr(e.strand.x - 16, FLOOR - 4, 32, 5, 1.5); paint('#e0283c', INK, 1);
+    for (let i = 0; i < 4; i++) text('FORM', e.strand.x - 12 + i * 8, FLOOR - 1.5, 2.6, '#fff6e8');
     ctx.globalAlpha = 1;
   }
 }
 function drawComment(e) {
-  const c = centre(e);
-  rr(c.x - 12, c.y - 8, 24, 14, 4); paint('#fff6e8', INK, 1.2);
-  text('?', c.x, c.y + 0.5, 8, '#e0283c');
-  ctx.beginPath(); ctx.moveTo(c.x - 4, c.y + 6); ctx.lineTo(c.x, c.y + 12); ctx.lineTo(c.x + 4, c.y + 6); paint('#fff6e8', INK, 1);
+  const c = centre(e), angry = e.mode === 'tel' || e.mode === 'dive';
+  if (e.ink) for (const k of e.ink) { circ(k.x, k.y, 2.2 * k.life / 0.5 + 0.5); paint(`rgba(224,40,60,${k.life})`, null); }
+  const shake = e.mode === 'tel' ? Math.sin(time * 60) * 1.2 : 0;
+  const x = c.x + shake, y = c.y;
+  rr(x - 14, y - 10, 28, 17, 5); paint(hotCol(e, angry ? '#ffe066' : '#fff6e8'), angry ? '#e0283c' : INK, 1.4);
+  const flap = Math.sin(time * 14) * 2;
+  ctx.beginPath(); ctx.moveTo(x - 5, y + 7); ctx.lineTo(x - 2 + flap, y + 14); ctx.lineTo(x + 3, y + 7); paint(hotCol(e, angry ? '#ffe066' : '#fff6e8'), angry ? '#e0283c' : INK, 1.1);
+  const [lx, ly] = lookAt(x, y);
+  eye(x - 5, y - 2, 2.6, lx, ly); eye(x + 5, y - 2, 2.6, lx, ly);
+  if (angry) { ctx.beginPath(); ctx.moveTo(x - 8, y - 7); ctx.lineTo(x - 2.5, y - 4.5); ctx.moveTo(x + 8, y - 7); ctx.lineTo(x + 2.5, y - 4.5); paint(null, INK, 1.4); }
+  text(angry ? '!!' : '??', x, y + 4, 5, '#e0283c');
 }
 function drawPointer(e) {
   const c = centre(e);
-  circ(c.x, c.y, 6); paint('#1c2240', INK, 1.2);
-  circ(c.x, c.y, 2.5); paint('#ff4d5e', null);
+  // a presenter's laser pen held in a little white glove
+  const ax = (e.mode === 'lock' ? e.lockX : e.dotX ?? c.x) - c.x, ay = FLOOR - 2 - c.y, a = Math.atan2(ay, ax);
+  ctx.save(); ctx.translate(c.x, c.y); ctx.rotate(a);
+  rr(-12, -2.5, 20, 5, 2.5); paint(hotCol(e, '#2a2f4a'), INK, 1.2);
+  rr(4, -2.5, 4, 5, 1); paint('#8494bd', INK, 0.8);
+  circ(-4, 0, 1.3); paint(e.mode === 'sweep' ? '#7a2030' : '#ff4d5e', null);
+  ctx.restore();
+  circ(c.x - 2, c.y + 3, 4.5); paint(hotCol(e, '#fff'), INK, 1);
+  ctx.beginPath(); ctx.moveTo(c.x - 6, c.y + 7); ctx.lineTo(c.x - 9, c.y + 11); paint(null, INK, 1.2);
+  const [lx, ly] = lookAt(c.x, c.y);
+  eye(c.x - 3, c.y - 7, 2.3, lx, ly); eye(c.x + 2, c.y - 7, 2.3, lx, ly);
   if (e.mode === 'sweep' || e.mode === 'lock') {
     const x = e.mode === 'lock' ? e.lockX : e.dotX;
-    circ(x, FLOOR - 2, e.mode === 'lock' ? 4 + Math.sin(time * 20) : 3); paint('#ff4d5e', null);
-    ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(x, FLOOR - 2); paint(null, 'rgba(255,60,60,.35)', 1);
+    const r = e.mode === 'lock' ? 5 + Math.sin(time * 22) * 2 + (e.t / POINTER.lockT) * 4 : 3;
+    circ(x, FLOOR - 2, r); paint(e.mode === 'lock' ? 'rgba(255,60,60,.45)' : '#ff4d5e', '#ff4d5e', 1.5);
+    ctx.beginPath(); ctx.moveTo(c.x, c.y); ctx.lineTo(x, FLOOR - 2); paint(null, e.mode === 'lock' ? 'rgba(255,60,60,.7)' : 'rgba(255,60,60,.35)', e.mode === 'lock' ? 2 : 1);
+    if (e.mode === 'lock') text('NEXT SLIDE', x, FLOOR - 14, 5, '#ff4d5e');
   }
   if (e.mode === 'beam') {
-    rr(e.lockX - 6, 20, 12, FLOOR - 20, 2); paint('rgba(255,40,60,.55)', '#ff4d5e', 1);
+    const w = 16 + Math.sin(time * 50) * 2;
+    rr(e.lockX - w / 2, 18, w, FLOOR - 18, 2); paint('rgba(255,40,60,.55)', '#ff4d5e', 1.5);
+    ctx.beginPath(); for (let y = 20; y < FLOOR; y += 12) ctx.lineTo(e.lockX + rand(-4, 4), y); paint(null, '#fff', 1.2);
   }
 }
 function drawScorecard(e) {
-  const c = centre(e), up = e.mode === 'raise' || e.mode === 'block';
-  rr(c.x - 8, c.y - 2, 16, 12, 2); paint('#f0c8a6', INK, 1);
-  ctx.save(); ctx.translate(c.x + (e.dir || 1) * 6, c.y - (up ? 18 : 8)); ctx.rotate((e.dir || 1) * (up ? -0.2 : 0.4));
-  rr(-10, -14, 20, 28, 2); paint('#fff6e8', INK, 1.2);
-  text(String(e.num || 3), 0, 0, 12, e.mode === 'block' ? '#e0283c' : INK);
+  const c = centre(e), up = e.mode === 'raise' || e.mode === 'block', block = e.mode === 'block';
+  const step = e.mode === 'walk' ? Math.sin(e.step || 0) * 2 : 0, dir = e.dir || 1;
+  // a reviewer in a grey suit: legs, jacket, red tie, bald head with glasses
+  rr(c.x - 5 + step, e.y - 7, 3.5, 7, 1.2); paint('#2a2a38');
+  rr(c.x + 1.5 - step, e.y - 7, 3.5, 7, 1.2); paint('#2a2a38');
+  rr(c.x - 8, c.y - 4, 16, 12, 3); paint(hotCol(e, '#5a6070'), INK, 1.2);
+  ctx.beginPath(); ctx.moveTo(c.x, c.y - 4); ctx.lineTo(c.x - 1.5, c.y + 3); ctx.lineTo(c.x, c.y + 5); ctx.lineTo(c.x + 1.5, c.y + 3); ctx.closePath(); paint('#e0283c', null);
+  circ(c.x, c.y - 10, 6); paint(hotCol(e, '#f0c8a6'), INK, 1);
+  const [lx, ly] = lookAt(c.x, c.y - 10);
+  eye(c.x - 2.4, c.y - 10, 2, lx, ly); eye(c.x + 2.4, c.y - 10, 2, lx, ly);
+  ctx.beginPath(); ctx.moveTo(c.x - 0.4, c.y - 10); ctx.lineTo(c.x + 0.4, c.y - 10); paint(null, INK, 0.8);
+  if (block) { ctx.beginPath(); ctx.moveTo(c.x - 4.5, c.y - 14); ctx.lineTo(c.x - 1, c.y - 12.6); ctx.moveTo(c.x + 4.5, c.y - 14); ctx.lineTo(c.x + 1, c.y - 12.6); paint(null, INK, 1.2); }
+  ctx.save(); ctx.translate(c.x + dir * (up ? 9 : 7), c.y - (up ? 22 : 6)); ctx.rotate(dir * (up ? -0.12 : 0.5));
+  ctx.beginPath(); ctx.moveTo(0, 14); ctx.lineTo(0, 22); paint(null, '#8a6a3a', 2.2);
+  const flip = e.mode === 'raise' ? Math.abs(Math.cos(e.t * 12)) : 1;
+  ctx.scale(flip, 1);
+  rr(-11, -14, 22, 28, 2); paint(block ? '#fff0f0' : '#fff6e8', block ? '#e0283c' : INK, 1.4);
+  text(String(e.num || 3), 0, -1, 15, block ? '#e0283c' : INK);
+  if (block) text('TRIAGED', 0, 10, 3.6, '#e0283c');
   ctx.restore();
+  if (e.ring > 0) { circ(c.x + dir * 9, c.y - 22, 15); paint(null, 'rgba(224,40,60,.5)', 2); }
 }
 function drawTypo(e) {
   if (e.mode === 'burrow') {
     ctx.beginPath();
-    for (let i = 0; i < 5; i++) ctx.lineTo(e.x - 10 + i * 5, FLOOR - 1 + Math.sin(time * 10 + i) * 2);
-    paint(null, '#6a4a3a', 2); return;
+    for (let i = 0; i < 6; i++) ctx.lineTo(e.x - 12 + i * 5, FLOOR - 1 + Math.sin(time * 12 + i) * 2.5);
+    paint(null, '#6a4a3a', 2.5);
+    const ch = 'qwxzj'[Math.floor(time * 6) % 5];
+    text(ch, e.x + Math.sin(time * 9) * 6, FLOOR - 8 - Math.abs(Math.sin(time * 9)) * 4, 6, '#e0283c');
+    return;
   }
   if (e.mode === 'tel') {
-    circ(e.tx, FLOOR - 2, 6 + Math.sin(time * 20) * 2); paint('rgba(224,40,60,.4)', '#e0283c', 1); return;
+    circ(e.tx, FLOOR - 2, 8 + Math.sin(time * 22) * 3); paint('rgba(224,40,60,.35)', '#e0283c', 1.5);
+    text('[sic]', e.tx, FLOOR - 16, 6, '#e0283c');
+    return;
   }
-  const c = centre(e);
+  // a red spellcheck squiggle reared up like a worm, with eyes on top
+  const c = centre(e), w = e.wig || 0;
   ctx.beginPath();
-  ctx.moveTo(c.x - 10, c.y); ctx.quadraticCurveTo(c.x - 4, c.y - 8, c.x, c.y); ctx.quadraticCurveTo(c.x + 4, c.y + 8, c.x + 10, c.y);
-  paint(null, '#e0283c', 2.5);
+  ctx.moveTo(c.x - 12, FLOOR - 1);
+  for (let i = 0; i <= 8; i++) {
+    const k = i / 8;
+    ctx.lineTo(c.x - 12 + k * 12 + Math.sin(w + i) * 2, FLOOR - 1 - k * 18 + Math.sin(w * 1.5 + i * 2.2) * 2.4 * (1 - k * 0.5));
+  }
+  paint(null, INK, 5);
+  ctx.stroke(); ctx.strokeStyle = hotCol(e, '#e0283c'); ctx.lineWidth = 3; ctx.stroke();
+  const hx = c.x + Math.sin(w + 8) * 2, hy = FLOOR - 20;
+  circ(hx, hy, 4.5); paint(hotCol(e, '#e0283c'), INK, 1.2);
+  const [lx, ly] = lookAt(hx, hy);
+  eye(hx - 1.8, hy - 1, 1.8, lx, ly); eye(hx + 1.8, hy - 1, 1.8, lx, ly);
+  text('teh', c.x - 12, FLOOR - 26, 5, '#e0283c');
 }
 function drawFootnote(e) {
-  const c = centre(e);
-  text(String(e.num || 1), c.x, c.y, 9, '#e0283c', 'center', INK);
+  const c = centre(e), bob = Math.sin(e.bob || time * 6) * 2, y = c.y + bob - 2;
+  // tiny paper wings
+  const f = Math.sin((e.bob || time * 6) * 3) * 0.6;
+  for (const s of [-1, 1]) {
+    ctx.save(); ctx.translate(c.x + s * 5, y); ctx.rotate(s * (0.4 + f));
+    ctx.beginPath(); ctx.ellipse(s * 5, -2, 5, 2.6, 0, 0, TAU); paint('#fff6e8', INK, 0.9);
+    ctx.restore();
+  }
+  circ(c.x, y, 7); paint(hotCol(e, '#fff6e8'), '#e0283c', 1.3);
+  text(String(e.num || 1), c.x, y - 1.5, 8, '#e0283c');
+  ctx.beginPath(); ctx.arc(c.x, y + 2.2, 2, 0.15 * Math.PI, 0.85 * Math.PI); paint(null, INK, 0.9);
 }
 function drawPvalue(e) {
-  const c = centre(e), str = e.sig ? 'p < 0.05' : 'p = 0.051';
-  const w = 52;
-  rr(c.x - w / 2, c.y - 8, w, 16, 3); paint(e.sig ? '#c8f7c0' : '#fff6e8', e.sig ? '#1a5a20' : INK, 1.2);
-  text(str, c.x, c.y + 0.5, 6.5, e.sig ? '#1a5a20' : '#e0283c');
+  const c = centre(e), str = e.sig ? 'p<.05' : 'p=.051';
+  const pulse = e.sig ? 1 + Math.sin(time * 10) * 0.08 : 1;
+  ctx.save(); ctx.translate(c.x, c.y); ctx.scale(pulse, pulse);
+  if (e.sig) { ctx.shadowColor = '#7dff5a'; ctx.shadowBlur = 10 * scale; }
+  // a bell curve body: the shaded tail is the significant bit
+  ctx.beginPath(); ctx.moveTo(-20, 8);
+  for (let i = 0; i <= 40; i++) { const x = -20 + i; ctx.lineTo(x, 8 - 20 * Math.exp(-(x * x) / 70)); }
+  ctx.closePath();
+  paint(hotCol(e, e.sig ? '#c8f7c0' : '#fff6e8'), e.sig ? '#1a5a20' : '#e0283c', 1.4);
+  ctx.shadowBlur = 0;
+  ctx.beginPath(); ctx.moveTo(10, 8);
+  for (let x = 10; x <= 20; x++) ctx.lineTo(x, 8 - 20 * Math.exp(-(x * x) / 70));
+  ctx.lineTo(20, 8); ctx.closePath(); paint(e.sig ? '#7dff5a' : '#ff6b78', null);
+  const [lx, ly] = lookAt(c.x, c.y - 4);
+  eye(-3.5, -4, 2.4, lx, ly); eye(3.5, -4, 2.4, lx, ly);
+  if (!e.sig) { ctx.beginPath(); ctx.moveTo(-3, 2.5); ctx.quadraticCurveTo(0, 0.5, 3, 2.5); paint(null, INK, 1); }
+  else { ctx.beginPath(); ctx.arc(0, 1, 2.6, 0.1 * Math.PI, 0.9 * Math.PI); paint(null, INK, 1.1); }
+  text(str, 0, 15, 6, e.sig ? '#7dff5a' : '#ff6b78', 'center', INK);
+  ctx.restore();
+  if (e.ring > 0) { circ(c.x, c.y, 20); paint(null, 'rgba(255,107,120,.5)', 2); }
 }
 
 // ---------- Boss: THE PORTAL ----------
@@ -2951,20 +3243,40 @@ function updatePortal(dt, at) {
   for (const e of enemies) if (e.x > b.x - 48) e.x = b.x - 48;
 }
 function drawPortal(b) {
-  const x = b.x, flash = b.flash > 0;
-  rr(x - 42, 110, 84, FLOOR - 110, 4); paint(vgrad(110, FLOOR, flash ? '#8ab4d4' : '#4a6a8a', '#1a2a40'), INK, 1.5);
-  for (let y = 120; y < FLOOR - 10; y += 10) {
-    circ(x - 28, y, 1.5); paint((Math.floor(time * 6) + y) % 3 ? '#7dff5a' : '#ff4d5e', null);
-    circ(x + 28, y, 1.5); paint('#5ae6ff', null);
+  const x = b.x, flash = b.flash > 0, open = b.open > 0.5;
+  // cables up into the ceiling
+  ctx.beginPath(); for (const cx of [-30, -12, 14, 32]) { ctx.moveTo(x + cx, 0); ctx.quadraticCurveTo(x + cx + 8, 60, x + cx * 0.6, 100); } paint(null, INK, 3); paint(null, '#2a5a5a', 1.4);
+  // the kiosk: feet on the floor, steel body
+  rr(x - 46, FLOOR - 8, 14, 8, 2); paint('#2a3a4a', INK, 1); rr(x + 32, FLOOR - 8, 14, 8, 2); paint('#2a3a4a', INK, 1);
+  rr(x - 42, 100, 84, FLOOR - 106, 5); paint(vgrad(100, FLOOR, flash ? '#c9e4f4' : '#5a7a9a', '#1a2a40'), INK, 1.6);
+  for (let y = 190; y < FLOOR - 12; y += 8) { rr(x - 34, y, 68, 4, 1); paint('#14202e', null); }
+  for (let y = 112; y < 186; y += 10) {
+    circ(x - 36, y, 1.5); paint((Math.floor(time * 6) + y) % 3 ? '#7dff5a' : '#ff4d5e', null);
+    circ(x + 36, y, 1.5); paint('#5ae6ff', null);
   }
-  rr(x - 30, 130, 60, 44, 3); paint('#0c1020', INK, 1.2);
+  // marquee sign
+  rr(x - 40, 84, 80, 14, 3); paint('#0c1020', INK, 1.3);
+  text(b.phase === 3 ? 'PORTAL CLOSING' : 'SUBMIT HERE', x, 91.5, 6, Math.floor(time * 3) % 2 ? '#ffe066' : '#ff9d2e');
+  // CRT face clipped inside the screen bezel. Open = the upload slot is live: hit it for double damage.
+  ctx.save();
+  rr(x - 30, 120, 60, 58, 4); paint(open ? '#10301c' : '#0c1020', open ? '#7dff5a' : INK, 1.5); ctx.clip();
+  for (let sy = 120; sy < 178; sy += 3) { ctx.beginPath(); ctx.moveTo(x - 30, sy); ctx.lineTo(x + 30, sy); paint(null, 'rgba(90,230,255,.06)', 1); }
   const bar = b.mode === 'upload' ? b.progress : (1 - b.hp / b.hpMax);
-  rr(x - 24, 148, 48 * bar, 8, 2); paint(b.open > 0.5 ? '#7dff5a' : '#5ae6ff', null);
-  text(b.open > 0.5 ? 'UPLOAD' : 'BUSY', x, 140, 6, '#c9d4f5');
-  // CRT face
-  circ(x - 10, 168, 3); paint('#5ae6ff', null); circ(x + 10, 168, 3); paint('#5ae6ff', null);
-  rr(x - 8, 176, 16, 3, 1); paint('#8494bd', null);
-  if (b.sayT > 0) bubble(b.say, x - 20, 100, '#e0283c');
+  rr(x - 24, 126, 48, 7, 2); paint('#1a2840', null);
+  rr(x - 24, 126, 48 * clamp(bar, 0, 1), 7, 2); paint(open ? '#7dff5a' : '#5ae6ff', null);
+  text(b.mode === 'upload' ? Math.round(b.progress * 99) + '%' : open ? 'UPLOAD' : 'BUSY', x, 140, 6, '#c9d4f5');
+  const [lx, ly] = lookAt(x, 156);
+  if (open) { circ(x - 11, 156, 5); paint('#7dff5a', null); circ(x + 11, 156, 5); paint('#7dff5a', null); circ(x - 11 + lx * 2, 156 + ly * 2, 2); paint('#10301c', null); circ(x + 11 + lx * 2, 156 + ly * 2, 2); paint('#10301c', null); }
+  else {
+    // a loading wheel in each eye
+    for (const ex of [-11, 11]) for (let i = 0; i < 6; i++) { const a = time * 8 + i * TAU / 6; circ(x + ex + Math.cos(a) * 4, 156 + Math.sin(a) * 4, 1.1); paint(`rgba(90,230,255,${0.3 + i * 0.12})`, null); }
+    ctx.beginPath(); ctx.moveTo(x - 17, 147); ctx.lineTo(x - 6, 150); ctx.moveTo(x + 17, 147); ctx.lineTo(x + 6, 150); paint(null, '#5ae6ff', 1.5);
+  }
+  ctx.beginPath(); if (open) ctx.arc(x, 166, 6, 0.1 * Math.PI, 0.9 * Math.PI); else { ctx.moveTo(x - 8, 170); ctx.lineTo(x + 8, 170); } paint(null, open ? '#7dff5a' : '#5ae6ff', 1.6);
+  ctx.restore();
+  // the paper slot
+  rr(x - 22, 182, 44, 5, 1.5); paint(open ? '#7dff5a' : '#0c1020', INK, 1);
+  if (b.sayT > 0) bubble(b.say, x - 20, 78, '#e0283c');
 }
 function drawPortalFx(b) {}
 function drawPortalHud(b) {
@@ -2977,11 +3289,13 @@ const BOSS5 = { hp: 300, p2: 200, p3: 100, breakT: 1.8, introT: 3.4, abxMult: 2,
   lob: { wind: 0.5, gap: 0.5, flight: 1.1 },
   wave: { tel: 1.2, speed: 130, w: 36, h: 22 },
   paddle: { tel: 0.9, lead: 0.55, speed: 220, n: 4, pitch: 72 },
-  sleepT: 2.4, wakeT: 1.6 };
+  memo: { wind: 0.4, gap: 0.45, flight: 1.0, lead: 0.35 },          // memos lobbed at where she will be, platform or floor
+  laser: { lock: 0.9, beam: 0.4, gap: 0.25, hw: 13, track: 2.2 },     // the chair's laser pointer: a column she must leave
+  blobCap: 2, sleepT: 2.4, wakeT: 1.6 };
 const BOSS5_LOOPS = [
-  [['idle', 0.7], ['planes', 2], ['open', 1.4, true], ['gavel', 1], ['doze', 1], ['open', 1.0]],
-  [['idle', 0.5], ['planes', 3], ['paddles', 1], ['open', 1.2, true], ['gavel', 1], ['doze', 1], ['open', 1.2, true]],
-  [['idle', 0.35, true], ['gavel', 2], ['paddles', 2], ['planes', 3], ['doze', 1], ['open', 1.0, true]],
+  [['idle', 0.7], ['planes', 2], ['open', 1.4, true], ['memo', 2], ['gavel', 1], ['laser', 1], ['doze', 1], ['open', 1.0]],
+  [['idle', 0.5], ['laser', 1], ['planes', 3], ['paddles', 1], ['open', 1.2, true], ['memo', 3], ['gavel', 1], ['laser', 2], ['doze', 1], ['open', 1.2, true]],
+  [['idle', 0.35, true], ['laser', 2], ['gavel', 2], ['memo', 3], ['paddles', 2], ['laser', 2], ['planes', 3], ['doze', 1], ['open', 1.0, true]],
 ];
 const BOSS5_TAUNTS = [
   ['LOOKS GREAT!', 'MINOR TYPOS.', 'NICE FIGURES!', 'DID NOT READ IT.'],
@@ -2992,9 +3306,9 @@ const BOSS5_TAUNTS = [
 function panelHeads() {
   const base = ARENA.bodyX || ARENA.homeX;
   return [
-    { id: 'R1', x: base - 50, y: 212, r: 13, label: 'R1' },
-    { id: 'CH', x: base, y: 200, r: 15, label: 'CHAIR' },
-    { id: 'R3', x: base + 50, y: 212, r: 13, label: 'R3' },
+    { id: 'R1', x: base - 52, y: 188, r: 13, label: 'R1' },
+    { id: 'CH', x: base, y: 176, r: 15, label: 'CHAIR' },
+    { id: 'R3', x: base + 52, y: 188, r: 13, label: 'R3' },
   ];
 }
 function makePanel(phase = 1) {
@@ -3029,9 +3343,12 @@ function panelNext() {
   b.mode = st[0]; b.n = st[1] || 1; b.t = 0; b.sub = 0;
   if (st[2]) { const T = BOSS5_TAUNTS[b.phase - 1]; bossSay(T[b.taunt++ % T.length]); }
   if (b.mode === 'doze') { b.awake = false; b.wakeT = 0; }
+  if (b.mode === 'laser') { b.las = { x: player.x, t: 0, fired: false }; tone(800, 1200, BOSS5.laser.lock, 'sine', 0.03); }
+  else b.las = null;
 }
 function panelBreak() {
   const last = boss.phase === 2;
+  boss.las = null;
   bossBreak(last ? 'FUNDABLE... PENDING COUNCIL.' : 'MAJOR CONCERNS.', last ? 'ppe' : 'ethanol');
   if (last) boss.pop[0] = 1;
   else if (boss.phase === 1) boss.pop[2] = 0;
@@ -3113,6 +3430,27 @@ function updatePanel(dt, at) {
     }
     b.cols = b.cols.filter(c => c.t < R.lead + 0.8);
     if (b.t >= R.tel + R.lead + 1.0) panelNext();
+  } else if (b.mode === 'memo') {
+    // the chair lobs crumpled memos at her landing spot. Standing still on a platform is not safe.
+    const M = C.memo;
+    while (b.sub < b.n && b.t >= M.wind + b.sub * M.gap) {
+      const h = panelHead(1), tx = clamp(p.x + p.vx * M.lead + rand(-10, 10), ARENA.x0 + 20, ARENA.limX);
+      const plat = p.onPlat ? PLATS.find(pl => solid(pl) && pl.y === p.y && tx > pl.x - 3 && tx < pl.x + pl.w + 3) : null;
+      throwFlask(h.x - 10, h.y - 12, tx, plat ? plat.y : FLOOR, M.flight);
+      b.sub++; sfx.toss();
+    }
+    if (b.t >= M.wind + (b.n - 1) * M.gap + M.flight + 0.3) panelNext();
+  } else if (b.mode === 'laser') {
+    // NEXT SLIDE: the chair's pointer locks on, drags after her a little, then burns a full-height column
+    const Z = C.laser, s = b.las;
+    s.t += dt;
+    if (s.t < Z.lock) s.x += (p.x - s.x) * Math.min(1, Z.track * dt);
+    else if (!s.fired) { s.fired = true; shake = 0.15; tone(200, 60, 0.25, 'sawtooth', 0.06); }
+    if (s.fired && s.t < Z.lock + Z.beam && Math.abs(p.x - s.x) < Z.hw) hurtPlayer(s.x);
+    if (s.t >= Z.lock + Z.beam + Z.gap) {
+      if (++b.sub < b.n) { b.las = { x: p.x, t: 0, fired: false }; tone(800, 1200, Z.lock, 'sine', 0.03); }
+      else panelNext();
+    }
   } else if (b.mode === 'doze') {
     const h = panelHead(2);
     if (Math.floor(b.t * 2) > Math.floor((b.t - dt) * 2)) shots.push({ kind: 'ibid', x: h.x - 6, y: h.y - 6, vx: -40 + rand(-20, 20), vy: -10, life: 3, str: 'Z' });
@@ -3124,18 +3462,55 @@ function updatePanel(dt, at) {
   b.rise = Math.max(b.rise, 0.85);
   p.x = clamp(p.x, ARENA.x0 + 8, ARENA.limX || b.x - 40);
 }
+const PANEL_LOOK = [
+  { suit: '#3a4a6a', tie: '#ffe066', skin: '#f0c8a6', hair: '#6a4a2a', glasses: false },
+  { suit: '#2a2a38', tie: '#e0283c', skin: '#e8b890', hair: '#d8d8e0', glasses: true },
+  { suit: '#4a3a5a', tie: '#5ae6ff', skin: '#c9946a', hair: '#2a1a14', glasses: true },
+];
 function drawPanel(b) {
-  const base = ARENA.bodyX || ARENA.homeX;
-  rr(base - 80, 198, 160, 14, 3); paint('#5a4a3a', INK, 1.2);
+  const base = ARENA.bodyX || ARENA.homeX, hs = panelHeads(), top = 200;
+  // tall chair backs and seated bodies, behind the bench
   for (let i = 0; i < 3; i++) {
     if (b.pop[i]) continue;
-    const h = panelHead(i);
-    circ(h.x, h.y, h.r); paint(b.flash > 0 && b.hitI === i ? '#fff6e8' : '#f0c8a6', INK, 1.2);
-    rr(h.x - 10, h.y + 8, 20, 16, 3); paint('#3a3550', INK, 1);
-    if (i === 2 && !b.awake) text('z', h.x + 10, h.y - 10, 7, '#c9d4f5');
-    else text(panelHeads()[i].label, h.x, h.y + 1, 5, INK);
+    const h = panelHead(i), k = PANEL_LOOK[i];
+    rr(h.x - 16, h.y - 24, 32, top - h.y + 24, 6); paint(i === 1 ? '#7a2030' : '#5a2030', INK, 1.2);
+    rr(h.x - 13, h.y + 8, 26, top - h.y, 6); paint(b.flash > 0 && b.hitI === i ? '#fff' : k.suit, INK, 1.1);
+    ctx.beginPath(); ctx.moveTo(h.x - 4, h.y + 9); ctx.lineTo(h.x, h.y + 15); ctx.lineTo(h.x + 4, h.y + 9); paint('#fff6e8', INK, 0.7);
+    rr(h.x - 1.5, h.y + 13, 3, 9, 1); paint(k.tie, null);
   }
-  if (b.sayT > 0) bubble(b.say, base - 10, 110, '#e0283c');
+  // the bench: a draped judges' table standing on the floor, name cards, water, a gavel
+  rr(base - 92, top, 184, FLOOR - top, 3); paint(vgrad(top, FLOOR, '#5a4a8a', '#241a44'), INK, 1.4);
+  ctx.beginPath(); for (let fx = base - 84; fx < base + 88; fx += 12) { ctx.moveTo(fx, top + 6); ctx.lineTo(fx + 3, FLOOR - 2); } paint(null, 'rgba(16,20,43,.35)', 1.2);
+  rr(base - 96, top - 3, 192, 6, 2); paint('#fff6e8', INK, 1.2);
+  text('STUDY SECTION  ·  BALLROOM B', base, top + 16, 5, '#c9b8ff');
+  for (let i = 0; i < 3; i++) {
+    const h = hs[i];
+    rr(h.x - 13, top - 11, 26, 9, 1); paint('#fff6e8', INK, 0.8); text(h.label, h.x, top - 6.5, 4.5, INK);
+    rr(h.x + 15, top - 10, 5, 8, 1); paint('rgba(160,210,255,.6)', INK, 0.6);
+  }
+  rr(base - 30, top - 8, 14, 5, 1.5); paint('#8a5a2a', INK, 0.8);
+  // heads on top
+  for (let i = 0; i < 3; i++) {
+    if (b.pop[i]) continue;
+    const h = panelHead(i), k = PANEL_LOOK[i], hit = b.flash > 0 && b.hitI === i;
+    circ(h.x, h.y, h.r); paint(hit ? '#fff6e8' : k.skin, INK, 1.3);
+    ctx.beginPath(); ctx.arc(h.x, h.y - 2, h.r, Math.PI * 1.05, Math.PI * 1.95); paint(null, k.hair, 4);
+    const asleep = i === 2 && !b.awake;
+    if (asleep) {
+      for (const s of [-1, 1]) { ctx.beginPath(); ctx.arc(h.x + s * 5, h.y - 1, 2.6, 0.1 * Math.PI, 0.9 * Math.PI); paint(null, INK, 1.2); }
+      text('z', h.x + 13 + Math.sin(time * 3) * 2, h.y - 14 - (time * 8 % 6), 7, '#c9d4f5');
+    } else {
+      const [lx, ly] = lookAt(h.x, h.y);
+      eye(h.x - 5, h.y - 1, 3, lx, ly); eye(h.x + 5, h.y - 1, 3, lx, ly);
+      if (k.glasses) { circ(h.x - 5, h.y - 1, 4); paint(null, INK, 1); circ(h.x + 5, h.y - 1, 4); paint(null, INK, 1); }
+      const crit = i === 2 && b.wakeT > 0;
+      ctx.beginPath();
+      if (crit) { circ(h.x, h.y + 7, 2.5); paint(INK, null); text('?!', h.x + 15, h.y - 12, 7, '#ffe066', 'center', INK); }
+      else { ctx.moveTo(h.x - 4, h.y + 7); ctx.lineTo(h.x + 4, h.y + 6); paint(null, INK, 1.2); }
+    }
+    if (i === 1) { rr(h.x - 9, h.y - h.r - 6, 18, 5, 1); paint('#1c2240', INK, 0.8); }   // chair's mortarboard brim
+  }
+  if (b.sayT > 0) bubble(b.say, base - 10, 120, '#e0283c');
   // cardigan silhouette in doorway near the end of defeat
   if (b.wreck && b.t > 3.2) {
     const x = ARENA.exitX || base + 80;
@@ -3145,6 +3520,21 @@ function drawPanel(b) {
   }
 }
 function drawPanelFx(b) {
+  const s = b.las;
+  if (s && b.mode === 'laser') {
+    const h = panelHead(1), Z = BOSS5.laser;
+    if (!s.fired) {
+      const k = s.t / Z.lock, r = 4 + k * 6 + Math.sin(time * 22) * 2;
+      ctx.beginPath(); ctx.moveTo(h.x - 8, h.y + 2); ctx.lineTo(s.x, FLOOR - 2); paint(null, `rgba(255,60,60,${0.3 + k * 0.5})`, 1 + k);
+      circ(s.x, FLOOR - 2, r); paint('rgba(255,60,60,.4)', '#ff4d5e', 1.5);
+      ctx.setLineDash([4, 4]); ctx.beginPath(); ctx.moveTo(s.x - Z.hw, 20); ctx.lineTo(s.x - Z.hw, FLOOR); ctx.moveTo(s.x + Z.hw, 20); ctx.lineTo(s.x + Z.hw, FLOOR); paint(null, `rgba(255,77,94,${0.25 + k * 0.4})`, 1); ctx.setLineDash([]);
+      text('NEXT SLIDE', s.x, FLOOR - 16, 5, '#ff4d5e');
+    } else if (s.t < Z.lock + Z.beam) {
+      const w = Z.hw * 2 + Math.sin(time * 50) * 2;
+      rr(s.x - w / 2, 18, w, FLOOR - 18, 2); paint('rgba(255,40,60,.55)', '#ff4d5e', 1.5);
+      ctx.beginPath(); for (let y = 20; y < FLOOR; y += 12) ctx.lineTo(s.x + rand(-4, 4), y); paint(null, '#fff', 1.2);
+    }
+  }
   for (const c of b.cols || []) {
     if (c.t < 0 || c.fired) continue;
     circ(c.x, 24, 4); paint(null, '#ff4d5e', 1.5);
@@ -3200,7 +3590,34 @@ function r2Break() {
   bossBreak(last ? 'I WOULD ALSO LIKE TO SEE...' : 'MAJOR CONCERNS.', last ? 'ppe' : 'abx');
   if (last) b.shield = BOSS6.shield.hits;
 }
-function r2Down() { bossDown('...I WILL RAISE MY SCORE.'); }
+function r2Down() { bossDown('...FINE. I WILL RAISE MY SCORE.'); }
+// Reviewer 2 is beaten: he staggers, rips the paper bag off, and it was Professor Emeritus Jabroni all along.
+// No vial to fetch: the level ends by itself once he has said his piece.
+const R2_DOWN = { rip: 2.0, off: 2.8, end: 7.6 };
+function updateR2Down(dt, at) {
+  const b = boss, p = player, D = R2_DOWN;
+  p.inv = Math.max(p.inv, 0.1);
+  p.x = clamp(p.x, ARENA.x0 + 8, b.x - 50);
+  b.open = 0; b.shield = 0;
+  if (b.t < D.rip) {
+    shake = Math.max(shake, 0.1);
+    if (Math.floor(b.t / 0.16) > Math.floor((b.t - dt) / 0.16)) burst(b.x + rand(-24, 24), FLOOR - rand(30, 110), rand(0, 1) < 0.5 ? '#e0283c' : '#fff6e8', 8, 90);
+  }
+  b.unmask = clamp((b.t - D.rip) / (D.off - D.rip), 0, 1);
+  if (at(D.rip)) tone(900, 200, 0.5, 'sawtooth', 0.04);   // paper tearing
+  if (at(D.off)) {
+    b.wreck = true; shake = 0.35; sfx.bah();
+    b.bag = { x: b.x, y: FLOOR - 104, vx: 60, vy: -220, rot: 0 };
+    floater(b.x - 40, FLOOR - 140, BOSS_NAME.toUpperCase() + '!?', '#ffe066');
+    bossSay('SURPRISE! IT WAS ME ALL ALONG!', 1.4);
+  }
+  if (at(D.off + 2.0)) bossSay('REVIEWER 2 SINCE 1994. YOU ARE... FUNDABLE.', 1.4);
+  if (b.bag) {
+    const g = b.bag; g.vy += 600 * dt; g.x += g.vx * dt; g.y += g.vy * dt; g.rot += dt * 6;
+    if (g.y > FLOOR - 6) { g.y = FLOOR - 6; g.vy = 0; g.vx = 0; g.rot = 0.3; }
+  }
+  if (b.t >= D.end && state === 'play') { b.sayT = 0; startOutro(); }
+}
 const inR2Box = (x, y, r = 0) => x > boss.x - 40 - r && x < boss.x + 48 + r && y > FLOOR - 120 - r;
 function blastR2(x, y, r) {
   const b = boss;
@@ -3224,7 +3641,7 @@ function bulletVsR2(s) {
 function updateR2(dt, at) {
   const b = boss, p = player, C = BOSS6;
   b.plinkT = (b.plinkT || 0) - dt;
-  if (b.mode === 'dead') { updateDefeat(dt, at); return; }
+  if (b.mode === 'dead') { updateR2Down(dt, at); return; }
   if (b.mode !== 'intro' && b.mode !== 'break' && bossPhaseCheck()) return;
   const m = b.mode;
   const wantOpen = m === 'open' || m === 'break' || (m === 'intro' && b.t > 1.5) || m === 'cite';
@@ -3304,28 +3721,73 @@ function updateR2(dt, at) {
   p.x = Math.max(p.x, ARENA.x0 + 8);
 }
 function drawR2(b) {
-  const x = b.x, y = FLOOR - b.lift;
-  // journal stack
-  for (let i = 0; i < 4; i++) { rr(x - 28 + i * 2, y - 8 - i * 7, 56 - i * 4, 8, 1); paint('#6a4a3a', INK, 1); }
-  // body / cardigan
-  rr(x - 18, y - 70, 36, 55, 6); paint('#5a4a3a', INK, 1.2);
-  rr(x - 14, y - 60, 28, 20, 3); paint('#3a2a28', null);
-  // paper bag head
-  rr(x - 16, y - 98, 32, 30, 4); paint('#fff6e8', INK, 1.2);
-  text('2', x, y - 84, 16, '#e0283c');
-  // red pen
-  ctx.save(); ctx.translate(x - 28, y - 50); ctx.rotate(-0.6);
-  rr(0, -2, 22, 4, 1); paint('#e0283c', INK, 0.8);
-  ctx.restore();
-  if (b.shield > 0) {
-    circ(x, y - 60, 42); paint(null, 'rgba(224,40,60,.55)', 2);
-    text('REVIEWER 2, 1994', x, y - 60, 5, '#e0283c');
+  const x = b.x, hit = b.flash > 0;
+  const cols = ['#6a4a3a', '#4a5a6a', '#5a3a4a', '#3a5a4a'], tags = ['J. 1974', 'PROC.', 'ANNALS', 'REV. 2'];
+  for (let i = 0; i < 4; i++) {
+    rr(x - 32 + i * 2 + (i % 2) * 3, FLOOR - 8 - i * 7, 64 - i * 5, 8, 1); paint(cols[i], INK, 1.1);
+    text(tags[i], x - 2 + (i % 2) * 3, FLOOR - 4 - i * 7, 3.6, '#fff6e8');
   }
-  if (b.sayT > 0) bubble(b.say, x - 30, y - 110, '#e0283c');
+  const top = FLOOR - 29, hip = top - 14, sway = Math.sin(time * 2) * 1.2;
+  rr(x - 10, hip, 7, 14, 2); paint('#3a2a28', INK, 1); rr(x + 3, hip, 7, 14, 2); paint('#3a2a28', INK, 1);
+  rr(x - 12, top - 3, 10, 4, 1.5); paint('#1a1410', INK, 0.8); rr(x + 2, top - 3, 10, 4, 1.5); paint('#1a1410', INK, 0.8);
+  // cardigan with elbow patches and leather buttons
+  const by = hip + 2;
+  rr(x - 19, by - 46 + sway, 38, 48 - sway, 8); paint(hit ? '#ffffff' : vgrad(by - 46, by, '#8a6a42', '#4a3424'), INK, 1.4);
+  ctx.beginPath(); ctx.moveTo(x, by - 44 + sway); ctx.lineTo(x, by); paint(null, '#3a2818', 1.2);
+  for (let k = 0; k < 4; k++) { circ(x + 3, by - 36 + k * 9, 1.6); paint('#2a1a10', null); }
+  // right arm: a manuscript dripping red ink
+  ctx.save(); ctx.translate(x + 15, by - 38 + sway); ctx.rotate(-0.5);
+  rr(-3, 0, 7, 20, 3); paint('#7a5a3a', INK, 1); circ(0, 21, 3.4); paint('#f0c8a6', INK, 1);
+  rr(-8, 18, 16, 20, 1); paint('#fff6e8', INK, 0.9);
+  ctx.beginPath(); for (let ly = 22; ly < 36; ly += 3) { ctx.moveTo(-6, ly); ctx.lineTo(5, ly + 1); } paint(null, '#e0283c', 1);
+  ctx.restore();
+  // left arm: the red pen, raised to strike a row
+  const raise = b.mode === 'redpen' && b.t < BOSS6.redpen.tel ? 1 : b.mode === 'cite' ? 0.45 : 0;
+  ctx.save(); ctx.translate(x - 15, by - 38 + sway); ctx.rotate(0.7 + raise * 1.5 + Math.sin(time * 6) * 0.05);
+  rr(-3, 0, 7, 20, 3); paint('#7a5a3a', INK, 1); circ(0.5, 21, 3.4); paint('#f0c8a6', INK, 1);
+  ctx.save(); ctx.translate(0, 22); ctx.rotate(-1.4);
+  rr(-2.2, -18, 4.4, 22, 1.2); paint('#e0283c', INK, 1); rr(-2.2, -18, 4.4, 5, 1); paint('#fff6e8', INK, 0.6);
+  ctx.beginPath(); ctx.moveTo(-2, 4); ctx.lineTo(0, 9); ctx.lineTo(2, 4); paint('#8a1020', INK, 0.6);
+  ctx.restore(); ctx.restore();
+  // paper bag head: crinkled rim, eye holes that glow when he is open to a rebuttal
+  const hy = by - 46 + sway, um = b.unmask || 0;
+  if (um > 0) {
+    // underneath: Jabroni's own head, twice size, clipped at the collar
+    ctx.save();
+    ctx.beginPath(); ctx.rect(x - 30, hy - 60, 60, 62); ctx.clip();
+    drawOldMan({ x: x - 1, y: hy + 36, scale: 2, face: -1, arm: 0, flinch: b.t < R2_DOWN.off + 0.4 ? 0.3 : 0,
+                 vial: false, noBubble: true, say: '', sayT: b.sayT, alpha: 1 });
+    ctx.restore();
+  }
+  if (b.wreck) {
+    // the bag on the floor where it landed
+    const g = b.bag;
+    if (g) { ctx.save(); ctx.translate(g.x, g.y); ctx.rotate(g.rot); rr(-14, -12, 28, 24, 3); paint('#d8c8a0', INK, 1.2); text('2', 0, 1, 11, '#e0283c'); ctx.restore(); }
+  } else {
+  ctx.save(); ctx.translate(x + um * 10, hy - um * 34); ctx.rotate(Math.sin(time * 1.3) * 0.05 + um * 0.6);
+  ctx.beginPath(); ctx.moveTo(-16, 2); ctx.lineTo(-17, -28);
+  for (let i = 0; i <= 8; i++) ctx.lineTo(-17 + i * 34 / 8, -30 - (i % 2) * 4);
+  ctx.lineTo(16, 2); ctx.closePath();
+  paint(hit ? '#ffffff' : vgrad(-34, 2, '#e8d8b0', '#b8a070'), INK, 1.4);
+  ctx.beginPath(); ctx.moveTo(-10, -26); ctx.lineTo(-8, -6); ctx.moveTo(9, -27); ctx.lineTo(11, -10); paint(null, 'rgba(90,64,30,.4)', 0.9);
+  const glow = b.open > 0.5;
+  for (const ex of [-6.5, 6.5]) {
+    ctx.beginPath(); ctx.ellipse(ex, -17, 3.6, 4.4, 0, 0, TAU); paint('#10142b', INK, 1);
+    circ(ex + (player.x < x ? -1 : 1), -16.5, 1.4); paint(glow ? '#ffe066' : '#ff4d5e', null);
+  }
+  text('2', 0, -5, 13, '#e0283c');
+  ctx.restore();
+  }
+  if (b.shield > 0) {
+    const r = 46 + Math.sin(time * 4) * 2;
+    circ(x, FLOOR - 66, r); paint('rgba(224,40,60,.08)', 'rgba(224,40,60,.6)', 2);
+    for (let i = 0; i < 5; i++) { const a = time * 0.8 + i * TAU / 5; text('[R2]', x + Math.cos(a) * r, FLOOR - 66 + Math.sin(a) * r, 5, '#e0283c'); }
+  }
+  if (b.sayT > 0) bubble(b.say, x - 30, hy - 44, '#e0283c');
   if (b.mode === 'redpen' && b.t < BOSS6.redpen.tel) {
-    const y = BOSS6.rows[b.rowLine || 0];
+    const ry = BOSS6.rows[b.rowLine || 0];
     ctx.setLineDash([6, 4]);
-    ctx.beginPath(); ctx.moveTo(ARENA.x0 + 8, y); ctx.lineTo(b.x - 40, y); paint(null, '#e0283c', 2);
+    ctx.beginPath(); ctx.moveTo(ARENA.x0 + 8, ry); ctx.lineTo(b.x - 40, ry); paint(null, '#e0283c', 2);
     ctx.setLineDash([]);
   }
 }
@@ -3390,7 +3852,7 @@ const FUNDED = {
     dim: [[0, 0], [10, 0], [11.5, 1, 'lin']],
   },
   caps: [
-    [0.6, 2.8, null, '...I WILL RAISE MY SCORE.'],
+    [0.6, 2.8, null, 'Reviewer 2 was Professor Jabroni.', 'Of course it was.'],
     [3.4, 5.8, null, 'An award letter flutters down.', 'The postdocs line up to clap.'],
     [7.2, 9.5, null, 'GRANT: FUNDED.', 'Crytobacter can wait. The budget cannot.'],
   ],
@@ -3455,7 +3917,7 @@ const BOSSES = {
         break: r2Break, down: r2Down, hud: drawR2Hud,
         draw: drawR2, fx: drawR2Fx },
 };
-function bossSay(str, t = 1.4) { boss.say = str; boss.sayT = t; sfx.bah(); }
+function bossSay(str, t = SAY_T) { boss.say = str; boss.sayT = Math.max(t * 2.2, SAY_T); sfx.bah(); }
 function startBoss() {
   const b = boss, K = BOSSES[b.kind];
   lock = { x: ARENA.x0, st: 'slide', boss: true };   // no enc: updateEncounter leaves this lock alone
@@ -4164,7 +4626,7 @@ function updateReview(dt, at) {
   if (m === 'intro') {
     if (at(0.3)) {
       // one drop of Cryptobacter into the outfall
-      om.say = 'MEET MY REVIEWERS!'; om.sayT = 1.3; sfx.bah();
+      om.say = 'MEET MY REVIEWERS!'; om.sayT = SAY_T; sfx.bah();
       particles.push({ x: om.x + 12, y: om.y - 30, vx: 62, vy: 0, life: 1.05, max: 0.3, r: 2, color: '#7dff5a' });
     }
     if (b.t >= 0.3 && b.t < 1.5) om.arm = 1;
@@ -4260,9 +4722,9 @@ function reviewDefeat(dt, at) {
     burst(b.x, FLOOR - 40, '#9df06a', 40, 220);
     tone(110, 40, 0.6, 'sawtooth', 0.1);
     b.wreck = true;                                  // hides the bar, opens the pipe and the ladder
-    om.say = 'PEER REVIEW IS BROKEN ANYWAY!'; om.sayT = 1.5; sfx.bah();
+    om.say = 'PEER REVIEW IS BROKEN ANYWAY!'; om.sayT = SAY_T; sfx.bah();
   }
-  if (at(4.6) && om.mode === 'stand') { om.say = 'MY HELICOPTER IS WAITING!'; om.sayT = 1.1; om.mode = 'leave'; sfx.bah(); }
+  if (at(4.6) && om.mode === 'stand') { om.say = 'MY HELICOPTER IS WAITING!'; om.sayT = SAY_T; om.mode = 'leave'; sfx.bah(); }
   if (b.wreck && p.x >= ARENA.exitX) {
     if (om.mode === 'stand') om.mode = 'leave';
     startOutro();
@@ -4794,6 +5256,23 @@ function globSplat(x) {
 }
 
 // Things a player shot can hit besides enemies. Returns true when the shot is used up.
+// A shot into a cabinet that still has a shut drawer pulls the lowest one out. Fully open cabinets let shots by.
+function bulletVsCabinet(b) {
+  for (const pl of PLATS) {
+    if (!pl.dr || b.x < pl.x || b.x > pl.x + pl.w || b.y < pl.y || b.y > FLOOR) continue;
+    const d = pl.dr.find(d => !d.opening);
+    if (!d) return false;
+    d.opening = true;
+    tone(330, 140, 0.12, 'square', 0.05); tone(1200, 900, 0.05, 'square', 0.02);
+    burst(d.side < 0 ? pl.x - 4 : pl.x + pl.w + 4, d.y + 6, '#c9b88a', 6, 60);
+    if (!pl.dr.some(d => !d.opening)) floater(pl.x + pl.w / 2, pl.y - 12, 'ALL DRAWERS OPEN', '#ffe066');
+    return true;
+  }
+  return false;
+}
+function updateDrawers(dt) {
+  for (const pl of PLATS) if (pl.drawer && pl.opening && pl.open < 1) pl.open = Math.min(1, pl.open + DRAWER.slide * dt);
+}
 function bulletVsProps(b) {
   for (const f of flasks) {
     if (!f.dead && Math.hypot(b.x - f.x, b.y - f.y) < 8) {
@@ -4846,7 +5325,7 @@ function bulletVsProps(b) {
   const om = oldMan;
   if (om.mode !== 'off' && Math.abs(b.x - om.x) < 11 && b.y < om.y && b.y > om.y - 45) {
     if (om.flinch <= 0) {
-      om.flinch = 0.5; om.say = 'BAH!'; om.sayT = 0.6;
+      om.flinch = 0.5; om.say = 'BAH!'; om.sayT = SAY_T;
       om.timer += 0.35;
       sfx.bah();
     }
@@ -4879,10 +5358,11 @@ function collect(k) {
     hintFire('abx');
   } else if (t === 'bleach' || t === 'gtc') {
     kit[t] = Math.min(INGREDIENT_MAX, kit[t] + 1);
-    floater(k.x, k.y - 12, t === 'bleach' ? 'BLEACH' : 'GTC', PICK_COL[t]);
+    const label = isGrant() ? (t === 'bleach' ? 'WHITE-OUT' : 'ERASER') : (t === 'bleach' ? 'BLEACH' : 'GTC');
+    floater(k.x, k.y - 12, label, isGrant() ? '#fff6e8' : PICK_COL[t]);
     if (kit.bleach && kit.gtc) mixBombs(); else hintFire('half');
   } else if (t === 'bomb') {
-    if (kit.bombs < BOMB.max) { kit.bombs++; floater(k.x, k.y - 12, 'BLEACH BOMB', PICK_COL[t]); }
+    if (kit.bombs < BOMB.max) { kit.bombs++; floater(k.x, k.y - 12, isGrant() ? 'WHITE-OUT' : 'BLEACH BOMB', isGrant() ? '#fff6e8' : PICK_COL[t]); }
     else full();
   }
   k.life = 0; score += 5;
@@ -4893,7 +5373,7 @@ function collect(k) {
 function mixBombs() {
   while (kit.bleach && kit.gtc && kit.bombs < BOMB.max) {
     kit.bleach--; kit.gtc--; kit.bombs++;
-    floater(player.x, player.y - 46, 'BLEACH + GTC = BOMB', PICK_COL.bomb);
+    floater(player.x, player.y - 46, isGrant() ? 'WHITE-OUT + ERASER' : 'BLEACH + GTC = BOMB', isGrant() ? '#fff6e8' : PICK_COL.bomb);
     tone(400, 800, 0.1, 'triangle', 0.04); tone(800, 1600, 0.12, 'triangle', 0.04);
     hintFire('bomb');
   }
@@ -4920,9 +5400,9 @@ function updateBombs(dt) {
   for (const b of bombs) {
     const y0 = b.y;
     b.t += dt; b.vy += BOMB.grav * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += dt * 12;
-    if (Math.random() < 0.5) particles.push({ x: b.x, y: b.y, vx: rand(-15, 15), vy: rand(-40, -10), life: 0.3, max: 0.3, r: rand(0.8, 1.6), color: '#d8f24a' });
+    if (Math.random() < 0.5) particles.push({ x: b.x, y: b.y, vx: rand(-15, 15), vy: rand(-40, -10), life: 0.3, max: 0.3, r: rand(0.8, 1.6), color: isGrant() ? '#fff6e8' : '#d8f24a' });
     let hit = b.t >= BOMB.fuse || (b.y >= FLOOR - 3 && !inPit(b.x) && y0 <= FLOOR + 4);
-    if (!hit && b.vy > 0) hit = PLATS.some(pl => pl.y !== b.skip && y0 <= pl.y && b.y >= pl.y && b.x > pl.x - 3 && b.x < pl.x + pl.w + 3);
+    if (!hit && b.vy > 0) hit = PLATS.some(pl => solid(pl) && pl.y !== b.skip && y0 <= pl.y && b.y >= pl.y && b.x > pl.x - 3 && b.x < pl.x + pl.w + 3);
     if (!hit) hit = enemies.some(e => e.hp > 0 && hits(e, b, 5));
     if (!hit && K.box && boss.active && !boss.wreck) hit = K.box(b.x, b.y);
     if (hit) { b.dead = true; bombBlast(b.x, Math.min(b.y, FLOOR - 3)); }
@@ -4961,12 +5441,14 @@ function bombBlast(x, y) {
   POSTDOCS.forEach((d, i) => { if (lvl.pd[i] === 0 && state === 'play' && near(d.x, d.y - 10)) freePostdoc(i); });
   pools = pools.filter(q => Math.abs(q.x - x) >= R);
   const om = oldMan;
-  if (om.mode !== 'off' && near(om.x, om.y - 20)) { om.flinch = 0.5; om.say = 'COUGH! BAH!'; om.sayT = 0.9; om.timer += 1.0; sfx.bah(); }
-  burst(x, y, '#d8f24a', 24, 180); burst(x, y, '#ffffff', 8, 120);
+  if (om.mode !== 'off' && near(om.x, om.y - 20)) { om.flinch = 0.5; om.say = 'COUGH! BAH!'; om.sayT = SAY_T; om.timer += 1.0; sfx.bah(); }
+  const grant = isGrant();
+  burst(x, y, grant ? '#fff6e8' : '#d8f24a', 24, 180); burst(x, y, '#ffffff', 8, 120);
   shake = Math.max(shake, 0.25);
   tone(140, 40, 0.35, 'sawtooth', 0.09); tone(900, 200, 0.2, 'square', 0.04);
   tone(2600, 1800, 0.5, 'sawtooth', 0.012);                 // gas hiss
-  floater(x, y - 24, BOMB_LINES[kit.bombLine++ % BOMB_LINES.length], '#d8f24a');
+  const lines = grant ? WHITEOUT_LINES : BOMB_LINES;
+  floater(x, y - 24, lines[kit.bombLine++ % lines.length], grant ? '#fff6e8' : '#d8f24a');
   clouds.push({ x, y: y - 8, t: BOMB.gasT, tick: 0, in: 0, seed: rand(0, 10) });
   if (clouds.length > BOMB.gasMax) clouds.shift();
 }
@@ -4982,6 +5464,7 @@ function explode(x, y, direct = null) {
 function updateWorld(dt) {
   const p = player, mult = sectionAt(camX + W / 2).tier;
   const px = p.x, py = p.y - 11;
+  updateDrawers(dt);
 
   for (const b of bullets) {
     b.life -= dt; b.x += b.vx * dt; b.y += b.vy * dt;
@@ -5015,6 +5498,7 @@ function updateWorld(dt) {
       else b.life = 0;
       break;
     }
+    if (b.life > 0 && bulletVsCabinet(b)) { b.life = 0; if (mis) explode(b.x, b.y); continue; }
     if (b.life > 0 && (BOSSES[boss.kind].hit(b) || bulletVsProps(b))) {
       b.life = 0;
       if (mis) explode(b.x, b.y);
@@ -5029,7 +5513,16 @@ function updateWorld(dt) {
     if (e.res && e.x > camX && e.x < camX + W) hintFire('res');
     ENEMY[e.type].upd(e, dt, mult);
     if (e.type === 'biofilm') { if (e.x < camX - 80) { e.hp = 0; continue; } }   // rooted: left behind, never dragged along
-    else if (e.enc) e.x = clamp(e.x, camX - ENC.side - 4, camX + W + ENC.side + 4);   // lock enemies can never be lost off screen
+    else if (e.enc) {
+      e.x = clamp(e.x, camX - ENC.side - 4, camX + W + ENC.side + 4);   // lock enemies can never be lost off screen
+      // nor park just past the edge: one that stays out of view for 3 s is put back in it
+      e.away = e.x < camX - 4 || e.x > camX + W + 4 ? (e.away || 0) + dt : 0;
+      if (e.away > 3 && e.y <= FLOOR) {
+        e.x = e.x < camX ? camX + 24 : camX + W - 24; e.away = 0;
+        if (e.home != null) e.home = e.x;
+        if (e.vx) e.vx = (e.x < camX + W / 2 ? 1 : -1) * Math.abs(e.vx);
+      }
+    }
     else if (e.x < camX - 80) { e.hp = 0; continue; }          // left behind
     if (e.y > H + 20) { killEnemy(e, false); continue; }       // down a pit
     const c = centre(e);
@@ -5112,11 +5605,12 @@ function updateWorld(dt) {
       }
       if (hitPlayer) hurtPlayer(f.x);
       else if (f.ty >= FLOOR && !inPit(f.x) && enemies.length < (boss.active ? BOSSES[boss.kind].C.blobCap ?? BOSS.blobCap : FLASK_BLOB_CAP) && state === 'play') {
-        spawnBlob(f.x, FLOOR - 4, 1, 0, -120).enc = !!lock;
+        // a grant level's memo unfolds into that level's paperwork instead of a blob
+        if (L.hatch) spawnEnemy(L.hatch, f.x, { enc: !!lock, dir: f.vx > 0 ? 1 : -1, y: L.hatch === 'footnote' ? FLOOR - 40 : undefined, base: rand(60, 90) });
+        else spawnBlob(f.x, FLOOR - 4, 1, 0, -120).enc = !!lock;
       }
-      burst(f.x, f.y, '#9df06a', 10, 100);
-      burst(f.x, f.y, '#e8f6ff', 5, 70);
-      sfx.glass();
+      if (isGrant()) { burst(f.x, f.y, '#fff6e8', 12, 100); tone(900, 300, 0.08, 'sawtooth', 0.03); }
+      else { burst(f.x, f.y, '#9df06a', 10, 100); burst(f.x, f.y, '#e8f6ff', 5, 70); sfx.glass(); }
       f.dead = true;
     }
   }
@@ -5245,7 +5739,8 @@ function drawNinja(p) {
   ctx.translate(1 + 5.5 * Math.sin(p.elev) ** 2, -12);
   ctx.rotate(-p.elev);
   rr(-1, -1.7, 7, 3.4, 1.7); paint('#f4f7fc', INK, 1);
-  if (p.weapon === 'ethanol') {
+  if (isGrant()) drawOfficeHeld(p.weapon);
+  else if (p.weapon === 'ethanol') {
     rr(6.5, -3, 6.5, 6, 1.6); paint('#ffb347', INK, 1);
     rr(13, -1.2, 3, 2.4, 0.8); paint('#e6edf7', INK, 0.9);
   } else if (p.weapon === 'multi') {
@@ -5270,6 +5765,31 @@ function drawNinja(p) {
   }
   circ(6.6, 0.2, 2.1); paint(p.ppe >= 2 ? '#4aa3ff' : SKIN, INK, 1);
   ctx.restore();
+}
+
+// The office version of what she holds, in the arm's frame: the muzzle points along +x from about x 6.5.
+function drawOfficeHeld(id) {
+  if (id === 'p1000') {
+    // staple gun: body, handle lever, red trigger
+    rr(5.5, -4, 11, 5, 1.5); paint('#3a4a6a', INK, 1);
+    rr(5.5, 0.5, 9, 2.6, 1); paint('#8494bd', INK, 0.8);
+    rr(7, -6, 5, 2.4, 1); paint('#e0283c', INK, 0.7);
+  } else if (id === 'multi') {
+    rr(6, -3, 10, 5.5, 1.2); paint('#5a6070', INK, 1);
+    rr(7, -5, 7, 2.4, 1); paint('#8494bd', INK, 0.8);
+    for (const hx of [8.5, 11, 13.5]) { circ(hx, 0, 0.8); paint('#fff6e8', null); }
+  } else if (id === 'abx') {
+    rr(6.5, -3.5, 9, 7, 1); paint('#fff6e8', INK, 1);
+    ctx.beginPath(); ctx.moveTo(8, -1.5); ctx.lineTo(14, -1.5); ctx.moveTo(8, 1); ctx.lineTo(12, 1); paint(null, '#ff3df0', 1);
+  } else {
+    // a pen or marker, cap end at the hand, nib forward
+    const col = { p10: '#f4f7fc', p20: '#e0283c', p200: '#1c2240', ethanol: '#e6ff3c' }[id] || '#f4f7fc';
+    const fat = id === 'p200' || id === 'ethanol' ? 1.4 : 0;
+    rr(5, -1.6 - fat / 2, 10, 3.2 + fat, 1.2); paint(col, INK, 1);
+    ctx.beginPath(); ctx.moveTo(15, -1.3 - fat / 2); ctx.lineTo(18 + fat, 0); ctx.lineTo(15, 1.3 + fat / 2); ctx.closePath();
+    paint(id === 'p10' ? INK_COL[0] : id === 'ethanol' ? '#b8c820' : id === 'p20' ? '#8a1020' : INK, INK, 0.7);
+    if (id === 'p10') { rr(7, -2.6, 5, 1.2, 0.5); paint(INK_COL[0], null); }   // pocket clip
+  }
 }
 
 function drawBlob(e) {
@@ -5338,12 +5858,16 @@ function drawVial(x, y, s = 1) {
   ctx.restore();
 }
 
-// Speech bubble centred on x, kept inside the camera view. World space.
+// Speech bubble centred on x, kept inside the camera view and under the HUD. World space.
 function bubble(str, x, y, ol = INK) {
-  const w = str.length * 4.6 + 8;
+  const maxW = W - 16;
+  let label = str, size = 7, w = label.length * 4.6 + 8;
+  if (w > maxW) { size = 5.5; w = label.length * 3.5 + 8; }
+  if (w > maxW) { label = label.slice(0, Math.floor((maxW - 8) / 3.5) - 1) + '…'; w = maxW; }
   const bx = clamp(x - w / 2, camX + 4, camX + W - 4 - w);
-  rr(bx, y - 6, w, 12, 5); paint('#ffffff', ol, 1.2);
-  text(str, bx + w / 2, y + 0.5, 7, ol);
+  const by = clamp(y, HUD_CLEAR + 8, FLOOR - 20);
+  rr(bx, by - 6, w, 12, 5); paint('#ffffff', ol, 1.2);
+  text(label, bx + w / 2, by + 0.5, size, ol);
 }
 
 // Optional fields on om: scale, face (-1 mirrors), look (pupil target), vial (false hides it),
@@ -5734,9 +6258,15 @@ function drawShot(s) {
     text(str, s.x - (s.kind === 'modal' ? 4 : 0), s.y + 0.5, 7, ol);
     return;
   }
+  if (s.kind === 'ibid' && s.str) {
+    // a snore from the sleeping reviewer: a big wobbling Z
+    text(s.str, s.x + Math.sin(time * 6 + s.x) * 2, s.y, 11, '#c9d4f5', 'center', INK);
+    return;
+  }
   if (s.kind === 'ibid' || s.kind === 'errbar') {
-    rr(s.x - 5, s.y - 3, 10, 6, 1); paint('#fff6e8', INK, 0.8);
-    text(s.kind === 'ibid' ? 'ibid.' : '±', s.x, s.y + 0.5, 5, INK);
+    const ib = s.kind === 'ibid', w = ib ? 18 : 10;
+    rr(s.x - w / 2, s.y - 4, w, 8, 1.5); paint('#fff6e8', ib ? '#e0283c' : INK, 1);
+    text(ib ? 'ibid.' : '±', s.x, s.y + 0.5, ib ? 6 : 5, ib ? '#e0283c' : INK);
     return;
   }
   if (s.kind === 'paper') {
@@ -5885,24 +6415,156 @@ function drawPlat(pl) {
       circ(dx + 7, y + 13, 1.4); paint('#5ae6ff', INK, 0.6);
     }
     frost(x, y, w);
-  } else if (look === 'cabinet') {
-    rr(x, y, w, FLOOR - y, 2); paint(vgrad(y, FLOOR, '#6a5a4a', '#3a3228'));
-    for (let dy = y + 10; dy < FLOOR - 4; dy += 12) { ctx.beginPath(); ctx.moveTo(x + 3, dy); ctx.lineTo(x + w - 3, dy); paint(null, '#fff6e8', 1); }
+  } else if (look === 'drawer') {
+    return;                                  // drawn with its cabinet
+  } else if (look === 'cabinet' || look === 'archive') {
+    // filing cabinet (office grey-brown) or archive cabinet (1974 olive). Drawers slide out sideways when shot.
+    const arch = look === 'archive', c0 = arch ? '#8a7a3a' : '#8a8478', c1 = arch ? '#4a4018' : '#4a463e';
+    rr(x, y, w, FLOOR - y, 2); paint(vgrad(y, FLOOR, c0, c1), INK, 1.4);
+    rr(x - 2, y - 3, w + 4, 5, 1.5); paint(arch ? '#a89a5a' : '#aaa498', INK, 1.1);
+    if (!pl.dr) {
+      for (let dy = y + 10, k = 0; dy < FLOOR - 8; dy += 14, k++) {
+        rr(x + 3, dy, w - 6, 11, 1); paint(k % 2 ? '#6a645a' : '#7a7468', INK, 0.8);
+        rr(x + w / 2 - 6, dy + 4, 12, 2.5, 1); paint('#ffe066', INK, 0.6);
+      }
+    } else {
+      const step = (FLOOR - y) / (pl.dr.length + 1);
+      // the top drawer never opens: it is the lid you stand on
+      for (let i = -1; i < pl.dr.length; i++) {
+        const d = pl.dr[i], dy = d ? d.y : y + 4, h = d ? Math.min(step - 6, 22) : step - 10;
+        const o = d ? d.open : 0;
+        if (o > 0) { rr(x + 3, dy, w - 6, h, 1); paint('#1a160f', INK, 0.8); }
+        else {
+          rr(x + 3, dy, w - 6, h, 1); paint(vgrad(dy, dy + h, arch ? '#9a8a4a' : '#9a948a', arch ? '#6a5a2a' : '#6a645a'), INK, 0.9);
+          rr(x + w / 2 - 7, dy + h / 2 - 1.5, 14, 3, 1.2); paint('#ffe066', INK, 0.6);
+          rr(x + w / 2 - 5, dy + 2, 10, 5, 0.6); paint('#fff6e8', INK, 0.5);
+          text(arch ? '19' + (70 + i + 2) : 'A-' + 'FMS'[(i + 3) % 3], x + w / 2, dy + 4.6, 3, INK);
+        }
+        if (!d || o <= 0) continue;
+        // the drawer itself, pulled out to the side, full of folders
+        const ext = DRAWER.w * o, ox = d.side < 0 ? x - ext : x + w;
+        for (let f = 0; f < 4; f++) {
+          const fx = ox + 3 + f * (ext - 6) / 4;
+          if (ext > 8) { rr(fx, dy - 3 - (f % 2), 5, 5, 0.8); paint(['#ffe066', '#ff6b78', '#5ae6ff', '#9df06a'][f], INK, 0.5); }
+        }
+        rr(ox, dy, ext, h, 1.2); paint(vgrad(dy, dy + h, arch ? '#b8a860' : '#b8b2a6', arch ? '#7a6a30' : '#7a7468'), INK, 1.1);
+        const fx = d.side < 0 ? ox : ox + ext - 4;
+        rr(fx, dy - 1, 4, h + 2, 1); paint(arch ? '#9a8a4a' : '#9a948a', INK, 1);
+        rr(fx + 0.8, dy + h / 2 - 3, 2.4, 6, 1); paint('#ffe066', INK, 0.5);
+      }
+      // a nudge on a shut cabinet: the next drawer to open glows
+      const next = pl.dr.find(d => !d.opening);
+      if (next && Math.sin(time * 5) > 0) { rr(x + 2, next.y - 1, w - 4, Math.min(step - 4, 24), 2); paint(null, 'rgba(255,224,102,.7)', 1.4); }
+    }
+    text(arch ? 'ARCHIVE' : 'FILES', x + w / 2, y + 2, 4, '#fff6e8');
+  } else if (look === 'desk') {
+    // office desk: wood top, drawer pedestal, a monitor and a coffee mug
+    rr(x + 3, y + 5, 8, FLOOR - y - 5, 1); paint('#5a4030', INK, 1);
+    rr(x + w - 26, y + 5, 23, FLOOR - y - 5, 1.5); paint(vgrad(y, FLOOR, '#7a5a40', '#4a3424'), INK, 1);
+    for (let dy = y + 10; dy < FLOOR - 8; dy += 13) { rr(x + w - 23, dy, 17, 10, 1); paint('#6a4a34', INK, 0.7); circ(x + w - 14.5, dy + 5, 1.2); paint('#ffe066', null); }
+    rr(x, y, w, 6, 2); paint(vgrad(y, y + 6, '#b98a5a', '#7a5a3a'), INK, 1.2);
+    rr(x + 14, y - 14, 18, 12, 1.5); paint('#1c2240', INK, 1); rr(x + 16, y - 12, 14, 8, 1); paint(Math.floor(time * 1.5 + x) % 2 ? '#5ae6ff' : '#3a8aa8', null);
+    rr(x + 21, y - 2, 4, 2, 0.5); paint('#8494bd', INK, 0.6);
+    rr(x + 40, y - 6, 6, 6, 1.2); paint('#fff6e8', INK, 0.8);
+  } else if (look === 'cooler') {
+    // water cooler: bottle on a white stand. The bottle top is the step.
+    rr(x + 4, y + 22, w - 8, FLOOR - y - 22, 3); paint(vgrad(y + 22, FLOOR, '#f4f7fc', '#aab4d4'), INK, 1.2);
+    rr(x + 10, y + 30, 5, 4, 1); paint('#5ae6ff', INK, 0.7); rr(x + w - 15, y + 30, 5, 4, 1); paint('#ff6b78', INK, 0.7);
+    ctx.beginPath(); ctx.moveTo(x + 8, y + 22); ctx.lineTo(x + 2, y + 6); ctx.quadraticCurveTo(x + w / 2, y - 2, x + w - 2, y + 6); ctx.lineTo(x + w - 8, y + 22); ctx.closePath();
+    paint('rgba(120,200,255,.55)', INK, 1.2);
+    const bub = (time * 0.8 + x * 0.01) % 1; circ(x + w / 2 + Math.sin(bub * 9) * 3, y + 20 - bub * 14, 1.5); paint('rgba(255,255,255,.8)', null);
+    rr(x, y, w, 3, 1); paint('#4aa3ff', INK, 0.8);
+  } else if (look === 'cubicle') {
+    // cubicle partition: fabric panels you can run along the top of
+    for (let px = x; px < x + w - 2; px += 44) {
+      const pw = Math.min(42, x + w - px);
+      rr(px, y + 2, pw, FLOOR - y - 2, 1.5); paint(vgrad(y, FLOOR, '#6a7a8a', '#3a4654'), INK, 1);
+      rr(px + 6, y + 12, 12, 9, 0.5); paint('#ffe066', INK, 0.5);          // sticky note
+      rr(px + 22, y + 18, 14, 11, 0.5); paint('#fff6e8', INK, 0.5);         // memo
+      ctx.beginPath(); ctx.moveTo(px + 24, y + 22); ctx.lineTo(px + 34, y + 22); ctx.moveTo(px + 24, y + 25); ctx.lineTo(px + 31, y + 25); paint(null, '#8494bd', 0.8);
+    }
+    rr(x, y, w, 4, 1.5); paint('#aab4c4', INK, 1);
+  } else if (look === 'ream') {
+    // stacked paper reams, each with a coloured band
+    const n = Math.max(1, Math.round((FLOOR - y) / 11)), h = (FLOOR - y) / n;
+    for (let i = 0; i < n; i++) {
+      const ry = FLOOR - (i + 1) * h, off = (i * 7 % 5) - 2;
+      rr(x + off, ry, w, h, 1); paint('#fff6e8', INK, 0.9);
+      rr(x + off + w * 0.3, ry, 7, h, 0); paint(['#e0283c', '#4aa3ff', '#7dff5a'][i % 3], null);
+    }
+    text('A4', x + w / 2, FLOOR - h / 2, 4, INK);
+  } else if (look === 'tray') {
+    // cable tray hung from the ceiling, cables drooping out
+    chain(x + 6, y); chain(x + w - 6, y);
+    ctx.beginPath(); for (let cx = x + 8; cx < x + w - 8; cx += 14) { ctx.moveTo(cx, y + 6); ctx.quadraticCurveTo(cx + 4, y + 16 + (cx % 5), cx + 9, y + 6); }
+    paint(null, '#3a8a5a', 1.6);
+    rr(x, y, w, 6, 1); paint(vgrad(y, y + 6, '#8494bd', '#4a567f'), INK, 1.1);
+    ctx.beginPath(); for (let gx = x + 5; gx < x + w - 3; gx += 6) { ctx.moveTo(gx, y + 1); ctx.lineTo(gx, y + 5); } paint(null, 'rgba(16,20,43,.5)', 1);
+  } else if (look === 'luggage') {
+    // brass hotel luggage cart, suitcases on board
+    for (const bx of [x + 4, x + w - 4]) { ctx.beginPath(); ctx.moveTo(bx, y - 26); ctx.lineTo(bx, FLOOR - 4); paint(null, INK, 3); paint(null, '#ffd06a', 1.5); }
+    ctx.beginPath(); ctx.moveTo(x + 4, y - 26); ctx.quadraticCurveTo(x + w / 2, y - 40, x + w - 4, y - 26); paint(null, INK, 3); paint(null, '#ffd06a', 1.5);
+    rr(x + 8, y - 16, 20, 15, 2); paint('#8a3a3a', INK, 1); rr(x + 30, y - 11, w - 38, 10, 2); paint('#3a5a8a', INK, 1);
+    rr(x, y, w, 5, 1.5); paint('#c9a050', INK, 1.1);
+    rr(x + 2, FLOOR - 12, w - 4, 4, 1); paint('#c9a050', INK, 1);
+    for (const bx of [x + 8, x + w - 8]) { circ(bx, FLOOR - 3, 3); paint('#1c2240', INK, 1); }
+  } else if (look === 'urn') {
+    // coffee station: skirted table with a steaming urn
+    rr(x - 3, y, w + 6, FLOOR - y, 2); paint(vgrad(y, FLOOR, '#fff6e8', '#c9b88a'), INK, 1.1);
+    ctx.beginPath(); for (let fx = x; fx < x + w; fx += 8) { ctx.moveTo(fx, y + 8); ctx.lineTo(fx + 2, FLOOR - 2); } paint(null, 'rgba(106,90,64,.35)', 1);
+    rr(x + w - 22, y - 22, 16, 22, 3); paint(vgrad(y - 22, y, '#d8e0f0', '#8494bd'), INK, 1);
+    rr(x + w - 18, y - 6, 3, 3, 0.5); paint('#2a1a10', INK, 0.5);
+    for (let k = 0; k < 2; k++) { const s = (time * 0.6 + k * 0.5) % 1; circ(x + w - 14 + Math.sin(s * 6) * 2, y - 26 - s * 14, 2 + s * 2); paint(`rgba(255,255,255,${0.5 * (1 - s)})`, null); }
+    for (let i = 0; i < 3; i++) { rr(x + 6 + i * 8, y - 6, 6, 6, 1); paint('#fff', INK, 0.7); }
+    rr(x - 3, y, w + 6, 4, 1.5); paint('#fff6e8', INK, 1);
+  } else if (look === 'chandelier') {
+    // crystal chandelier hung on a chain: the brass ring is the walkway
+    chain(x + w / 2, y - 10);
+    ctx.beginPath(); ctx.moveTo(x + w / 2, y - 10); ctx.lineTo(x + 6, y); ctx.moveTo(x + w / 2, y - 10); ctx.lineTo(x + w - 6, y); paint(null, '#c9a050', 1.4);
+    for (let cx = x + 6; cx < x + w - 2; cx += 9) {
+      const sw = Math.sin(time * 2 + cx * 0.3) * 1.2;
+      ctx.beginPath(); ctx.moveTo(cx, y + 5); ctx.lineTo(cx + sw, y + 11); paint(null, 'rgba(255,255,255,.6)', 0.8);
+      ctx.beginPath(); ctx.moveTo(cx + sw, y + 10); ctx.lineTo(cx + sw - 2, y + 14); ctx.lineTo(cx + sw, y + 18); ctx.lineTo(cx + sw + 2, y + 14); ctx.closePath(); paint('rgba(200,230,255,.85)', INK, 0.6);
+    }
+    rr(x, y, w, 5, 2.5); paint(vgrad(y, y + 5, '#ffe08a', '#a8802a'), INK, 1.1);
+    for (let cx = x + 10; cx < x + w - 6; cx += 18) { rr(cx - 1.5, y - 7, 3, 7, 0.5); paint('#fff6e8', INK, 0.5); circ(cx, y - 9, 1.6 + Math.sin(time * 9 + cx) * 0.4); paint('#ffd06a', null); }
   } else if (look === 'printer') {
-    rr(x, y, w, 18, 3); paint('#8494bd', INK, 1.2);
-    rr(x + 6, y + 4, w - 12, 8, 2); paint('#1c2240', INK, 0.8);
-    rr(x + 4, y + 18, w - 8, FLOOR - y - 18, 2); paint('#5d6f9e', INK, 1);
+    // photocopier: lid, glass, paper tray, status LED
+    rr(x + 4, y + 16, w - 8, FLOOR - y - 16, 3); paint(vgrad(y + 16, FLOOR, '#aab4d4', '#5d6f9e'), INK, 1.2);
+    rr(x, y, w, 16, 3); paint('#8494bd', INK, 1.2);
+    rr(x + 8, y + 4, w - 16, 8, 2); paint('#1c2240', INK, 0.8);
+    rr(x + 10, y + 22, w - 20, 5, 1); paint('#fff6e8', INK, 0.7);
+    circ(x + w - 10, y + 8, 2); paint(Math.floor(time * 3 + x) % 2 ? '#ff4d5e' : '#7a2030', null);
+    text('COPY', x + w / 2, FLOOR - 8, 4, INK);
   } else if (look === 'banquet') {
-    rr(x, y, w, 8, 2); paint(vgrad(y, y + 8, '#c9b88a', '#8a7a50'));
-    for (const bx of [x + 10, x + w - 10]) { ctx.beginPath(); ctx.moveTo(bx, y + 8); ctx.lineTo(bx, FLOOR); paint(null, INK, 2); paint(null, '#6a5a4a', 1); }
+    // draped banquet table: cloth overhang + place settings
+    for (const bx of [x + 12, x + w - 12]) { ctx.beginPath(); ctx.moveTo(bx, y + 8); ctx.lineTo(bx, FLOOR); paint(null, INK, 2.5); paint(null, '#6a5a4a', 1.2); }
+    rr(x - 4, y, w + 8, 10, 2); paint(vgrad(y, y + 10, '#fff6e8', '#c9b88a'), INK, 1.2);
+    rr(x, y + 8, w, 4, 1); paint('#8a7a50', INK, 0.8);
+    for (let i = 0; i < Math.floor(w / 28); i++) {
+      circ(x + 16 + i * 28, y - 2, 3); paint('#f0c8a6', INK, 0.7);
+      rr(x + 12 + i * 28, y + 2, 8, 2, 1); paint('#e0283c', null);
+    }
   } else if (look === 'lectern') {
-    rr(x + w / 2 - 8, y, 16, FLOOR - y, 2); paint('#5a4a3a', INK, 1);
-    rr(x, y, w, 8, 2); paint('#fff6e8', INK, 1.2);
+    // podium with slanted top and mic
+    rr(x + w / 2 - 10, y + 6, 20, FLOOR - y - 6, 2); paint(vgrad(y + 6, FLOOR, '#6a5a4a', '#3a2a20'), INK, 1);
+    ctx.beginPath(); ctx.moveTo(x, y + 4); ctx.lineTo(x + w, y - 4); ctx.lineTo(x + w, y + 6); ctx.lineTo(x, y + 6); ctx.closePath();
+    paint('#fff6e8', INK, 1.2);
+    ctx.beginPath(); ctx.moveTo(x + w / 2, y - 4); ctx.lineTo(x + w / 2, y - 16); paint(null, INK, 1.5); paint(null, '#8494bd', 0.8);
+    circ(x + w / 2, y - 18, 3); paint('#1c2240', INK, 0.8);
   } else if (look === 'page') {
-    rr(x, y, w, 6, 1); paint('#fff6e8', '#e0283c', 1);
-    ctx.beginPath(); for (let fx = 4; fx < w - 2; fx += 6) { ctx.moveTo(x + fx, y + 2); ctx.lineTo(x + fx + 3, y + 2); } paint(null, '#c9d4f5', 1);
+    // floating manuscript page with red margin and strikeout
+    rr(x - 2, y - 2, w + 4, 10, 1); paint('#e8e0d0', '#e0283c', 1.2);
+    rr(x, y, w, 6, 1); paint('#fff6e8', INK, 0.8);
+    ctx.beginPath(); ctx.moveTo(x + 4, y + 1); ctx.lineTo(x + 4, y + 5); paint(null, '#e0283c', 1.5);
+    ctx.beginPath(); for (let fx = 8; fx < w - 4; fx += 5) { ctx.moveTo(x + fx, y + 2); ctx.lineTo(x + fx + 3, y + 2); ctx.moveTo(x + fx, y + 4); ctx.lineTo(x + fx + 2, y + 4); } paint(null, '#8494bd', 1);
   } else if (look === 'bookstack') {
-    for (let i = 0; i < 3; i++) { rr(x + i * 2, y - i * 6, w - i * 4, 7, 1); paint(['#6a4a3a', '#4a5a6a', '#5a3a4a'][i], INK, 1); }
+    // piled journals; top spine is the walkable surface at y
+    const cols = ['#6a4a3a', '#4a5a6a', '#5a3a4a', '#3a5a4a'], labels = ['J.', 'NAT', 'CELL', 'SCI'];
+    for (let i = 3; i >= 0; i--) {
+      rr(x + (3 - i) * 1.5, y + i * 5, w - (3 - i) * 3, 6, 1); paint(cols[i], INK, 1);
+      text(labels[i], x + w / 2, y + i * 5 + 3, 3.5, '#fff6e8');
+    }
   } else if (look === 'crate') {
     const h = y >= 176 ? FLOOR - y : 30;
     if (h === 30) { chain(x + 6, y); chain(x + w - 6, y); }
@@ -5929,6 +6591,16 @@ function drawPlat(pl) {
         rr(cx, cy, 16, 12, 2); paint('#16302f', INK, 0.9);
         if ((i * 3 + j * 5 + Math.floor(x / 10)) % 4 === 0) { circ(cx + 5.5, cy + 6, 1); paint('#ff4d5e', null); circ(cx + 10.5, cy + 6, 1); paint('#ff4d5e', null); }
       }
+    }
+  } else if (look === 'server') {
+    // server rack cabinet: dark chassis, blinking LEDs, vent slits
+    rr(x, y, w, FLOOR - y, 2); paint(vgrad(y, FLOOR, '#3a5a7a', '#0e1828'), INK, 1.2);
+    rr(x + 2, y, w - 4, 5, 1); paint('#5ae6ff', INK, 0.8);
+    for (let dy = y + 8; dy < FLOOR - 6; dy += 8) {
+      rr(x + 4, dy, w - 8, 5, 1); paint('#1a2840', INK, 0.7);
+      circ(x + 8, dy + 2.5, 1.2); paint((Math.floor(time * 5) + dy) % 3 ? '#7dff5a' : '#ff4d5e', null);
+      circ(x + 14, dy + 2.5, 1); paint('#5ae6ff', null);
+      for (let vx = x + 20; vx < x + w - 6; vx += 3) { ctx.beginPath(); ctx.moveTo(vx, dy + 1); ctx.lineTo(vx, dy + 4); paint(null, '#2a3a50', 1); }
     }
   } else if (look === 'tank') {
     // riveted pressure vessel, down to the floor
@@ -6350,113 +7022,205 @@ const SCENERY = {
     for (let y = down + 10; y < down + 228; y += 10) { ctx.moveTo(4801, y + 3); ctx.lineTo(4807, y - 3); }
     paint(null, INK, 1.4);
   },
-  // RESUBMISSION stubs: full dressing lands with each level milestone
+  // RESUBMISSION: office / hotel / document worlds — deliberately unlike the lab campaign
   osr(x0, x1) {
-    ctx.globalAlpha = 0.55;
-    farProps(220, 40, (x, k) => {
-      rr(x, 150, 40, 80, 2); paint('#3a4254', INK, 1);
-      rr(x + 6, 158, 28, 18, 1); paint('#c9d4f5', INK, 0.8);
-      text('IN', x + 20, 168, 5, INK);
-      rr(x + 60, 170, 36, 60, 2); paint('#5a4a3a', INK, 1);
-      for (let y = 178; y < 220; y += 10) { ctx.beginPath(); ctx.moveTo(x + 64, y); ctx.lineTo(x + 92, y); paint(null, '#fff6e8', 1); }
-    });
-    ctx.globalAlpha = 1;
-    signPlate('OSR', Math.max(x0 + 40, 80), 50, 6);
-  },
-  copy(x0, x1) {
-    ctx.globalAlpha = 0.5;
-    farProps(200, 20, x => {
-      rr(x, 168, 50, 62, 3); paint('#8494bd', INK, 1);
-      rr(x + 8, 176, 34, 20, 2); paint('#1c2240', INK, 1);
-      text('XEROX', x + 25, 210, 4.5, INK);
-    });
-    ctx.globalAlpha = 1;
-  },
-  server(x0, x1) {
-    ctx.globalAlpha = 0.55;
-    farProps(70, 10, (x, k) => {
-      rr(x, 140, 28, 90, 2); paint(vgrad(140, 230, '#4a6a8a', '#1a2a40'), INK, 1);
-      for (let y = 150; y < 220; y += 8) {
-        circ(x + 8, y, 1.2); paint((Math.floor(time * 4) + k + y) % 3 ? '#7dff5a' : '#ff4d5e', null);
-        circ(x + 16, y, 1.2); paint('#5ae6ff', null);
+    // fluorescent office: cubicle walls, nameplates, inbox towers
+    ctx.fillStyle = 'rgba(255,255,220,.03)';
+    for (let y = 40; y < FLOOR; y += 28) ctx.fillRect(x0, y, x1 - x0, 1);
+    ctx.globalAlpha = 0.65;
+    farProps(110, 0, (x, k) => {
+      rr(x, 155, 4, 75, 1); paint('#6a7488', INK, 1);           // cubicle divider
+      rr(x + 4, 155, 70, 4, 1); paint('#8a94a8', INK, 1);
+      rr(x + 10, 170, 36, 22, 2); paint('#fff6e8', INK, 0.8);    // desk blotter
+      rr(x + 14, 162, 28, 6, 1); paint('#c9d4f5', INK, 0.7);     // keyboard
+      text(['A. CHEN', 'J. PATEL', 'M. OKADA', 'R. NWOSU'][k % 4], x + 38, 148, 4, '#ffe066');
+      if (k % 2 === 0) {
+        rr(x + 78, 175, 22, 55, 2); paint('#5a4a3a', INK, 1);
+        for (let y = 182; y < 220; y += 8) { ctx.beginPath(); ctx.moveTo(x + 80, y); ctx.lineTo(x + 98, y); paint(null, '#fff6e8', 1.5); }
       }
     });
     ctx.globalAlpha = 1;
+    for (let x = Math.ceil(x0 / 160) * 160; x < x1; x += 160) {
+      rr(x, 18, 40, 4, 1); paint(Math.sin(time * 8 + x) > 0 ? '#fff6e8' : '#c9d4f5', null);  // buzzing fluorescents
+    }
+    signPlate('SPONSORED RESEARCH: QUEUE HERE', Math.max(x0 + 90, 120), 48, 4.5);
+  },
+  copy(x0, x1) {
+    // warm toner haze, photocopiers, paper stacks, "OUT OF ORDER" signs
+    ctx.fillStyle = 'rgba(80,60,80,.08)'; ctx.fillRect(x0, 0, x1 - x0, FLOOR);
+    ctx.globalAlpha = 0.6;
+    farProps(160, 20, (x, k) => {
+      rr(x, 155, 64, 75, 4); paint(vgrad(155, 230, '#aab4d4', '#5d6f9e'), INK, 1.2);
+      rr(x + 8, 168, 48, 28, 2); paint('#1c2240', INK, 1);
+      rr(x + 18, 200, 28, 8, 2); paint('#fff6e8', null);
+      text(k % 2 ? 'JAM' : 'COPY', x + 32, 216, 5, INK);
+      rr(x + 70, 200, 18, 30, 2); paint('#fff6e8', INK, 0.8);
+      rr(x + 90, 210, 14, 20, 2); paint('#fff6e8', INK, 0.8);
+      if (k % 3 === 0) signPlate('OUT OF ORDER', x + 32, 140, 3.5);
+    });
+    ctx.globalAlpha = 1;
+    // toner dust motes
+    ctx.fillStyle = 'rgba(40,40,50,.35)';
+    for (let i = 0; i < 12; i++) {
+      const mx = x0 + ((i * 73 + time * 20) % Math.max(40, x1 - x0));
+      circ(mx, 60 + (i * 37) % 140, 1.2); ctx.fill();
+    }
+  },
+  server(x0, x1) {
+    // cold aisle: dense rack LEDs, cable trays, blue wash already on the section
+    ctx.globalAlpha = 0.7;
+    farProps(48, 0, (x, k) => {
+      rr(x, 100, 36, 130, 2); paint(vgrad(100, 230, '#3a5a7a', '#0e1828'), INK, 1);
+      for (let y = 112; y < 220; y += 7) {
+        circ(x + 10, y, 1.3); paint((Math.floor(time * 5) + k + y) % 4 ? '#7dff5a' : '#ff4d5e', null);
+        circ(x + 22, y, 1.1); paint('#5ae6ff', null);
+      }
+      if (k % 4 === 0) { rr(x + 4, 90, 28, 6, 1); paint('#8494bd', INK, 0.8); text('RACK', x + 18, 93.5, 3.5, INK); }
+    });
+    ctx.globalAlpha = 1;
+    // ceiling cable trays
+    ctx.beginPath(); ctx.moveTo(x0, 28); ctx.lineTo(x1, 28); paint(null, INK, 5); paint(null, '#4a5a70', 2.5);
+    for (let x = Math.ceil(x0 / 80) * 80; x < x1; x += 80) {
+      ctx.beginPath(); ctx.moveTo(x, 28); ctx.lineTo(x, 50); paint(null, '#5ae6ff', 1);
+    }
+    signPlate('COLD AISLE  ·  AUTHORISED ONLY', Math.max(x0 + 100, 120), 55, 4.5);
   },
   boss4() {
     const down = boss.active ? 0 : -222;
-    rr(ARENA.x0, down, 8, 230, 2); paint('#ff9d2e', INK, 1.5);
-    if (boss.kind !== 'portal' || boss.wreck) {
-      rr(ARENA.homeX - 40, 120, 80, FLOOR - 120, 4); paint(vgrad(120, FLOOR, '#4a6a8a', '#1a2a40'), INK, 1.5);
-      rr(ARENA.homeX - 28, 140, 56, 36, 2); paint('#1c2240', INK, 1);
-      text('UPLOAD', ARENA.homeX, 160, 6, '#7dff5a');
-    }
+    rr(ARENA.x0, down, 8, 230, 2); paint('#5ae6ff', INK, 1.5);
+    // progress-bar floor strip
+    rr(ARENA.x0 + 20, FLOOR - 2, Math.min(W - 40, (ARENA.homeX - ARENA.x0 - 60) * (boss.active ? 1 - boss.hp / boss.hpMax : 0)), 3, 1);
+    paint('#5ae6ff', null);
   },
   lobby(x0, x1) {
-    ctx.globalAlpha = 0.5;
-    farProps(240, 30, x => {
-      rr(x, 140, 50, 90, 4); paint('#6a5a4a', INK, 1);
-      rr(x + 10, 150, 30, 40, 2); paint('#c9d4f5', INK, 0.8);
-      text('FRONT DESK', x + 25, 210, 4, INK);
+    // airport-hotel atrium: marble floor sheen, potted ferns, revolving-door silhouette, chandeliers
+    ctx.fillStyle = 'rgba(255,240,200,.05)'; ctx.fillRect(x0, FLOOR - 6, x1 - x0, 6);
+    ctx.globalAlpha = 0.55;
+    farProps(280, 40, (x, k) => {
+      // chandelier
+      circ(x + 40, 50, 4); paint('#ffe066', null);
+      for (let i = 0; i < 5; i++) { const a = -Math.PI / 2 + i * 0.5; ctx.beginPath(); ctx.moveTo(x + 40, 50); ctx.lineTo(x + 40 + Math.cos(a) * 18, 50 + Math.sin(a) * 14 + 10); paint(null, '#c9b88a', 1.2); }
+      // fern
+      rr(x + 100, 200, 8, 30, 2); paint('#3a5a30', INK, 1);
+      for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.ellipse(x + 104 + Math.sin(i) * 10, 195 - i * 4, 8, 3, i * 0.4, 0, TAU); paint('#5a8a40', INK, 0.6); }
+      // front desk chunk
+      if (k % 2 === 0) {
+        rr(x, 175, 70, 55, 3); paint('#8a7a60', INK, 1.2);
+        rr(x + 8, 185, 54, 20, 2); paint('#c9d4f5', INK, 0.8);
+        text('CONCIERGE', x + 35, 218, 4, INK);
+      }
     });
     ctx.globalAlpha = 1;
-    signPlate('LOBBY', Math.max(x0 + 40, 80), 50, 6);
+    signPlate('STUDY SECTION  ·  BALLROOM B', Math.max(x0 + 110, 140), 42, 4.5);
   },
   coffee(x0, x1) {
-    ctx.globalAlpha = 0.5;
-    farProps(180, 10, x => {
-      rr(x, 180, 28, 50, 8); paint('#5a4030', INK, 1);
-      rr(x + 6, 170, 16, 14, 3); paint('#3a2a20', INK, 1);
-      text('URN', x + 14, 205, 4, '#fff6e8');
+    // break room: urns, styrofoam cups, carpet, name-badge lanyards on a rack
+    ctx.fillStyle = 'rgba(120,90,50,.06)'; ctx.fillRect(x0, FLOOR - 4, x1 - x0, 4);
+    ctx.globalAlpha = 0.6;
+    farProps(140, 10, (x, k) => {
+      rr(x, 175, 32, 55, 10); paint(vgrad(175, 230, '#6a4a30', '#3a2a18'), INK, 1.2);
+      rr(x + 6, 162, 20, 16, 4); paint('#2a1a10', INK, 1);
+      // steam
+      for (let i = 0; i < 3; i++) { const u = (time * 0.8 + i / 3 + k) % 1; circ(x + 16 + Math.sin(time + i) * 2, 155 - u * 20, 2 + u * 3); paint(`rgba(255,255,255,${0.45 * (1 - u)})`, null); }
+      rr(x + 40, 210, 10, 8, 2); paint('#fff6e8', INK, 0.7);  // cup
+      rr(x + 55, 205, 8, 10, 2); paint('#fff6e8', INK, 0.7);
+      if (k % 2 === 0) {
+        rr(x + 70, 140, 4, 90, 1); paint('#8494bd', INK, 0.8);
+        for (let i = 0; i < 4; i++) { rr(x + 68, 150 + i * 18, 18, 3, 1); paint('#ffe066', INK, 0.6); }
+      }
     });
     ctx.globalAlpha = 1;
+    signPlate('BADGE REQUIRED BEYOND THIS POINT', Math.max(x0 + 100, 120), 48, 4);
   },
   ball(x0, x1) {
-    ctx.fillStyle = 'rgba(255,240,180,.04)'; ctx.fillRect(x0, 40, x1 - x0, 100);
-    ctx.globalAlpha = 0.45;
-    farProps(260, 50, x => {
-      rr(x, 120, 70, 20, 2); paint('#2a2440', INK, 1);
-      for (let i = 0; i < 3; i++) { circ(x + 14 + i * 20, 150, 10); paint('#f0c8a6', INK, 1); rr(x + 6 + i * 20, 160, 16, 30, 2); paint('#3a3550', INK, 1); }
+    // dim ballroom: projector cone, draped tables, seated silhouettes
+    const cone = ctx.createLinearGradient(x0, 30, x0, 180);
+    cone.addColorStop(0, 'rgba(255,230,160,.12)'); cone.addColorStop(1, 'rgba(255,230,160,0)');
+    ctx.fillStyle = cone; ctx.fillRect(x0, 20, x1 - x0, 160);
+    // projector box
+    rr(Math.max(x0, camX) + W / 2 - 20, 24, 40, 14, 2); paint('#1c2240', INK, 1);
+    ctx.globalAlpha = 0.5;
+    farProps(200, 30, (x, k) => {
+      rr(x, 195, 90, 12, 2); paint('#2a2440', INK, 1);          // table
+      rr(x + 4, 188, 82, 8, 2); paint('#fff6e8', INK, 0.7);     // cloth
+      for (let i = 0; i < 4; i++) {
+        circ(x + 14 + i * 20, 175, 7); paint('#f0c8a6', INK, 0.9);
+        rr(x + 8 + i * 20, 182, 12, 14, 2); paint('#3a3550', INK, 0.8);
+      }
     });
     ctx.globalAlpha = 1;
+    // score paddles on the wall
+    for (let i = 0; i < 3; i++) {
+      const px = Math.ceil(x0 / 400) * 400 + i * 120;
+      if (px > x0 && px < x1) { rr(px, 70, 22, 30, 2); paint('#fff6e8', INK, 1); text(String(i + 2), px + 11, 86, 12, '#e0283c'); }
+    }
   },
   boss5() {
     const down = boss.active ? 0 : -222;
-    rr(ARENA.x0, down, 8, 230, 2); paint('#ff9d2e', INK, 1.5);
+    rr(ARENA.x0, down, 8, 230, 2); paint('#ffe066', INK, 1.5);
+    // long panel table silhouette under the heads
+    rr((ARENA.bodyX || ARENA.homeX) - 90, FLOOR - 14, 180, 10, 2); paint('#5a4a3a', INK, 1);
   },
   summary(x0, x1) {
-    ctx.strokeStyle = 'rgba(200,40,40,.15)'; ctx.lineWidth = 1;
+    // white page world: ruled lines, red margin, strikeouts, floating comment anchors
+    ctx.fillStyle = 'rgba(200,40,40,.12)';
+    ctx.fillRect(Math.max(x0, camX + 40), 0, 3, FLOOR);   // margin rule scrolls with camera-ish
+    ctx.strokeStyle = 'rgba(60,80,140,.18)'; ctx.lineWidth = 1;
     ctx.beginPath();
-    for (let y = 40; y < FLOOR; y += 14) { ctx.moveTo(x0, y); ctx.lineTo(x1, y); }
+    for (let y = 48; y < FLOOR; y += 16) { ctx.moveTo(x0, y); ctx.lineTo(x1, y); }
     ctx.stroke();
-    ctx.globalAlpha = 0.4;
-    farProps(300, 20, x => {
-      rr(x, 60, 4, FLOOR - 60, 1); paint('#e0283c', null);
-      text('MARGIN', x + 20, 80, 5, '#e0283c');
+    ctx.globalAlpha = 0.5;
+    farProps(220, 10, (x, k) => {
+      // struck paragraph blocks
+      rr(x, 80 + (k % 3) * 30, 100, 10, 1); paint(null, '#e0283c', 1.5);
+      text(['unclear', 'cite?', 'N?', 'why?'][k % 4], x + 110, 86 + (k % 3) * 30, 5, '#e0283c');
+      // superscript flags
+      circ(x + 50, 55, 6); paint('#fff6e8', '#e0283c', 1); text(String((k % 9) + 1), x + 50, 56, 6, '#e0283c');
     });
     ctx.globalAlpha = 1;
+    signPlate('SUMMARY STATEMENT', Math.max(x0 + 80, 100), 28, 5);
   },
   lit(x0, x1) {
-    ctx.globalAlpha = 0.5;
-    farProps(80, 0, (x, k) => {
-      rr(x, 100, 36, 130, 2); paint(vgrad(100, 230, '#6a4a3a', '#3a2a20'), INK, 1);
-      for (let y = 110; y < 220; y += 12) { ctx.beginPath(); ctx.moveTo(x + 2, y); ctx.lineTo(x + 34, y); paint(null, '#fff6e8', 2); }
-      text(['J.', 'NAT', 'CELL', 'SCI'][k % 4], x + 18, 120, 4, INK);
+    // library stacks canyon: tall shelves, call numbers, dust motes in shafts of light
+    ctx.globalAlpha = 0.7;
+    farProps(56, 0, (x, k) => {
+      rr(x, 40, 44, 190, 2); paint(vgrad(40, 230, '#5a3a2a', '#2a1810'), INK, 1.2);
+      for (let y = 50; y < 220; y += 11) {
+        ctx.beginPath(); ctx.moveTo(x + 3, y); ctx.lineTo(x + 41, y);
+        paint(null, ['#fff6e8', '#c9b88a', '#d8c8a0', '#e8d8b8'][y % 4], 3);
+      }
+      text(['QH', 'QR', 'RC', 'TP'][k % 4] + ' ' + (100 + (k * 17) % 800), x + 22, 48, 3.5, '#ffe066');
     });
     ctx.globalAlpha = 1;
+    // light shafts
+    ctx.fillStyle = 'rgba(255,230,160,.04)';
+    for (let x = Math.ceil(x0 / 200) * 200; x < x1; x += 200) ctx.fillRect(x, 0, 30, FLOOR);
   },
   archive(x0, x1) {
-    ctx.globalAlpha = 0.5;
-    farProps(160, 30, x => {
-      rr(x, 160, 40, 70, 3); paint('#8a7a50', INK, 1);
-      rr(x + 6, 168, 28, 20, 2); paint('#c9b88a', INK, 0.8);
-      text('1974', x + 20, 210, 5, INK);
+    // sepia microfiche room: readers, film reels, dated stamps
+    ctx.fillStyle = 'rgba(180,140,60,.07)'; ctx.fillRect(x0, 0, x1 - x0, FLOOR);
+    ctx.globalAlpha = 0.55;
+    farProps(150, 20, (x, k) => {
+      rr(x, 150, 50, 80, 3); paint('#7a6a40', INK, 1.2);
+      rr(x + 6, 160, 38, 28, 2); paint('#c9b88a', INK, 1);
+      // scanning light
+      rr(x + 10, 168 + Math.sin(time * 2 + k) * 6, 30, 3, 1); paint('rgba(255,240,180,.5)', null);
+      circ(x + 70, 200, 14); paint('#3a2a18', INK, 1.5);   // film reel
+      circ(x + 70, 200, 4); paint('#c9b88a', null);
+      text('197' + (k % 10), x + 25, 220, 5, INK);
     });
     ctx.globalAlpha = 1;
+    signPlate('ARCHIVE  ·  DO NOT RESHELVE', Math.max(x0 + 90, 120), 42, 4.5);
   },
   boss6() {
     const down = boss.active ? 0 : -222;
     rr(ARENA.x0, down, 8, 230, 2); paint('#e0283c', INK, 1.5);
+    // journal-stack pedestal under Reviewer 2
+    if (!boss.active || boss.wreck) {
+      for (let i = 0; i < 5; i++) {
+        rr(ARENA.homeX - 36 + i * 3, FLOOR - 10 - i * 7, 72 - i * 6, 8, 1); paint('#6a4a3a', INK, 1);
+      }
+    }
   },
 };
 
@@ -6733,6 +7497,14 @@ function drawFlask(f) {
   ctx.save();
   ctx.translate(f.x, f.y);
   ctx.rotate(f.rot);
+  if (isGrant()) {
+    // a crumpled memo
+    ctx.beginPath();
+    for (let i = 0; i < 9; i++) { const a = i * TAU / 9, r = i % 2 ? 4 : 5.6; ctx.lineTo(Math.cos(a) * r, Math.sin(a) * r); }
+    ctx.closePath(); paint('#fff6e8', INK, 1.1);
+    ctx.beginPath(); ctx.moveTo(-3, -1); ctx.lineTo(1, 1); ctx.lineTo(3, -2); paint(null, '#e0283c', 0.8);
+    ctx.restore(); return;
+  }
   ctx.beginPath();
   ctx.moveTo(-1.5, -5); ctx.lineTo(1.5, -5); ctx.lineTo(1.5, -1.5); ctx.lineTo(4.5, 4); ctx.lineTo(-4.5, 4); ctx.lineTo(-1.5, -1.5); ctx.closePath();
   paint('#e8f6ff', INK, 1.2);
@@ -6754,7 +7526,12 @@ function drawPickup(k) {
     ctx.beginPath(); ctx.moveTo(-9, -14); ctx.lineTo(-3, -5); ctx.moveTo(9, -14); ctx.lineTo(3, -5); paint(null, INK, 0.8);
     ctx.beginPath(); ctx.arc(0, -14, 9.5, Math.PI, 0); ctx.closePath(); paint('#ff8fa3', INK, 1.3);
   }
-  if (k.type === 'ethanol') {
+  if (isGrant() && WEAPON_NAME_GRANT[k.type] && k.type !== 'abx') {
+    // a supply-cupboard box with the item on it
+    rr(-6, -5, 12, 11, 1.5); paint(vgrad(-5, 6, '#e0c090', '#a8844a'), INK, 1.2);
+    ctx.beginPath(); ctx.moveTo(-6, -1); ctx.lineTo(6, -1); paint(null, 'rgba(16,20,43,.35)', 0.8);
+    ctx.save(); ctx.translate(0, 0.5); ctx.scale(0.8, 0.8); drawOfficeIcon(k.type); ctx.restore();
+  } else if (k.type === 'ethanol') {
     rr(-4, -4, 8, 10, 2.2); paint(vgrad(-4, 6, '#ffd08a', '#ff9d2e'), INK, 1.3);
     rr(-2, -7, 4, 3.4, 1); paint('#e6edf7', INK, 1);
     text('E', 0, 1.4, 6, INK);
@@ -6787,16 +7564,21 @@ function drawPickup(k) {
     ctx.rotate(-0.35);
     drawCapsule(10, 5);
   } else if (k.type === 'bleach') {
-    // jug with a handle notch
-    rr(-1.5, -6.6, 3.4, 2.6, 0.8); paint('#4aa3ff', INK, 0.9);
-    rr(-4, -4, 8, 10, 2); paint('#f4f7fc', INK, 1.3);
-    rr(1.2, -2.4, 1.6, 3.4, 0.8); paint('#8d99c4', INK, 0.7);
-    text('Cl', -0.8, 2.6, 4.5, '#4aa3ff');
+    if (isGrant()) drawWhiteoutBottle(0, 0, 1.15);
+    else {
+      rr(-1.5, -6.6, 3.4, 2.6, 0.8); paint('#4aa3ff', INK, 0.9);
+      rr(-4, -4, 8, 10, 2); paint('#f4f7fc', INK, 1.3);
+      rr(1.2, -2.4, 1.6, 3.4, 0.8); paint('#8d99c4', INK, 0.7);
+      text('Cl', -0.8, 2.6, 4.5, '#4aa3ff');
+    }
   } else if (k.type === 'gtc') {
-    rr(-1.6, -6.6, 3.2, 2.8, 0.8); paint('#10142b', INK, 0.9);
-    rr(-3.5, -4, 7, 10, 1.8); paint('#b8742a', INK, 1.3);
-    rr(-3.5, -1.2, 7, 4.6, 0.6); paint('#ffe066', INK, 0.7);
-    text('GTC', 0, 1.3, 3.5, INK);
+    if (isGrant()) drawEraser(0, 0, 1.2);
+    else {
+      rr(-1.6, -6.6, 3.2, 2.8, 0.8); paint('#10142b', INK, 0.9);
+      rr(-3.5, -4, 7, 10, 1.8); paint('#b8742a', INK, 1.3);
+      rr(-3.5, -1.2, 7, 4.6, 0.6); paint('#ffe066', INK, 0.7);
+      text('GTC', 0, 1.3, 3.5, INK);
+    }
   } else if (k.type === 'bomb') {
     drawTube(0, 0.5, 1.15, 0.25);
   }
@@ -6810,17 +7592,39 @@ function drawCapsule(w, h) {
   rr(-w / 2, -h / 2, w, h, h / 2); paint('#ff3df0', INK, 0.9);
   ctx.restore();
 }
-// The bleach bomb: a premixed 50 mL tube, 5 by 9 at scale 1.
+// The bleach bomb: a premixed 50 mL tube, 5 by 9 at scale 1. Grant campaign draws a white-out bottle instead.
 function drawTube(x, y, s = 1, rot = 0) {
   ctx.save();
   ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
-  ctx.beginPath(); ctx.moveTo(-2.5, -3); ctx.lineTo(2.5, -3); ctx.lineTo(2.5, 1.5); ctx.lineTo(0, 5); ctx.lineTo(-2.5, 1.5); ctx.closePath(); paint('#f4f7fc', INK, 1);
-  ctx.beginPath(); ctx.moveTo(-1.7, -0.8); ctx.lineTo(1.7, -0.8); ctx.lineTo(1.7, 1.3); ctx.lineTo(0, 3.7); ctx.lineTo(-1.7, 1.3); ctx.closePath(); paint('#d8f24a', null);
-  rr(-3, -4.8, 6, 2.2, 0.7); paint('#4aa3ff', INK, 0.9);
+  if (isGrant()) {
+    // Wite-Out style correction-fluid bottle
+    rr(-3.2, -5, 6.4, 9, 1.5); paint('#fff6e8', INK, 1.1);
+    rr(-2.4, -2, 4.8, 5, 1); paint('#f0f4ff', null);
+    rr(-2.2, -6.5, 4.4, 2.2, 0.8); paint('#e0283c', INK, 0.8);
+    text('W', 0, 0.5, 5, '#e0283c');
+  } else {
+    ctx.beginPath(); ctx.moveTo(-2.5, -3); ctx.lineTo(2.5, -3); ctx.lineTo(2.5, 1.5); ctx.lineTo(0, 5); ctx.lineTo(-2.5, 1.5); ctx.closePath(); paint('#f4f7fc', INK, 1);
+    ctx.beginPath(); ctx.moveTo(-1.7, -0.8); ctx.lineTo(1.7, -0.8); ctx.lineTo(1.7, 1.3); ctx.lineTo(0, 3.7); ctx.lineTo(-1.7, 1.3); ctx.closePath(); paint('#d8f24a', null);
+    rr(-3, -4.8, 6, 2.2, 0.7); paint('#4aa3ff', INK, 0.9);
+  }
+  ctx.restore();
+}
+function drawEraser(x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-4, -2.5, 8, 5, 1.2); paint('#ffb0c0', INK, 1);
+  rr(-4, -2.5, 8, 2, 1); paint('#fff6e8', null);
+  ctx.restore();
+}
+function drawWhiteoutBottle(x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-3, -5, 6, 9, 1.4); paint('#fff6e8', INK, 1);
+  rr(-2, -6.5, 4, 2, 0.7); paint('#e0283c', INK, 0.8);
+  text('W', 0, 0, 5, '#e0283c');
   ctx.restore();
 }
 // A player shot, drawn at the origin heading +x.
 function drawBullet(b) {
+  if (isGrant()) { drawOfficeShot(b); return; }
   if (b.kind === 'missile') {
     // P1000: fat blue cone with a white band and a flame behind
     ctx.beginPath(); ctx.moveTo(-6.5, -1.6); ctx.lineTo(-11 - rand(0, 3), 0); ctx.lineTo(-6.5, 1.6); ctx.closePath(); paint('#ff9d2e', null);
@@ -6833,10 +7637,28 @@ function drawBullet(b) {
     if (t === 2) { ctx.beginPath(); ctx.moveTo(-3.5, 0); ctx.lineTo(2.5, 0); paint(null, '#ffffff', 0.8); }
   }
 }
-// Bleach gas: overlapping puffs that drift a little and fade at the end.
+// Grant campaign shots, in the bullet's frame (x along its heading).
+function drawOfficeShot(b) {
+  if (b.kind === 'missile') {
+    // a fat staple with a speed streak
+    ctx.beginPath(); ctx.moveTo(-14 - rand(0, 4), 0); ctx.lineTo(-6, 0); paint(null, 'rgba(201,212,245,.7)', 2);
+    ctx.beginPath(); ctx.moveTo(-5, -4); ctx.lineTo(5, -4); ctx.lineTo(5, 4); ctx.lineTo(-5, 4); paint(null, INK, 3.2); paint(null, '#d8e0f0', 1.8);
+  } else if (b.kind === 'abx') {
+    // tracked change: a red insert caret with a scrap of underlined text
+    ctx.beginPath(); ctx.moveTo(-4, 3); ctx.lineTo(0, -4); ctx.lineTo(4, 3); paint(null, INK, 2.6); paint(null, '#ff3df0', 1.4);
+    ctx.beginPath(); ctx.moveTo(-8, 5); ctx.lineTo(8, 5); paint(null, '#ff3df0', 1);
+  } else {
+    const t = b.tier || 0;
+    if (b.hole) { circ(0, 0, 2.6); paint('#fff6e8', INK, 0.9); return; }   // 3-hole punch confetti
+    if (t === 0) { circ(0, 0, 1.6); paint(INK_COL[0], INK, 0.6); ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(-1.5, 0); paint(null, 'rgba(42,74,168,.5)', 1); }
+    else if (t === 1) { ctx.beginPath(); ctx.moveTo(-5, -1.2); ctx.lineTo(4, 1.2); paint(null, INK_COL[1], 2); }
+    else { ctx.beginPath(); ctx.moveTo(-7, 0); ctx.lineTo(5, 0); paint(null, INK_COL[2], 3.6); ctx.beginPath(); ctx.moveTo(-6, -0.6); ctx.lineTo(3, -0.6); paint(null, 'rgba(255,255,255,.35)', 0.8); }
+  }
+}
+// Bleach gas (or white-out mist in the grant campaign): overlapping puffs that drift and fade.
 function drawCloud(c) {
   ctx.globalAlpha = clamp(c.t / 0.5, 0, 1);
-  ctx.fillStyle = 'rgba(216,242,74,.35)';
+  ctx.fillStyle = isGrant() ? 'rgba(245,248,255,.5)' : 'rgba(216,242,74,.35)';
   for (let i = 0; i < 7; i++) {
     const a = i / 7 * TAU + c.seed, d = i ? BOMB.gasR * 0.5 : 0;
     circ(c.x + Math.cos(a) * d + Math.sin(time * 1.3 + i * 2 + c.seed) * 3, c.y + Math.sin(a) * d * 0.6 + Math.cos(time * 1.1 + i) * 2, BOMB.gasR * (i ? 0.5 : 0.62));
@@ -6849,6 +7671,7 @@ function drawWeaponIcon(id, x, y) {
   const Wp = WEAPONS[id];
   ctx.save();
   ctx.translate(x, y);
+  if (isGrant()) { drawOfficeIcon(id); ctx.restore(); return; }
   if (id === 'ethanol') {
     rr(-2.6, -2, 5.2, 6.4, 1.4); paint('#ffb347', INK, 0.9);
     rr(-1.2, -4.4, 2.4, 2.6, 0.6); paint('#e6edf7', INK, 0.8);
@@ -6865,6 +7688,37 @@ function drawWeaponIcon(id, x, y) {
     ctx.beginPath(); ctx.moveTo(-hw, -4 - Wp.tier * 0.3); ctx.lineTo(0, 4); ctx.lineTo(hw, -4 - Wp.tier * 0.3); ctx.closePath(); paint(TIP_COL[Wp.tier], INK, 0.9);
   }
   ctx.restore();
+}
+
+// Grant campaign weapon, drawn upright around (0, 0) in about 10 x 10. Also used for the pickups.
+function drawOfficeIcon(id) {
+  if (id === 'p10' || id === 'p20') {
+    ctx.rotate(0.6);
+    rr(-1.6, -5, 3.2, 8, 1); paint(id === 'p10' ? '#f4f7fc' : '#e0283c', INK, 0.8);
+    rr(-1.6, -5, 3.2, 2.4, 0.8); paint(id === 'p10' ? INK_COL[0] : '#8a1020', null);
+    ctx.beginPath(); ctx.moveTo(-1.4, 3); ctx.lineTo(0, 5.5); ctx.lineTo(1.4, 3); ctx.closePath(); paint('#e6edf7', INK, 0.6);
+  } else if (id === 'p200') {
+    ctx.rotate(0.6);
+    rr(-2.2, -5, 4.4, 8.4, 1.4); paint('#1c2240', INK, 0.8);
+    rr(-2.2, -1.5, 4.4, 2, 0); paint('#fff6e8', null);
+    ctx.beginPath(); ctx.moveTo(-1.8, 3.4); ctx.lineTo(0, 5.6); ctx.lineTo(1.8, 3.4); ctx.closePath(); paint(INK, null);
+  } else if (id === 'ethanol') {
+    ctx.rotate(0.6);
+    rr(-2.4, -5, 4.8, 8, 1.4); paint('#e6ff3c', INK, 0.8);
+    ctx.beginPath(); ctx.moveTo(-2, 3); ctx.lineTo(-1, 5.5); ctx.lineTo(2, 5.5); ctx.lineTo(2, 3); ctx.closePath(); paint('#b8c820', INK, 0.6);
+  } else if (id === 'p1000') {
+    rr(-5, -2.5, 10, 4, 1.2); paint('#3a4a6a', INK, 0.8);
+    rr(-5, 1, 8, 2.4, 0.8); paint('#8494bd', INK, 0.6);
+    rr(-4, -4.5, 4, 2.4, 0.8); paint('#e0283c', INK, 0.6);
+  } else if (id === 'multi') {
+    rr(-5, -2, 10, 5, 1.2); paint('#5a6070', INK, 0.8);
+    rr(-4, -4.5, 8, 2.5, 1); paint('#8494bd', INK, 0.6);
+    for (const hx of [-3, 0, 3]) { circ(hx, 0.5, 0.9); paint('#fff6e8', null); }
+  } else if (id === 'abx') {
+    rr(-4.5, -4.5, 9, 9, 1); paint('#fff6e8', INK, 0.8);
+    ctx.beginPath(); ctx.moveTo(-3, -1.5); ctx.lineTo(3, -1.5); ctx.moveTo(-3, 1); ctx.lineTo(1, 1); paint(null, '#ff3df0', 1);
+    ctx.beginPath(); ctx.moveTo(-2, 4); ctx.lineTo(0, 2); ctx.lineTo(2, 4); paint(null, '#ff3df0', 0.9);
+  }
 }
 
 // The boss rig: a Class II biosafety cabinet on caterpillar tracks. Local coordinates, y up is negative, facing left.
@@ -7486,16 +8340,19 @@ function drawCutOverlay() {
 }
 
 function drawBossBar(b) {
-  // the bar fills up during the entrance and jolts when hit
+  // the bar fills up during the entrance and jolts when hit — fill stays clipped inside the box
   const K = BOSSES[b.kind];
   const fill = b.mode === 'intro' ? clamp(b.t - (K.C.introT - 1), 0, 1) : 1;
-  const jy = b.hitT > 0 ? Math.sin(time * 90) : 0;
+  const jy = b.hitT > 0 ? Math.sin(time * 90) * 0.6 : 0;
   text(K.bar, W / 2, 245, 6.5, '#ffffff', 'center', INK);
-  rr(130, 251 + jy, 220, 8, 4); paint('rgba(16,20,43,.75)', INK, 1.5);
+  rr(130, 251, 220, 8, 4); paint('rgba(16,20,43,.75)', INK, 1.5);
+  ctx.save();
+  rr(132, 253, 216, 4, 2); ctx.clip();
   if (b.lag > b.hp) { rr(132, 253 + jy, 216 * b.lag / b.hpMax, 4, 2); paint('#ffffff', null); }
   if (b.hp > 0) { rr(132, 253 + jy, Math.max(1, 216 * b.hp / b.hpMax * fill), 4, 2); paint(vgrad(251, 259, '#ff6b78', '#c93a48'), null); }
+  ctx.restore();
   ctx.fillStyle = INK;
-  for (const th of K.marks) ctx.fillRect(132 + 216 * th / b.hpMax - 0.5, 252 + jy, 1, 6);
+  for (const th of K.marks) ctx.fillRect(132 + 216 * th / b.hpMax - 0.5, 252, 1, 6);
 }
 
 function drawHud() {
@@ -7533,14 +8390,20 @@ function drawHud() {
   text('x' + kit.bombs, 145, 15.4, 7, '#ffffff', 'left', INK);
   ctx.globalAlpha = 1;
   if (kit.bleach) {
-    rr(164.2, 9.4, 2.6, 2, 0.5); paint('#4aa3ff', INK, 0.7);
-    rr(163, 11, 6, 8, 1.4); paint('#f4f7fc', INK, 0.9);
+    if (isGrant()) { drawWhiteoutBottle(166, 15, 0.85); }
+    else {
+      rr(164.2, 9.4, 2.6, 2, 0.5); paint('#4aa3ff', INK, 0.7);
+      rr(163, 11, 6, 8, 1.4); paint('#f4f7fc', INK, 0.9);
+    }
     if (kit.bleach > 1) text(kit.bleach, 166, 23.5, 4.5, '#ffffff', 'center', INK);
   }
   if (kit.gtc) {
-    rr(172.8, 9.4, 2.4, 2, 0.5); paint('#10142b', INK, 0.7);
-    rr(171, 11, 6, 8, 1.4); paint('#b8742a', INK, 0.9);
-    rr(171, 13.4, 6, 3, 0.4); paint('#ffe066', null);
+    if (isGrant()) { drawEraser(174, 15, 0.9); }
+    else {
+      rr(172.8, 9.4, 2.4, 2, 0.5); paint('#10142b', INK, 0.7);
+      rr(171, 11, 6, 8, 1.4); paint('#b8742a', INK, 0.9);
+      rr(171, 13.4, 6, 3, 0.4); paint('#ffe066', null);
+    }
     if (kit.gtc > 1) text(kit.gtc, 174, 23.5, 4.5, '#ffffff', 'center', INK);
   }
   // weapon slots: tips by size, then the other guns. The antibiotic slot calls out when a resistant cell is about.
@@ -7657,7 +8520,7 @@ function render() {
   for (const b of bullets) {
     if (b.kind === 'spray') {
       ctx.globalAlpha = clamp(b.life / b.max + 0.2, 0, 1);
-      circ(b.x, b.y, 1.4 + (1 - b.life / b.max) * 2.6); paint('#ffc56e', null);
+      circ(b.x, b.y, 1.4 + (1 - b.life / b.max) * 2.6); paint(isGrant() ? 'rgba(230,255,60,.85)' : '#ffc56e', null);
       ctx.globalAlpha = 1;
     } else {
       ctx.save();
@@ -7726,15 +8589,16 @@ function render() {
     }
   } else if (state === 'over') {
     ctx.fillStyle = 'rgba(20,26,51,.55)'; ctx.fillRect(0, 0, W, H);
-    text('CONTAINMENT FAILED', W / 2, 108, 24, '#ff6b78', 'center', INK);
+    text(isGrant() ? 'NOT DISCUSSED' : 'CONTAINMENT FAILED', W / 2, 108, 24, '#ff6b78', 'center', INK);
     text('Score ' + score + '    Best ' + best, W / 2, 140, 11, '#ffffff', 'center', INK);
     if (stateT > 0.7 && Math.floor(time * 2) % 2 === 0) text(isTouch ? 'TAP TO RETRY' : 'PRESS ANY KEY TO RETRY', W / 2, 166, 10, '#ffe066', 'center', INK);
     const gifts = overStreak >= OVER_STREAK;
     text('Retry from the last checkpoint. Level score resets.' + (gifts ? ' Or take some help:' : ''), W / 2, 181, 6.5, '#ffffff', 'center', INK);
     if (gifts) OVER_GIFTS.forEach((g, i) => {
       rr(g.x, g.y, g.w, g.h, 5); paint('rgba(255,224,102,.9)', INK, 1.2);
-      text((isTouch ? '' : (i + 1) + ': ') + g.name, g.x + g.w / 2, g.y + 8, 7.5, INK);
-      text(g.why, g.x + g.w / 2, g.y + 18, 5, INK);
+      const s = isGrant() ? OVER_GIFTS_GRANT[i] : g;
+      textFit((isTouch ? '' : (i + 1) + ': ') + s.name, g.x + g.w / 2, g.y + 8, 7.5, g.w - 8, INK);
+      textFit(s.why, g.x + g.w / 2, g.y + 18, 5, g.w - 8, INK);
     });
     const Q = OVER_QUIT;
     rr(Q.x, Q.y, Q.w, Q.h, 5); paint('rgba(255,255,255,.75)', INK, 1.2);
@@ -8101,7 +8965,7 @@ window.__cb = {
       // fast forward through the defeat until the level's exit is ready
       BOSSES[boss.kind].down();
       const ready = () => {
-        if (boss.kind === 'review' || boss.kind === 'panel' || boss.kind === 'portal') return boss.wreck;
+        if (boss.kind === 'review' || boss.kind === 'panel' || boss.kind === 'portal' || boss.kind === 'r2') return boss.wreck;
         return boss.vial && boss.vial.rest;
       };
       for (let i = 0; i < 600 && state === 'play' && !ready(); i++) updateBoss(STEP);
