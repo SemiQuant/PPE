@@ -77,7 +77,11 @@ const TIP_COL = ['#e6edf7', '#ffe066', '#5ae6ff'];   // tip colour by tier: P10,
 const WEAPON_NAME_GRANT = { p10: 'BALLPOINT', p20: 'RED PEN', p200: 'SHARPIE', p1000: 'STAPLE GUN', ethanol: 'HIGHLIGHTER',
   multi: '3-HOLE PUNCH', abx: 'TRACK CHANGES' };
 const INK_COL = ['#2a4aa8', '#e0283c', '#10142b'];   // grant shot colour by tier: ballpoint, red pen, sharpie
-const wName = id => isGrant() ? WEAPON_NAME_GRANT[id] : WEAPONS[id].name;
+// SCOOPED reskins it as conference swag. Same stats again.
+const WEAPON_NAME_SWAG = { p10: 'FREE PEN', p20: 'BUSINESS CARDS', p200: 'LASER POINTER', p1000: 'POSTER TUBE', ethanol: 'HAND SANITIZER',
+  multi: 'TOTE BAG', abx: 'PREPRINT' };
+const SKIN_NAMES = { office: WEAPON_NAME_GRANT, swag: WEAPON_NAME_SWAG };
+const wName = id => (SKIN_NAMES[camp.skin] || {})[id] || WEAPONS[id].name;
 const FLASK_GRAV = 500;
 const FLASK_T = 1.1;             // flight time of a thrown flask, also its reticle warning
 const FLASK_BLOB_CAP = 8;        // a broken flask only hatches a blob below this many enemies
@@ -98,7 +102,7 @@ const WIND = { period: 5.0, warn: 0.8, on: 1.7, air: -42, ground: -16 };   // ca
 const TAQ = { hp: 5, r: 8, walk: 30, near: 62, telT: 0.7, ventT: 0.35, ventR: 30, cd: 2.6 };
 const PIGEON = { hp: 3, r: 7, cruise: 55, telT: 0.6, dive: 230, climb: 120, cd: 2.4, min: 40, max: 160 };
 const SHOT_HIT = { dart: [6, 11], tip: [8, 12], tube: [9, 13], glob: [7, 8], paper: [5, 5], letter: [7, 6],
-  staple: [5, 5], modal: [28, 10], cite: [36, 8], fact: [40, 10], ibid: [8, 6], errbar: [5, 4] };   // half width, half height against the ninja centre
+  staple: [5, 5], flap: [8, 7], slide: [7, 7], dot: [4, 4], wedge: [6, 6], tweet: [16, 6], grp: [16, 9], modal: [28, 10], cite: [36, 8], fact: [40, 10], ibid: [8, 6], errbar: [5, 4] };   // half width, half height against the ninja centre
 const SLOW_T = 3.0;              // tangled / latched slow duration
 const ENC = { warn: 0.7, bonus: 200, side: 44 };   // side: how far off screen a lock spawn walks in from
 const JET = { period: 3.0, warn: 0.6, on: 0.9, w: 14, h: 72 };     // off 1.5 s, warn 0.6 s, on 0.9 s
@@ -106,6 +110,7 @@ const ICICLE = { trig: 26, shake: 0.45, grav: 600, dmg: 2 };
 const SCORE = {
   blobS: 10, blobL: 20, puff: 30, phage: 40, rod: 50, rat: 30, biofilm: 60, taq: 60, pigeon: 70, dart: 5, glob: 5, letter: 5, icicle: 5, flask: 15,
   spinner: 50, stapler: 55, redtape: 60, comment: 45, pointer: 65, scorecard: 70, typo: 40, footnote: 15, pvalue: 80,
+  carryon: 55, passenger: 25, flapper: 55, lanyard: 40, vendor: 70, hoarder: 45, waiter: 60, cable: 40, mic: 65, tweeter: 50,
   staple: 5, modal: 10, cite: 15, fact: 10,
   postdoc: 500, ppeFull: 300, bossPhase: 1000,
   lifeLeft: 1000, ppeLeft: 300, allPostdocs: 2000, timePerSec: 5,
@@ -114,6 +119,7 @@ const SCORE = {
 // A level report is graded against the level's grades row, the final report ranked on the campaign total.
 const GRADES = ['REJECTED', 'MAJOR REVISIONS', 'MINOR REVISIONS', 'ACCEPTED', 'ACCEPTED WITHOUT REVISIONS'];
 const RANKS = [[0, 'UNDERGRAD'], [15000, 'GRAD STUDENT'], [24000, 'POSTDOC'], [33000, 'PRINCIPAL INVESTIGATOR'], [42000, 'NOBEL LAUREATE']];
+const CONF_RANKS = [[0, 'NO-SHOW'], [12000, 'POSTER'], [20000, 'CONTRIBUTED TALK'], [28000, 'PLENARY'], [36000, 'KEYNOTE']];
 const GRANT_RANKS = [[0, 'NOT DISCUSSED'], [12000, 'SCORED'], [20000, 'FUNDABLE'], [28000, 'FUNDED'], [36000, 'MERIT AWARD']];
 const BOSS_NAME = 'Professor Emeritus Jabroni';
 const BOSS_SCALE = 1.3;
@@ -121,12 +127,22 @@ const BOMB = { max: 3, cd: 0.5, vx: 150, vy: -230, lobVx: 80, lobVy: -330, dropV
   r: 46, dmg: 6, bossDmg: 12, gasR: 36, gasT: 2.5, gasTick: 0.25, gasDmg: 1, gasGrace: 0.9, gasMax: 3 };   // gasGrace: a run straight through takes 0.57 s
 const BOMB_LINES = ['DO NOT MIX THESE.', 'SDS? NEVER READ IT.', 'FUME HOOD RECOMMENDED.', 'EH&S WILL HEAR OF THIS.'];
 const WHITEOUT_LINES = ['CORRECTED.', 'NEVER HAPPENED.', 'MARGIN NOTES ERASED.', 'TRACK CHANGES: ACCEPT ALL.'];
-const isGrant = () => camp.id === 'grant';
+const isGrant = () => camp.skin === 'office';   // the office supplies kit art and names
+const isSwag = () => camp.skin === 'swag';       // the conference swag kit art and names
+// Per skin wording for the two bomb halves, the bomb, and the mist it leaves. col is their floater colour (null: the pickup's own).
+const SKIN = {
+  lab:    { bleach: 'BLEACH', gtc: 'GTC', bomb: 'BLEACH BOMB', mix: 'BLEACH + GTC = BOMB', col: null, spark: '#d8f24a', mist: 'rgba(216,242,74,.35)', spray: '#ffc56e' },
+  office: { bleach: 'WHITE-OUT', gtc: 'ERASER', bomb: 'WHITE-OUT', mix: 'WHITE-OUT + ERASER', col: '#fff6e8', spark: '#fff6e8', mist: 'rgba(245,248,255,.5)', spray: 'rgba(230,255,60,.85)' },
+  swag:   { bleach: 'HOTEL COFFEE', gtc: 'DANISH', bomb: 'SUGAR CRASH', mix: 'COFFEE + DANISH = SUGAR CRASH', col: '#ffd08a', spark: '#ffd08a', mist: 'rgba(240,200,140,.42)', spray: 'rgba(170,230,255,.9)' },
+};
+const sk = () => SKIN[camp.skin] || SKIN.lab;
+const SUGAR_LINES = ['NOW I CANNOT SLEEP.', 'COMPLIMENTARY.', 'SECOND DANISH, OBVIOUSLY.', 'CONTINENTAL BREAKFAST!'];
 const INGREDIENT_MAX = 3;        // spare bleach jugs or GTC bottles carried while the other half is missing
 // Resistant cells: grey body, magenta halo. Only the antibiotic gun, a bleach bomb or its gas hurts them.
 const RES = { body: ['#7a83a6', '#2b3050'], lid: '#4a5278', ol: '#1a0d2e', glow: '#ff3df0', ok: { blob: 1, puff: 1, rod: 1, rat: 1 } };
 const DROP = { blobL: 0.08, puff: 0.08, phage: 0.15, rod: 0.2, rat: 0.05, biofilm: 0.15, taq: 0.15, pigeon: 0.1,
-  spinner: 0.12, stapler: 0.15, redtape: 0.12, comment: 0.1, pointer: 0.15, scorecard: 0.18, typo: 0.08, footnote: 0.04, pvalue: 0.2 };
+  spinner: 0.12, stapler: 0.15, redtape: 0.12, comment: 0.1, pointer: 0.15, scorecard: 0.18, typo: 0.08, footnote: 0.04, pvalue: 0.2,
+  carryon: 0.15, passenger: 0.05, flapper: 0.12, lanyard: 0.1, vendor: 0.2, hoarder: 0.1, waiter: 0.15, cable: 0.08, mic: 0.2, tweeter: 0.1 };
 // New enemy tunables (RESUBMISSION)
 const SPINNER = { hp: 4, r: 11, roll: 100, bufferT: 1.6, rollT: 2.0 };
 const STAPLER = { hp: 5, r: 11, walk: 30, telT: 0.75, cd: 2.2, spread: 0.32, speed: 190 };
@@ -145,11 +161,14 @@ const LEVEL_KIT = [
   { abxGun: true, abx: 12, p20: 40, bombs: 1 },                                          // L4 like L2
   { abxGun: true, abx: 12, p20: 40, p200: 20, ethanol: 90, bombs: 2 },                     // L5 like L3
   { abxGun: true, abx: 12, p20: 40, p200: 20, p1000: 4, ethanol: 90, bombs: 2 },            // L6 plus p1000
+  { abxGun: true, abx: 12, p20: 40, bombs: 1 },                                          // L7 like L4
+  { abxGun: true, abx: 12, p20: 40, p200: 20, ethanol: 90, bombs: 2 },                     // L8 like L5
+  { abxGun: true, abx: 12, p20: 40, p200: 20, p1000: 4, ethanol: 90, bombs: 2 },            // L9 like L6
 ];
 const PICK_COL = { ppe: '#4aa3ff', p20: '#ffe066', p200: '#5ae6ff', p1000: '#4aa3ff', ethanol: '#ffb347', multi: '#a9b4ff',
   abx: '#ff3df0', abxgun: '#ff3df0', bleach: '#f4f7fc', gtc: '#b8742a', bomb: '#d8f24a' };
 const HINT_T = 6.5;              // seconds a hint pill stays up
-const HINT_URGENT = { decon: 1, flush: 1, steam: 1, gust: 1, shield: 1 };   // hints about the spot she is in: these jump the queue
+const HINT_URGENT = { decon: 1, flush: 1, steam: 1, gust: 1, shield: 1, arch: 1 };   // hints about the spot she is in: these jump the queue
 const INTER_T = 9;               // seconds the card between levels waits before it starts the level by itself
 const HUD_SLOT = { x: 266, y: 4, w: 19, h: 22, step: 20 };   // weapon slots, one per WEAPON_ORDER entry
 const HUD_CLEAR = 33;            // lowest y the top HUD row reaches. Speech bubbles and the hint pill stay below it.
@@ -158,7 +177,7 @@ const DECON = { reach: 12, prompt: 60, hint: 150, inv: 1.0, back: 140, skip: 40 
 const PAUSE_ICON = { x: 226, y: 2, w: 28, h: 20 };
 const PAUSE_BTN = [{ x: 170, y: 124, w: 140, h: 20 }, { x: 170, y: 168, w: 140, h: 20 }, { x: 170, y: 147, w: 140, h: 18 }, { x: 170, y: 224, w: 140, h: 18 }, { x: 170, y: 246, w: 140, h: 18 }];   // resume, quit, controls, music, save link
 const PAUSE_ORDER = [0, 2, 1, 3, 4];   // PAUSE_BTN indices from top to bottom
-const MENU = [0, 1, 2, 3].map(i => ({ x: 110, y: 148 + 12 * i, w: 260, h: 12 }));   // new game, continue, resubmission, controls
+const MENU = { x: 110, w: 260, h: 12, gap: 5, mid: 182 };   // title rows: new game, continue | two campaigns | controls, a gap between the groups
 // The controls screen: one row per action with a key cell and an alternate cell, then two buttons.
 const KEYS_UI = { y: 37, step: 15, reset: { x: 96, y: 207, w: 150, h: 16 }, back: { x: 254, y: 207, w: 130, h: 16 } };
 const keyCell = (i, c) => ({ x: c ? 314 : 224, y: KEYS_UI.y + KEYS_UI.step * i, w: 86, h: 13 });
@@ -174,6 +193,11 @@ const OVER_GIFTS = [
   { x: 318, y: 190, w: 140, h: 24, name: 'TIP BOXES', why: 'Free samples from a company rep.' },
 ];
 // The same three offers in RESUBMISSION, as office help.
+const OVER_GIFTS_SWAG = [
+  { name: 'LATE BREAKING ABSTRACT', why: '+3 PPE layers this retry.' },
+  { name: 'TOTE BAG', why: 'From the exhibit hall. Mostly pens.' },
+  { name: 'SPEAKER RIBBON', why: 'Business cards and laser pointers.' },
+];
 const OVER_GIFTS_GRANT = [
   { name: 'NO-COST EXTENSION', why: '+3 PPE layers this retry.' },
   { name: '3-HOLE PUNCH', why: 'Borrowed from the department office.' },
@@ -272,12 +296,38 @@ const PD_LINES = [
   'HE CALLS IT MENTORING. HR CALLS IT A FILE.',
   "DON'T TELL HIM I USED HIS GOOD PIPETTES.",
 ];
+// SCOOPED: the postdocs Jabroni brought to the conference, tied to banquet chairs with lanyards.
+const PD_LINES_SWAG = [
+  'HE PRESENTED MY THESIS. I WAS IN THE AUDIENCE.',
+  'I FLEW ECONOMY SO HE COULD FLY BUSINESS.',
+  'MY TRAVEL GRANT COVERS A HOSTEL. IN 1998.',
+  'HE TOOK MY BADGE. I HAVE BEEN "GUEST" ALL WEEK.',
+  'I PRINTED HIS POSTER. HE SIGNED IT.',
+  'THREE DAYS ON FREE COFFEE. I CAN SEE SOUNDS.',
+  'MY TALK HAD FOUR PEOPLE AND A JANITOR.',
+  'MY SLOT IS 8 AM, DAY FIVE, ROOM 3B.',
+  'TELL MY PI I NETWORKED. PLEASE.',
+  'TWO DRINK TICKETS AT THE MIXER. HE TOOK BOTH.',
+  'MY POSTER TUBE IS STILL IN LISBON.',
+  'HE ASKED A QUESTION AT MY TALK. FOR 9 MINUTES.',
+  "I'M ONLY HERE FOR THE TOTE BAGS.",
+  'JET LAG? I HAVE BEEN AWAKE SINCE TUESDAY.',
+  'HOTEL WIFI COSTS MORE THAN MY STIPEND.',
+  'HE TOLD ME THE CONFERENCE DINNER WAS CANCELLED.',
+  'I SHARED A ROOM WITH HIS GOLF CLUBS.',
+  'SKIP THE KEYNOTE. I KNOW HOW IT ENDS.',
+  'THEY SPELLED MY NAME WRONG IN THE PROGRAMME.',
+  'FREE PENS! I CAN FINALLY WRITE MY THESIS.',
+];
+const CONF_GRADES = ['ABSTRACT REJECTED', 'POSTER, BACK CORNER', 'POSTER BY THE COFFEE', 'SHORT TALK', 'PLENARY'];
 const PD_SAY_T = 5.2;            // how long the line shows before the postdoc legs it
 const SAY_T = 4.0;               // default speech-bubble hold (boss / professor)
 const GIFT_NAME = { ethanol: 'ETHANOL!', ppe: 'GLOVES!', multi: 'MULTICHANNEL!', p20: 'P20 TIPS!', p200: 'P200 TIPS!',
   p1000: 'P1000 TIPS!', abx: 'NINJAMYCIN!', bomb: 'BLEACH BOMB!' };
 const GIFT_NAME_GRANT = { ...GIFT_NAME, bomb: 'WHITE-OUT!', ethanol: 'HIGHLIGHTER!', p20: 'RED PENS!', p200: 'SHARPIES!',
   p1000: 'STAPLES!', multi: '3-HOLE PUNCH!', abx: 'TRACK CHANGES!' };
+const GIFT_NAME_SWAG = { ...GIFT_NAME, bomb: 'SUGAR CRASH!', ethanol: 'SANITIZER!', ppe: 'LANYARD!', p20: 'BUSINESS CARDS!', p200: 'LASER POINTER!',
+  p1000: 'POSTER TUBE!', multi: 'TOTE BAG!', abx: 'PREPRINT!' };
 
 // ---------- Level data ----------
 // One row per level. loadLevel() points the table globals below at a row, the rest of the code reads those.
@@ -1130,15 +1180,310 @@ const LEVELS = [
     ],
     hints: [{ id: 'typo', x: 300 }, { id: 'footnote', x: 460 }, { id: 'pvalue', x: 740 }, { id: 'drawer', x: 1880 }, { id: 'cite', x: 4700 }],
     arena: { x0: 4600, trig: 4670, homeX: 5000, lungeX: 4900, driftMin: 4960, driftMax: 5030, vialX: 4850, dropX: 4670 } },
+  // ---------- SCOOPED: the conference. Stub levels for now: breach enemies and the level 1 boss. ----------
+  { id: 'transit', name: 'IN TRANSIT', worldW: 4720, hatch: 'passenger', par: 430, encCap: 6, boss: 'agent', bossScore: 3500, outro: 'BOARDED', icicleLook: 'bag',
+    grades: [0, 3000, 5000, 7000, 9000],
+    card: ['Terminal 2. Boarding in 40 minutes. Poster tube in hand.',
+           'LAB SAFETY TIP: Never check the poster tube.'],
+    sections: [
+      { id: 'security', x0: 0,    x1: 1520, name: '7-1  SECURITY',       tier: 1.10, wall: ['#4a5a6a', '#26303c'], floor: ['#3a4652', '#1c2430'] },
+      { id: 'gate',     x0: 1520, x1: 2960, name: '7-2  GATE B47',       tier: 1.14, wash: 'rgba(140,190,255,.05)', wall: ['#3a4a66', '#1a2438'], floor: ['#2e3a50', '#141c2c'] },
+      { id: 'claim',    x0: 2960, x1: 4240, name: '7-3  BAGGAGE CLAIM',  tier: 1.18, wall: ['#5a5248', '#2e2a24'], floor: ['#46403a', '#24201c'] },
+      { id: 'boss7',    x0: 4240, x1: 4720, name: 'THE GATE AGENT', boss: true, tier: 1.18, wash: 'rgba(140,190,255,.05)', wall: ['#3a4a66', '#1a2438'], floor: ['#2e3a50', '#141c2c'] },
+    ],
+    plats: [
+      // security: the belts carry bins (lanes), a kiosk and a stack of bins to climb
+      { x: 160,  y: 180, w: 48, look: 'kiosk' },
+      { x: 820,  y: 186, w: 60, look: 'kiosk' },     // postdoc 1 on top
+      { x: 1440, y: 180, w: 48, look: 'kiosk' },
+      // gate: rows of seats, a check-in kiosk up high
+      { x: 1640, y: 200, w: 88, look: 'seats' },
+      { x: 1830, y: 200, w: 110, look: 'seats' },
+      { x: 1990, y: 150, w: 54, look: 'kiosk' },
+      { x: 2120, y: 200, w: 88, look: 'seats' },     // arena g2
+      { x: 2290, y: 200, w: 110, look: 'seats' },    // arena g2
+      { x: 2440, y: 146, w: 60, look: 'kiosk' },     // postdoc 2 on top, arena g2
+      { x: 2640, y: 200, w: 88, look: 'seats' },
+      { x: 2800, y: 200, w: 88, look: 'seats' },
+      // baggage claim: the carousels are lanes over the chutes
+      { x: 3060, y: 186, w: 54, look: 'kiosk' },
+      { x: 3560, y: 176, w: 60, look: 'kiosk' },     // between the carousels
+      { x: 3640, y: 130, w: 60, look: 'jetway' },    // postdoc 3
+      { x: 3940, y: 200, w: 88, look: 'seats' },     // arena g3
+      { x: 4030, y: 160, w: 60, look: 'jetway' },    // arena g3
+      // boss arena: two hanging walkways that get rebooked
+      { x: 4330, y: 176, w: 70, look: 'jetway', rebook: [4330, 4420, 4300], rebookY: [176, 150, 140] },
+      { x: 4420, y: 136, w: 64, look: 'jetway', rebook: [4420, 4310, 4440], rebookY: [136, 176, 180] },
+    ],
+    lanes: [
+      { x0: 330, x1: 700, y: FLOOR - 8, v: 46, n: 4, w: 32, look: 'bin' },
+      { x0: 1010, x1: 1370, y: FLOOR - 8, v: 46, n: 4, w: 32, look: 'bin' },
+      { x0: 3200, x1: 3440, y: FLOOR - 12, v: -44, n: 4, w: 40, look: 'suitcase' },
+      { x0: 3720, x1: 3880, y: FLOOR - 12, v: 58, n: 3, w: 40, look: 'suitcase' },
+    ],
+    belts: [{ x0: 324, x1: 738, v: 46 }, { x0: 1004, x1: 1408, v: 46 }],
+    arches: [{ x: 540, phase: 0 }, { x: 1210, phase: 1.3 }, { x: 1490, phase: 2.4 }],
+    pits: [{ x: 3200, w: 272, look: 'chute' }, { x: 3720, w: 200, look: 'chute' }],
+    icicles: [1720, 1910, 2200, 2560, 2730],
+    gantries: [
+      { x: 120, w: 160, door: 200, label: 'TSA' }, { x: 1080, w: 140, door: 1160 },
+      { x: 1700, w: 160, door: 1800, label: 'B47' }, { x: 3880, w: 160, door: 3980 },
+    ],
+    vents: [900, 2050, 2900, 3600], signs: [300, 1600, 3150],
+    placed: [
+      { type: 'carryon', x: 260 }, { type: 'flapper', x: 600, base: 70 }, { type: 'passenger', x: 900 },
+      { type: 'carryon', x: 1300 }, { type: 'passenger', x: 1600 }, { type: 'flapper', x: 1900, base: 60 },
+      { type: 'carryon', x: 2550 }, { type: 'flapper', x: 2700, base: 80 }, { type: 'passenger', x: 3000 },
+      { type: 'carryon', x: 3520 }, { type: 'flapper', x: 3650, base: 70 },
+    ],
+    encounters: [
+      { id: 'g1', trig: 1000, lockX: 760, prof: 'g1', drop: 'ppe', spawns: [
+        { t: 0, type: 'carryon', from: 'R' }, { t: 1.2, type: 'passenger', from: 'L' },
+        { t: 3, type: 'flapper', from: 'R' }, { t: 5, type: 'passenger', from: 'R' }, { t: 6.5, type: 'carryon', from: 'L' },
+      ] },
+      { id: 'g2', trig: 2380, lockX: 2100, prof: null, drop: 'ethanol', spawns: [
+        { t: 0, type: 'passenger', from: 'R' }, { t: 0.6, type: 'passenger', from: 'R' }, { t: 1.5, type: 'flapper', from: 'L' },
+        { t: 3.5, type: 'carryon', from: 'R' }, { t: 5, type: 'passenger', from: 'L' },
+        { t: 7, type: 'flapper', from: 'R' }, { t: 8.5, type: 'carryon', from: 'L' },
+      ] },
+      { id: 'g3', trig: 4000, lockX: 3640, prof: 'g3', drop: 'multi', spawns: [
+        { t: 0, type: 'carryon', from: 'R' }, { t: 1, type: 'flapper', from: 'L' },
+        { t: 3, type: 'passenger', from: 'R' }, { t: 3.5, type: 'passenger', from: 'R' }, { t: 5, type: 'carryon', from: 'L' },
+        { t: 7, type: 'flapper', from: 'R' }, { t: 8.5, type: 'passenger', from: 'L' },
+      ] },
+    ],
+    postdocs: [
+      { x: 850, y: 186, gives: 'ethanol', hair: '#3a2a1a' },
+      { x: 2470, y: 146, gives: 'ppe', hair: '#c9552e' },
+      { x: 3670, y: 130, gives: 'p200', hair: '#1a1a22' },
+    ],
+    checkpoints: [
+      { x: 60, id: 'security' }, { x: 1580, id: 'gate' }, { x: 3010, id: 'claim' },
+      { x: 4200, id: 'boss7', gate: true, supplies: [{ type: 'p20', x: 4130 }, { type: 'ppe', x: 4160 }, { type: 'bomb', x: 4225 }] },
+    ],
+    profSpots: [
+      { id: 'g0', trig: 0, x: 210, max: 0, wait: 1.5, say: ['TSA PRECHECK, REPORTING!'] },
+      { id: 'g1', enc: 'g1', x: 1150, first: 2, every: 3.5, max: 3, say: ['LIQUIDS UNDER 100 ML!', 'IS THIS YOUR BAG?', 'RANDOM SCREENING!'] },
+      { id: 'g2', trig: 1660, x: 1760, first: 0.8, every: 2.4, max: 2, say: ['FLIGHT DELAYED!', 'GATE CHANGE!'] },
+      { id: 'g3', enc: 'g3', x: 3940, first: 2, every: 3.5, max: 4, say: ['OVERBOOKED!', 'ONE CARRY-ON ONLY!', 'FINAL CALL!'], bye: 'SEE YOU ON BOARD!' },
+    ],
+    items: [
+      { type: 'p20', x: 180, on: 180 }, { type: 'bleach', x: 860, on: 186 }, { type: 'abx', x: 1460, on: 180 },
+      { type: 'gtc', x: 2010, on: 150 }, { type: 'p20', x: 2680 }, { type: 'p200', x: 3080, on: 186 },
+      { type: 'bleach', x: 3590, on: 176 }, { type: 'gtc', x: 3980, on: 200 },
+    ],
+    hints: [{ id: 'p10', x: 70 }, { id: 'carryon', x: 200 }, { id: 'arch', x: 380 }, { id: 'flapper', x: 560 }, { id: 'passenger', x: 880 },
+            { id: 'carousel', x: 3120 }],
+    arena: { x0: 4240, trig: 4310, homeX: 4640, lungeX: 4560, driftMin: 4620, driftMax: 4660, vialX: 4500, hatchX: 4560, exitX: 4700, dropX: 4310 } },
+  { id: 'poster', name: 'POSTER SESSION', worldW: 4800, hatch: 'hoarder', par: 460, encCap: 6, boss: 'asker', bossScore: 4000, outro: 'POSTERED',
+    grades: [0, 3500, 5500, 7500, 9500],
+    card: ['Convention centre, Hall C. Your poster is board 214.',
+           'LAB SAFETY TIP: Pushpins are sharps.'],
+    sections: [
+      { id: 'reg',   x0: 0,    x1: 1400, name: '8-1  REGISTRATION', tier: 1.14, wash: 'rgba(255,230,180,.05)', wall: ['#6a5a48', '#3a3028'], floor: ['#5a4a3a', '#2e261e'] },
+      { id: 'expo',  x0: 1400, x1: 2800, name: '8-2  EXHIBIT HALL', tier: 1.18, wall: ['#2a4a5a', '#142430'], floor: ['#4a2a34', '#24141a'] },
+      { id: 'hall',  x0: 2800, x1: 4300, name: '8-3  POSTER HALL',  tier: 1.22, wash: 'rgba(255,255,240,.05)', wall: ['#5a4a6a', '#2e2438'], floor: ['#463a52', '#241c2c'] },
+      { id: 'boss8', x0: 4300, x1: 4800, name: 'WALK ME THROUGH IT', boss: true, tier: 1.22, wash: 'rgba(255,255,240,.05)', wall: ['#5a4a6a', '#2e2438'], floor: ['#463a52', '#241c2c'] },
+    ],
+    plats: [
+      // registration
+      { x: 260,  y: 190, w: 110, look: 'regdesk' },
+      { x: 700,  y: 190, w: 120, look: 'regdesk' },
+      { x: 840,  y: 150, w: 70,  look: 'poster', odd: 'small' },     // postdoc 1 on top
+      { x: 1160, y: 190, w: 100, look: 'regdesk' },    // arena g1
+      { x: 1300, y: 150, w: 70,  look: 'poster' },     // arena g1
+      // exhibit hall
+      { x: 1520, y: 184, w: 90,  look: 'booth' },
+      { x: 1720, y: 184, w: 90,  look: 'booth' },
+      { x: 1960, y: 184, w: 90,  look: 'booth' },
+      { x: 2070, y: 140, w: 70,  look: 'poster' },     // postdoc 2 on top
+      { x: 2270, y: 184, w: 90,  look: 'booth' },      // arena g2
+      { x: 2380, y: 150, w: 70,  look: 'poster', odd: 'big' },     // arena g2
+      { x: 2600, y: 184, w: 90,  look: 'booth' },      // arena g2
+      // poster hall: boards over the crowds, with a table to step up from before each bank
+      { x: 2820, y: 190, w: 60,  look: 'regdesk' },
+      { x: 2900, y: 150, w: 80,  look: 'poster' },
+      { x: 3010, y: 150, w: 80,  look: 'poster', odd: 'small' },
+      { x: 3140, y: 190, w: 60,  look: 'regdesk' },
+      { x: 3220, y: 150, w: 80,  look: 'poster' },
+      { x: 3330, y: 142, w: 80,  look: 'poster', odd: 'big' },
+      { x: 3440, y: 150, w: 80,  look: 'poster' },
+      { x: 3590, y: 190, w: 50,  look: 'regdesk' },
+      { x: 3660, y: 150, w: 80,  look: 'poster' },
+      { x: 3770, y: 130, w: 80,  look: 'poster' },     // postdoc 3 on top
+      { x: 3920, y: 186, w: 50,  look: 'booth' },
+      { x: 3990, y: 150, w: 80,  look: 'poster' },     // arena g3
+      { x: 4120, y: 176, w: 80,  look: 'booth' },      // arena g3
+      // boss arena
+      { x: 4380, y: 176, w: 60,  look: 'poster' },
+      { x: 4480, y: 134, w: 60,  look: 'poster' },
+    ],
+    crowds: [
+      { x: 520, w: 130 }, { x: 1830, w: 110 }, { x: 2900, w: 200 }, { x: 3210, w: 320 }, { x: 3650, w: 200 }, { x: 3990, w: 110 },
+    ],
+    pits: [],
+    gantries: [
+      { x: 120, w: 160, door: 200, label: 'REG' }, { x: 1000, w: 140, door: 1080 },
+      { x: 1600, w: 160, door: 1680, label: 'EXPO' }, { x: 3880, w: 160, door: 3960 },
+    ],
+    vents: [600, 1900, 3100], signs: [420, 1480, 2880],
+    placed: [
+      { type: 'lanyard', x: 600, base: 40 }, { type: 'hoarder', x: 820 }, { type: 'lanyard', x: 1240, base: 44 },
+      { type: 'vendor', x: 1640 }, { type: 'hoarder', x: 1880 }, { type: 'lanyard', x: 2080, base: 40 },
+      { type: 'vendor', x: 2380 }, { type: 'lanyard', x: 3120, base: 40 }, { type: 'hoarder', x: 3260 },
+      { type: 'lanyard', x: 3560, base: 36 }, { type: 'vendor', x: 3880 },
+    ],
+    encounters: [
+      { id: 'g1', trig: 1240, lockX: 1000, prof: 'g1', drop: 'ppe', spawns: [
+        { t: 0, type: 'hoarder', from: 'R' }, { t: 1.2, type: 'lanyard', from: 'L' },
+        { t: 3, type: 'vendor', from: 'R' }, { t: 5, type: 'hoarder', from: 'L' }, { t: 6.5, type: 'lanyard', from: 'R' },
+      ] },
+      { id: 'g2', trig: 2420, lockX: 2200, prof: null, drop: 'ethanol', spawns: [
+        { t: 0, type: 'vendor', from: 'R' }, { t: 1.5, type: 'hoarder', from: 'L' },
+        { t: 3.5, type: 'lanyard', from: 'R' }, { t: 5, type: 'vendor', from: 'L' },
+        { t: 7, type: 'hoarder', from: 'R' }, { t: 8.5, type: 'lanyard', from: 'L' },
+      ] },
+      { id: 'g3', trig: 4050, lockX: 3700, prof: 'g3', drop: 'multi', spawns: [
+        { t: 0, type: 'lanyard', from: 'R' }, { t: 1, type: 'vendor', from: 'L' },
+        { t: 3, type: 'hoarder', from: 'R' }, { t: 5, type: 'vendor', from: 'R' },
+        { t: 7, type: 'lanyard', from: 'L' }, { t: 8.5, type: 'hoarder', from: 'L' },
+      ] },
+    ],
+    postdocs: [
+      { x: 870, y: 150, gives: 'ethanol', hair: '#3a2a1a' },
+      { x: 2100, y: 140, gives: 'ppe', hair: '#c9552e' },
+      { x: 3805, y: 130, gives: 'p200', hair: '#1a1a22' },
+    ],
+    checkpoints: [
+      { x: 60, id: 'reg' }, { x: 1450, id: 'expo' }, { x: 2850, id: 'hall' },
+      { x: 4260, id: 'boss8', gate: true, supplies: [{ type: 'ppe', x: 4190 }, { type: 'abx', x: 4220 }, { type: 'bomb', x: 4285 }] },
+    ],
+    profSpots: [
+      { id: 'g0', trig: 0, x: 210, max: 0, wait: 1.5, say: ['SESSION CHAIR, REPORTING!'] },
+      { id: 'g1', enc: 'g1', x: 1080, first: 2, every: 3.5, max: 3, say: ['NAME BADGE, PLEASE!', 'LANYARD REQUIRED!', 'WRONG HALL!'] },
+      { id: 'g2', trig: 1640, x: 1700, first: 0.8, every: 2.4, max: 2, say: ['FREE PENS!', 'SCAN YOUR BADGE?'] },
+      { id: 'g3', enc: 'g3', x: 3960, first: 2, every: 3.5, max: 4, say: ['WHERE IS YOUR N?', 'IN MY DAY!', 'MORE OF A COMMENT!'], bye: 'SEE YOU AT MY KEYNOTE!' },
+    ],
+    items: [
+      { type: 'p20', x: 300, on: 190 }, { type: 'bleach', x: 890, on: 150 }, { type: 'abx', x: 1200, on: 190 },
+      { type: 'gtc', x: 1760, on: 184 }, { type: 'p20', x: 2310, on: 184 }, { type: 'p200', x: 3040, on: 150 },
+      { type: 'bleach', x: 3360, on: 142 }, { type: 'gtc', x: 4020, on: 150 }, { type: 'p1000', x: 3480, on: 150 },
+    ],
+    hints: [{ id: 'p10', x: 70 }, { id: 'lanyard', x: 420 }, { id: 'hoarder', x: 700 }, { id: 'vendor', x: 1480 }],
+    arena: { x0: 4300, trig: 4370, homeX: 4690, lungeX: 4600, driftMin: 4670, driftMax: 4710, vialX: 4560, hatchX: 4600, exitX: 4750, dropX: 4370 } },
+  { id: 'keynote', name: 'THE KEYNOTE', worldW: 5100, hatch: 'cable', par: 520, encCap: 7, boss: 'keynote', bossScore: 5000, outro: 'RETRACTED',
+    grades: [0, 4000, 6500, 9000, 11500],
+    card: ['Plenary hall. Jabroni is presenting. Slide 3 looks familiar.',
+           'LAB SAFETY TIP: Laser pointers are class 3R.'],
+    sections: [
+      { id: 'banquet', x0: 0,    x1: 1500, name: '9-1  THE BANQUET',    tier: 1.22, wash: 'rgba(255,180,120,.05)', wall: ['#5a3a3a', '#2e1c1c'], floor: ['#4a3030', '#241818'] },
+      { id: 'av',      x0: 1500, x1: 2900, name: '9-2  BACKSTAGE AV',   tier: 1.26, wall: ['#2a2a3a', '#121220'], floor: ['#22222e', '#101018'] },
+      { id: 'aud',     x0: 2900, x1: 4600, name: '9-3  THE AUDITORIUM', tier: 1.30, alarm: 0.5, wall: ['#3a2440', '#1c1020'], floor: ['#2e1c34', '#160c1a'] },
+      { id: 'boss9',   x0: 4600, x1: 5100, name: 'THE KEYNOTE', boss: true, tier: 1.30, alarm: 0.5, wall: ['#3a2440', '#1c1020'], floor: ['#2e1c34', '#160c1a'] },
+    ],
+    plats: [
+      // the banquet
+      { x: 240,  y: 192, w: 100, look: 'banquet' },
+      { x: 360,  y: 140, w: 70,  look: 'chandelier' },
+      { x: 540,  y: 192, w: 100, look: 'banquet' },
+      { x: 670,  y: 136, w: 70,  look: 'chandelier' },  // postdoc 1
+      { x: 860,  y: 192, w: 100, look: 'banquet' },
+      { x: 1100, y: 192, w: 100, look: 'banquet' },     // arena g1
+      { x: 1220, y: 140, w: 70,  look: 'chandelier' },  // arena g1
+      { x: 1360, y: 192, w: 90,  look: 'banquet' },     // arena g1
+      // backstage
+      { x: 1600, y: 196, w: 60,  look: 'flightcase' },
+      { x: 1720, y: 150, w: 90,  look: 'truss' },
+      { x: 1900, y: 186, w: 70,  look: 'flightcase' },
+      { x: 2000, y: 136, w: 80,  look: 'truss' },       // postdoc 2
+      { x: 2250, y: 196, w: 60,  look: 'flightcase' },
+      { x: 2330, y: 150, w: 100, look: 'truss' },       // arena g2
+      { x: 2600, y: 186, w: 70,  look: 'flightcase' },  // arena g2
+      { x: 2690, y: 140, w: 80,  look: 'truss' },       // arena g2
+      // the auditorium: banks of tiered seats, up and over
+      { x: 3000, y: 212, w: 70, look: 'tier' }, { x: 3070, y: 196, w: 70, look: 'tier' }, { x: 3140, y: 180, w: 70, look: 'tier' },
+      { x: 3210, y: 164, w: 70, look: 'tier' }, { x: 3280, y: 148, w: 70, look: 'tier' },
+      { x: 3560, y: 212, w: 70, look: 'tier' }, { x: 3630, y: 196, w: 70, look: 'tier' }, { x: 3700, y: 180, w: 70, look: 'tier' },
+      { x: 3770, y: 164, w: 70, look: 'tier' }, { x: 3840, y: 148, w: 70, look: 'tier' }, { x: 3910, y: 132, w: 70, look: 'tier' },   // postdoc 3 on the top row
+      { x: 4200, y: 196, w: 70, look: 'tier' }, { x: 4270, y: 180, w: 70, look: 'tier' }, { x: 4340, y: 196, w: 70, look: 'tier' },   // arena g3
+      // the stage
+      { x: 4710, y: 176, w: 80, look: 'truss' },
+      { x: 4840, y: 140, w: 70, look: 'truss' },
+    ],
+    spots: [
+      { x0: 2960, x1: 3460, period: 6.0, src: 3210 },
+      { x0: 3560, x1: 4060, period: 5.2, ph: 1.4, src: 3810 },
+      { x0: 4120, x1: 4560, period: 4.6, ph: 2.6, src: 4340 },
+    ],
+    pits: [{ x: 3380, w: 70, look: 'shaft' }],
+    gantries: [
+      { x: 120, w: 160, door: 200, label: 'DINNER' }, { x: 1000, w: 140, door: 1080 },
+      { x: 1700, w: 160, door: 1780, label: 'STAGE' }, { x: 4060, w: 160, door: 4140 },
+    ],
+    vents: [700, 1950, 2800], signs: [380, 1560, 2980],
+    placed: [
+      { type: 'waiter', x: 380 }, { type: 'waiter', x: 760 }, { type: 'mic', x: 1000 },
+      { type: 'cable', x: 1650 }, { type: 'mic', x: 1850 }, { type: 'cable', x: 2150 }, { type: 'waiter', x: 2300 },
+      { type: 'tweeter', x: 3110, base: 196 }, { type: 'tweeter', x: 3250, base: 164 }, { type: 'cable', x: 3480 },
+      { type: 'tweeter', x: 3660, base: 196 }, { type: 'tweeter', x: 3800, base: 164 }, { type: 'tweeter', x: 3950, base: 132 },
+      { type: 'mic', x: 4100 },
+    ],
+    encounters: [
+      { id: 'g1', trig: 1240, lockX: 1000, prof: 'g1', drop: 'ppe', spawns: [
+        { t: 0, type: 'waiter', from: 'R' }, { t: 1.2, type: 'cable', from: 'L' },
+        { t: 3, type: 'waiter', from: 'L' }, { t: 5, type: 'vendor', from: 'R' }, { t: 6.5, type: 'cable', from: 'R' },
+      ] },
+      { id: 'g2', trig: 2600, lockX: 2380, prof: null, drop: 'ethanol', spawns: [
+        { t: 0, type: 'cable', from: 'R' }, { t: 1, type: 'cable', from: 'L' }, { t: 2, type: 'waiter', from: 'R' },
+        { t: 4, type: 'lanyard', from: 'L' }, { t: 5.5, type: 'cable', from: 'R' },
+        { t: 7, type: 'waiter', from: 'L' }, { t: 8.5, type: 'flapper', from: 'R' },
+      ] },
+      { id: 'g3', trig: 4300, lockX: 3980, prof: 'g3', drop: 'multi', spawns: [
+        { t: 0, type: 'cable', from: 'R' }, { t: 1, type: 'waiter', from: 'L' },
+        { t: 3, type: 'vendor', from: 'R' }, { t: 4.5, type: 'cable', from: 'L' },
+        { t: 6, type: 'carryon', from: 'R' }, { t: 7.5, type: 'waiter', from: 'R' }, { t: 9, type: 'hoarder', from: 'L' },
+      ] },
+    ],
+    postdocs: [
+      { x: 700, y: 136, gives: 'ethanol', hair: '#3a2a1a' },
+      { x: 2035, y: 136, gives: 'ppe', hair: '#c9552e' },
+      { x: 3945, y: 132, gives: 'p200', hair: '#1a1a22' },
+    ],
+    checkpoints: [
+      { x: 60, id: 'banquet' }, { x: 1540, id: 'av' }, { x: 2940, id: 'aud' },
+      { x: 4560, id: 'boss9', gate: true, supplies: [{ type: 'ppe', x: 4490 }, { type: 'abx', x: 4520 }, { type: 'p1000', x: 4550 }, { type: 'bomb', x: 4585 }] },
+    ],
+    profSpots: [
+      { id: 'g0', trig: 0, x: 210, max: 0, wait: 1.5, say: ['SESSION CHAIR, REPORTING!'] },
+      { id: 'g1', enc: 'g1', x: 1080, first: 2, every: 3.5, max: 3, say: ['CHICKEN OR FISH?', 'PLEASE BE SEATED!', 'NO FLASH PHOTOGRAPHY!'] },
+      { id: 'g2', trig: 1720, x: 1780, first: 0.8, every: 2.4, max: 2, say: ['MIC CHECK!', 'RUNNING OVER!'] },
+      { id: 'g3', enc: 'g3', x: 4140, first: 2, every: 3.5, max: 4, say: ['SLIDE 214 OF 340!', 'ONE MINUTE!', 'NEXT SLIDE PLEASE!'], bye: 'HOLD YOUR QUESTIONS TO THE END!' },
+    ],
+    items: [
+      { type: 'p20', x: 280, on: 192 }, { type: 'bleach', x: 390, on: 140 }, { type: 'abx', x: 900, on: 192 },
+      { type: 'gtc', x: 1740, on: 150 }, { type: 'p200', x: 1930, on: 186 }, { type: 'p20', x: 2360, on: 150 },
+      { type: 'bleach', x: 3300, on: 148 }, { type: 'p1000', x: 3860, on: 148 }, { type: 'gtc', x: 4290, on: 180 },
+    ],
+    hints: [{ id: 'p10', x: 70 }, { id: 'waiter', x: 300 }, { id: 'mic', x: 900 }, { id: 'cable', x: 1560 }],
+    arena: { x0: 4600, trig: 4670, homeX: 5020, lungeX: 4950, driftMin: 5000, driftMax: 5040, vialX: 4900, hatchX: 4950, exitX: 5050, dropX: 4670 } },
 ];
-// Two campaigns share LEVELS. camp is the active one; its levels array is absolute indices into LEVELS.
+// The campaigns share LEVELS. camp is the active one; its levels array is absolute indices into LEVELS.
+// skin picks the kit art and names ('lab' or 'office'), card the word on the between-level card, final the campaign report head,
+// over the game over title, tag and cleared the title screen record labels. rec is filled from localStorage below.
 const CAMPAIGNS = [
   { id: 'breach', title: 'CONTAINMENT BREACH', levels: [0, 1, 2], save: 'cb-level', ranks: RANKS, sub: 'CRYPTOBACTER: CONTAINED',
     report: 'INCIDENT REPORT', best: 'cb-best', fast: 'cb-fast', doneKey: 'cb-done',
+    skin: 'lab', card: 'LEVEL', final: 'FINAL INCIDENT REPORT', over: 'CONTAINMENT FAILED', tag: 'BEST', cleared: 'BREACH CLEARED',
     bands: [[2, 'ROOF + HELIPAD', '#1c2444'], [0, 'BSL-3 WING', '#3d4d7c'], [1, 'UNDERCROFT', '#2f4a44']] },
   { id: 'grant', title: 'RESUBMISSION', levels: [3, 4, 5], save: 'cb-grant', ranks: GRANT_RANKS, sub: 'GRANT: FUNDED',
     report: 'RESPONSE', best: 'cb-grant-best', fast: 'cb-grant-fast', doneKey: 'cb-grant-done',
+    skin: 'office', card: 'RESPONSE', final: 'FINAL RESPONSE', over: 'NOT DISCUSSED', tag: 'GRANT', cleared: 'GRANT FUNDED',
     bands: [[5, 'THE DOCUMENT', '#3a2a28'], [3, 'OFFICE', '#4a5568'], [4, 'HOTEL', '#5a4a3a']] },
+  { id: 'conf', title: 'SCOOPED', levels: [6, 7, 8], save: 'cb-conf', ranks: CONF_RANKS, sub: 'DATA: RECLAIMED',
+    report: 'SESSION REPORT', best: 'cb-conf-best', fast: 'cb-conf-fast', doneKey: 'cb-conf-done',
+    pdLines: PD_LINES_SWAG, grades: CONF_GRADES, fullLab: 'WHOLE LAB AT THE BAR',
+    skin: 'swag', card: 'SESSION', final: 'FINAL SESSION REPORT', over: 'ABSTRACT WITHDRAWN', tag: 'CONF', cleared: 'PAPER RETRACTED',
+    bands: [[8, 'AUDITORIUM', '#3a2440'], [7, 'CONVENTION CENTER', '#5a4a3a'], [6, 'AIRPORT', '#3a4a5a']] },
 ];
 let camp = CAMPAIGNS[0];
 const campOf = n => CAMPAIGNS.find(c => c.levels.includes(n)) || CAMPAIGNS[0];
@@ -1166,11 +1511,11 @@ function withDrawers(plats) {
   }
   return out;
 }
-const solid = pl => !pl.drawer || pl.open >= 0.8;
+const solid = pl => (!pl.drawer || pl.open >= 0.8) && laneLive(pl);
 // Points the table globals at level n. Touches no runtime state.
 function loadLevel(n) {
   L = LEVELS[n]; levelN = n;
-  SECTIONS = L.sections; PLATS = L._plats || (L._plats = withDrawers(L.plats)); PITS = L.pits || []; GANTRIES = L.gantries; VENTS = L.vents || [];
+  SECTIONS = L.sections; PLATS = L._plats || (L._plats = withDrawers(L.plats), buildLanes(L, L._plats), L._plats); PITS = L.pits || []; GANTRIES = L.gantries; VENTS = L.vents || [];
   LAMPS = L.lamps || []; SIGNS = L.signs || []; PUDDLES = L.puddles || []; JETS = L.jets || []; ICICLES = L.icicles || [];
   PLACED = L.placed; ENCOUNTERS = L.encounters; POSTDOCS = L.postdocs; CHECKPOINTS = L.checkpoints;
   PROF_SPOTS = L.profSpots; ITEMS = L.items || []; HINTS = L.hints || [];
@@ -1369,12 +1714,12 @@ function buildTxt() {
        'Bomb: ' + K.bomb + ' (' + K.down + ' + ' + K.bomb + ' drops it)    Swap: ' + K.swap + ' or 1-7    Antibiotic: ' + keyName('abx') + '    Decon shower: ' + K.up + '    Pause: ' + keyNames('pause')];
   // Hint pills, one line each, shown once per run. Level rows fire by position, the rest from events.
   HINT_TXT = {
-    p10:   isGrant() ? 'BALLPOINT: WEAK, BUT IT NEVER RUNS DRY.' : 'P10 TIPS: WEAK, BUT THEY NEVER RUN OUT.',
-    p20:   (isGrant() ? 'RED PEN HITS HARDER. ' : 'P20 TIPS HIT HARDER. ') + K.swap + ' SWAPS WEAPON.',
+    p10:   isGrant() ? 'BALLPOINT: WEAK, BUT IT NEVER RUNS DRY.' : isSwag() ? 'FREE PEN: WEAK, BUT THE EXPO HAS THOUSANDS.' : 'P10 TIPS: WEAK, BUT THEY NEVER RUN OUT.',
+    p20:   (isGrant() ? 'RED PEN HITS HARDER. ' : isSwag() ? 'BUSINESS CARDS HIT HARDER. ' : 'P20 TIPS HIT HARDER. ') + K.swap + ' SWAPS WEAPON.',
     decon: 'DECON SHOWER: STAND IN IT AND PRESS ' + K.up + '. SAVES AND REFILLS PPE.',
     down:  'ON A PLATFORM, HOLD ' + K.down + ' AND SHOOT TO FIRE STRAIGHT DOWN.',
-    half:  isGrant() ? 'HALF A WHITE-OUT. NOW FIND THE ERASER.' : 'HALF A BLEACH BOMB. NOW FIND THE OTHER BOTTLE.',
-    bomb:  (isGrant() ? 'WHITE-OUT + ERASER = CORRECTION. ' : 'BLEACH + GTC = BOMB. ') + K.bomb + ' THROWS, ' + K.down + ' + ' + K.bomb + ' DROPS. THE MIST HURTS YOU TOO.',
+    half:  isGrant() ? 'HALF A WHITE-OUT. NOW FIND THE ERASER.' : isSwag() ? 'HOTEL COFFEE. NOW FIND A DANISH.' : 'HALF A BLEACH BOMB. NOW FIND THE OTHER BOTTLE.',
+    bomb:  (isGrant() ? 'WHITE-OUT + ERASER = CORRECTION. ' : isSwag() ? 'COFFEE + DANISH = SUGAR CRASH. ' : 'BLEACH + GTC = BOMB. ') + K.bomb + ' THROWS, ' + K.down + ' + ' + K.bomb + ' DROPS. THE MIST HURTS YOU TOO.',
     abx:   'ANTIBIOTIC GUN: THE ONLY CURE FOR RESISTANT CELLS. ' + K.abx + '.',
     res:   'RESISTANT CELL! TIPS BOUNCE OFF. ' + K.abx + (isTouch ? '.' : ' FOR THE ANTIBIOTIC GUN.'),
     p1000: 'P1000 TIPS: BASICALLY MISSILES. SLOW AND LOUD. ' + K.p1000 + '.',
@@ -1395,6 +1740,21 @@ function buildTxt() {
     footnote:'FOOTNOTES: ONE HIT EACH. SWARMS HOME IN SLOWLY.',
     pvalue:  'P-VALUE: ONLY VULNERABLE WHILE GREEN (p < 0.05). WATCH FOR HIT!',
     cite:    'CITATIONS: SHOOT THEM TO REBUT — THEY FLY BACK AND HURT REVIEWER 2.',
+    arch:    'X-RAY ARCH: RED SCANS YOU AND CONFISCATES YOUR KIT. RIDE A BIN THROUGH, OR WAIT FOR GREEN.',
+    carryon: 'CARRY-ON: WHEN THE HANDLE GOES UP, IT CHARGES. JUMP IT.',
+    passenger:'BOARDING GROUP 9: THEY JUST RUN AT YOU.',
+    flapper: 'DEPARTURES TILE: IT FIRES WHEN IT FLIPS TO !!',
+    bins:    'OVERHEAD BINS: CONTENTS MAY HAVE SHIFTED.',
+    carousel:'BAGGAGE CAROUSEL: RIDE THE SUITCASES ACROSS.',
+    crowd:   'CROWD: SLOW GOING, AND LOW SHOTS STOP IN IT. GO OVER THE POSTER BOARDS.',
+    lanyard: 'LANYARD: STAY OUT FROM UNDER IT, OR IT WHIPS DOWN FOR A BADGE CHECK.',
+    vendor:  'VENDOR: WHEN HE SAYS SCAN?, CHANGE HEIGHT. THE BEAM IS STRAIGHT.',
+    hoarder: 'SWAG HOARDER: HE GRABS LOOSE PICKUPS. SHOOT HIM AND HE DROPS THEM.',
+    waiter:  'WAITER: WHEN THE TRAY GOES UP, MOVE. CANAPES HURT.',
+    cable:   'XLR CABLE: IT SPARKS, THEN LUNGES. JUMP IT.',
+    mic:     'FEEDBACK: THE MIC SENDS A SQUEAL ALONG THE FLOOR BOTH WAYS. JUMP IT.',
+    qa:      'Q&A: HE DUCKS. RIDE A COMMENT BUBBLE AND ASK FROM UP THERE.',
+    spot:    'SPOTLIGHT: ON CAMERA, THE AUDIENCE FILMS AND TWEETS AT YOU. STAY IN THE DARK.',
   };
 }
 // After any change to binds. Whatever is physically held is let go, so no key sticks to an action it has left.
@@ -1553,9 +1913,17 @@ let state = 'title';             // intro | title | play | pause | dead | over |
 let stateT = 0;
 let time = 0;
 let score = 0;
-let best = 0, grantBest = 0;
-try { best = +localStorage.getItem('cb-best') || 0; } catch (e) {}
-try { grantBest = +localStorage.getItem('cb-grant-best') || 0; } catch (e) {}
+// Each campaign's records: prog is the highest level reached (1 based within it), best the best score,
+// fast the fastest whole run from its first level, done whether it has been finished.
+const storeGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+const storeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+function loadRec(c) {
+  c.rec = { prog: clamp(Math.floor(+storeGet(c.save)) || 1, 1, c.levels.length), best: +storeGet(c.best) || 0,
+            fast: +storeGet(c.fast) || 0, done: !!storeGet(c.doneKey) };
+}
+CAMPAIGNS.forEach(loadRec);
+// Raises camp's best score to s if it beats it. Returns whether it did.
+function recBest(c, s) { if (s <= c.rec.best) return false; c.rec.best = s; storeSet(c.best, s); return true; }
 let shake = 0;
 let banner = 0, bannerText = '';
 let goT = 0;                     // GO arrow after a cleared scroll lock
@@ -1575,17 +1943,7 @@ let wantPause = false;           // a pause asked for in the death beat, served 
 let hint = { str: '', t: 0, q: [] };   // the hint pill on screen and the ones waiting behind it
 let hud = { shake: null };       // shake: { id, t } jitters a weapon slot after a refused select
 let results = null;              // tally shown on the results screen, see finishLevel
-let fastest = 0, grantFast = 0;
-try { fastest = +localStorage.getItem('cb-fast') || 0; } catch (e) {}
-try { grantFast = +localStorage.getItem('cb-grant-fast') || 0; } catch (e) {}
-let progress = 1;                // highest breach level reached, 1 based within that campaign
-try { progress = clamp(Math.floor(+localStorage.getItem('cb-level')) || 1, 1, 3); } catch (e) {}
-let grantProgress = 1;           // highest grant level reached, 1 based within that campaign
-try { grantProgress = clamp(Math.floor(+localStorage.getItem('cb-grant')) || 1, 1, 3); } catch (e) {}
-let done = false, grantDone = false;
-try { done = !!localStorage.getItem('cb-done'); } catch (e) {}
-try { grantDone = !!localStorage.getItem('cb-grant-done'); } catch (e) {}
-let menuSel = 0;                 // highlighted title row: 0 new, 1 continue, 2 resubmission, 3 controls
+let menuSel = 0;                // highlighted title row: 0 new, 1 continue, 2 resubmission, 3 controls, 4 scooped
 let pauseSel = 0;                // highlighted pause button, an index into PAUSE_BTN
 // The controls screen: sel is the row (actions, then reset, then back), col the key or its alternate,
 // wait is true while the next key pressed becomes the binding, from is the state to go back to.
@@ -1598,6 +1956,7 @@ function makePlayer(x) {
     onGround: true, onPlat: false, coyote: 0, drop: 0, tier: 0,
     fireCd: 0, weapon: 'p10', ppe: ppeMax, inv: 0, sq: 0, run: 0,   // weapon mirrors kit.sel for drawNinja
     slowT: 0, jumpsNeeded: 0,                        // TANGLED / latched: halves run until two jumps
+    confT: 0, plat: null,                            // confT: kit confiscated at an x-ray arch. plat: the platform she stands on
   };
 }
 function tanglePlayer(why = 'TANGLED!') {
@@ -1605,7 +1964,7 @@ function tanglePlayer(why = 'TANGLED!') {
   if (p.slowT <= 0) floater(p.x, p.y - 36, why, '#ff6b78');
   p.slowT = SLOW_T; p.jumpsNeeded = 2;
 }
-const makeIcicles = () => ICICLES.map(x => ({ x, y: 14, st: 0, t: 0, vy: 0 }));   // st: 0 hang, 1 shake, 2 fall, 3 gone
+const makeIcicles = () => ICICLES.map(x => ({ x, y: L.icicleLook === 'bag' ? 44 : 14, st: 0, t: 0, vy: 0 }));   // st: 0 hang, 1 shake, 2 fall, 3 gone
 // The Tenure Track. mode: wait | intro | idle | open | volley | lob | rain | lunge | fog | break | dead.
 // t is time in the current step, n its duration or count, sub its inner stage.
 function makeTrack(phase = 1) {
@@ -1639,6 +1998,7 @@ function topUpKit(m) {
 const hasAmmo = id => id === 'p10' || (id === 'abx' ? kit.abxGun : kit.ammo[id] > 0);
 function selectWeapon(id) {
   if (!WEAPONS[id] || id === kit.sel) return;
+  if (player.confT > 0 && id !== 'p10') { sfx.empty(); hud.shake = { id, t: 0.2 }; floater(player.x, player.y - 36, 'CONFISCATED', '#ff6b78'); return; }
   if (!hasAmmo(id)) { sfx.empty(); hud.shake = { id, t: 0.2 }; return; }
   kit.last = kit.sel;
   kit.sel = player.weapon = id;
@@ -1678,7 +2038,7 @@ function shuffle(a) {
 function initRun(n) { overStreak = 0; ppeMax = PPE;
   camp = campOf(n);
   run = { from: n, score0: 0, continues: 0, time: 0, stats: camp.levels.map(() => null), saved: [], hints: {},
-          deck: [0, ...shuffle(PD_LINES.map((_, i) => i).slice(1))], said: 0 };
+          deck: [0, ...shuffle((camp.pdLines || PD_LINES).map((_, i) => i).slice(1))], said: 0 };
   score = 0; lives = LIVES;
   kit = freshKit();
   buildTxt();   // grant campaign swaps bomb / half hint wording
@@ -1712,29 +2072,21 @@ function initLevel(n) {
   hint = { str: '', t: 0, q: [] }; hud.shake = null;
   ITEMS.forEach((it, i) => pickups.push({ type: it.type, x: it.x, y: (it.on ?? FLOOR) - 7, landed: true, life: Infinity, item: i }));
   for (const pl of PLATS) if (pl.drawer) { pl.open = 0; pl.opening = false; }
+  initScooped();
 }
 function initGame() { camp = CAMPAIGNS[0]; initRun(0); initLevel(0); }
 function newGame() { camp = CAMPAIGNS[0]; initRun(0); startLevel(0); }
-// Picks the breach campaign up at the highest level reached, with that level's starting kit.
-function continueGame() { const n = progress - 1; initRun(n); startInter(n); }
-// RESUBMISSION: continue if a grant save exists, otherwise start from level 4.
-function startGrant() {
-  camp = CAMPAIGNS[1];
-  const n = grantProgress >= 2 ? camp.levels[grantProgress - 1] : camp.levels[0];
-  initRun(n); startInter(n);
-}
+// Picks campaign c up at the highest level reached, with that level's starting kit. With no save that is its first level.
+function startCamp(c) { camp = c; const n = c.levels[c.rec.prog - 1]; initRun(n); startInter(n); }
+const continueGame = () => startCamp(CAMPAIGNS[0]);
 function startLevel(n) { inter = null; initLevel(n); setState('play'); settlePause(); }
 // Level n is next: saves the progress and shows the card for it.
 function startInter(n) { saveProgress(campIdx(n) + 1); inter = { n }; sfx.chime(); setState('inter'); }
 // k is 1-based within the active campaign.
-function saveProgress(k) {
-  if (camp.id === 'grant') {
-    if (k > grantProgress) { grantProgress = k; try { localStorage.setItem(camp.save, k); } catch (e) {} }
-  } else if (k > progress) { progress = k; try { localStorage.setItem(camp.save, k); } catch (e) {} }
-}
-const campProg = () => camp.id === 'grant' ? grantProgress : progress;
+function saveProgress(k) { if (k > camp.rec.prog) { camp.rec.prog = k; storeSet(camp.save, k); } }
+const campProg = () => camp.rec.prog;
 // With a breach save the title menu opens on Continue.
-const menuReset = () => { menuSel = progress >= 2 ? 1 : 0; };
+const menuReset = () => { menuSel = CAMPAIGNS[0].rec.prog >= 2 ? 1 : 0; };
 function startIntro() { initGame(); skipArm = 0; menuReset(); setState('intro'); csStart(INTRO); }
 // The title screen is the last frame of the intro, held.
 function toTitle() { initGame(); inter = null; menuReset(); csStart(INTRO); cs.t = INTRO.len; csEval(); setState('title'); }
@@ -1921,8 +2273,13 @@ function press(code, x, y, m = 0) {
 // Q is the quit shortcut of the pause screen as long as no other action took the key.
 const quitKeyFree = () => !KEYMAP.KeyQ && (!KEYACT.KeyQ || KEYACT.KeyQ === 'prev');
 // The title menu: new game, continue (breach save), resubmission (always), controls.
-const titleRows = () => progress >= 2 ? [0, 1, 2, 3] : [0, 2, 3];
-const menuRow = (i, n) => ({ ...MENU[i], y: MENU[i].y + (MENU.length - n) * MENU[0].h / 2 });   // fewer rows sit centred
+const titleRows = () => CAMPAIGNS[0].rec.prog >= 2 ? [0, 1, 2, 4, 3] : [0, 2, 4, 3];
+const MENU_CAMP = { 2: 1, 4: 2 };   // title row -> CAMPAIGNS index
+// row i of n on the title: a gap opens before the campaigns and before CONTROLS, and the block sits centred on MENU.mid
+function menuRow(i, n) {
+  const rows = titleRows(), off = k => { let y = 0; for (let j = 1; j <= k; j++) y += MENU.h + (rows[j] === 2 || rows[j] === 3 ? MENU.gap : 0); return y; };
+  return { x: MENU.x, w: MENU.w, h: MENU.h, y: MENU.mid - (off(n - 1) + MENU.h) / 2 + off(i) };
+}
 function titlePress(code, x, y, m) {
   const rows = titleRows(), dir = menuDir(code);
   if (dir) {
@@ -1935,8 +2292,8 @@ function titlePress(code, x, y, m) {
   const row = tapRow(rows.map((r, i) => menuRow(i, rows.length)), x, y, Math.min(m, 3));
   if (row >= 0) menuSel = rows[row];
   if (menuSel === 3) openKeys('title');
-  else if (menuSel === 2) startGrant();
-  else if (menuSel === 1 && progress >= 2) continueGame();
+  else if (MENU_CAMP[menuSel]) startCamp(CAMPAIGNS[MENU_CAMP[menuSel]]);
+  else if (menuSel === 1 && CAMPAIGNS[0].rec.prog >= 2) continueGame();
   else newGame();
 }
 
@@ -2025,6 +2382,7 @@ function respawn() {
   enemies = []; bullets = []; spores = []; flasks = []; shots = [];
   bombs = []; clouds = []; pools = []; waves = [];
   lvl.placed = lvl.placed.map(() => 0);   // enemies ahead of the checkpoint come back too
+  PLACED.forEach((r, k) => { if (r.x > c.x - 60 && r.x < c.x + 160) lvl.placed[k] = 2; });   // but none on top of her
   // a postdoc freed in her last moment still leaves the gift behind
   POSTDOCS.forEach((d, i) => {
     const r = lvl.pdr[i];
@@ -2124,6 +2482,41 @@ function spawnEnemy(type, x, o = {}) {
     const base = o.base ?? rand(70, 110);
     e = { type, x, y: base, base, home: x, r: PVALUE.r, hp: PVALUE.hp, t: 0, flipAt: PVALUE.flipT, sig: false, cd: rand(0.5, 1.2), flash: 0 };
     enemies.push(e);
+  } else if (type === 'carryon') {
+    e = { type, x, y: FLOOR, vy: 0, r: CARRYON.r, hp: CARRYON.hp, mode: 'roll', t: rand(0.5, 1.2), dir: o.dir || -1, handle: 0, spin: 0,
+          col: Math.floor(rand(0, BAG_COL.length)), flash: 0 };
+    enemies.push(e);
+  } else if (type === 'passenger') {
+    e = { type, x, y: FLOOR, vy: 0, r: PASSENGER.r, hp: PASSENGER.hp, dir: o.dir || -1, step: rand(0, 6), wait: 0,
+          col: Math.floor(rand(0, 4)), skin: Math.floor(rand(0, 3)), flash: 0 };
+    enemies.push(e);
+  } else if (type === 'waiter') {
+    e = { type, x, y: FLOOR, vy: 0, r: WAITER.r, hp: WAITER.hp, mode: 'walk', t: rand(0.6, 1.4), dir: o.dir || -1, tray: 0, flash: 0 };
+    enemies.push(e);
+  } else if (type === 'cable') {
+    e = { type, x, y: FLOOR, vy: 0, r: CABLE.r, hp: CABLE.hp, mode: 'crawl', t: rand(0.4, 1), dir: o.dir || -1, trail: [], flash: 0 };
+    enemies.push(e);
+  } else if (type === 'mic') {
+    e = { type, x, y: FLOOR, vy: 0, r: MIC.r, hp: MIC.hp, mode: 'idle', t: rand(0.8, 2), flash: 0 };
+    enemies.push(e);
+  } else if (type === 'tweeter') {
+    e = { type, x, y: o.base ?? FLOOR, r: TWEETER.r, hp: TWEETER.hp, mode: 'idle', t: rand(0.3, 1.2), col: Math.floor(rand(0, 3)), skin: Math.floor(rand(0, 3)), flash: 0 };
+    enemies.push(e);
+  } else if (type === 'lanyard') {
+    const ay = o.base ?? 40;
+    e = { type, x, y: ay + LANYARD.len, ax: x, ay, r: LANYARD.r, hp: LANYARD.hp, mode: 'swing', t: 0, ph: rand(0, 6), cd: rand(0.5, 1.5), flash: 0 };
+    enemies.push(e);
+  } else if (type === 'vendor') {
+    e = { type, x, y: FLOOR, vy: 0, r: VENDOR.r, hp: VENDOR.hp, mode: 'walk', t: rand(0.8, 1.6), dir: o.dir || -1, by: FLOOR - 12, beam: 0, flash: 0 };
+    enemies.push(e);
+  } else if (type === 'hoarder') {
+    e = { type, x, y: FLOOR, vy: 0, r: HOARDER.r, hp: HOARDER.hp, dir: o.dir || -1, loot: null, target: null, flash: 0 };
+    enemies.push(e);
+  } else if (type === 'flapper') {
+    const base = o.base ?? rand(55, 85);
+    e = { type, x, y: base, base, vx: (o.dir || -1) * FLAPPER.cruise, home: o.enc ? null : o.home ?? x, r: FLAPPER.r, hp: FLAPPER.hp,
+          mode: 'cruise', t: rand(0, 6), cd: rand(1, 2), ch: 'B4', flash: 0 };
+    enemies.push(e);
   } else {
     e = { type: 'phage', x, y: FLOOR, vx: 0, vy: 0, r: PHAGE.r, hp: PHAGE.hp, mode: 'walk', t: 0, cd: rand(0.5, 1.1),
           dir: o.dir || -1, burst: o.burst || 1, pend: 0, tick: false, onGround: true, onPlat: false, flash: 0 };
@@ -2174,7 +2567,7 @@ function moveBody(b, dt) {
     for (const pl of PLATS) {
       if (pl.x > b.x + 40 || pl.x + pl.w < b.x - 40) continue;
       if (solid(pl) && prev <= pl.y && b.y >= pl.y && b.x > pl.x - 3 && b.x < pl.x + pl.w + 3) {
-        b.y = pl.y; b.onPlat = true; hit = true; break;
+        b.y = pl.y; b.onPlat = true; b.plat = pl; hit = true; break;
       }
     }
   }
@@ -2185,7 +2578,11 @@ const centre = e => e.type === 'blob' ? { x: e.x, y: e.y - e.r } : e.type === 'r
   : e.type === 'phage' ? { x: e.x, y: e.y - 17 } : e.type === 'rat' ? { x: e.x, y: e.y - 6 }
   : e.type === 'biofilm' ? { x: e.x, y: e.y - 3 } : e.type === 'taq' ? { x: e.x, y: e.y - 8 }
   : e.type === 'stapler' || e.type === 'spinner' || e.type === 'scorecard' ? { x: e.x, y: e.y - 8 }
-  : e.type === 'typo' ? { x: e.x, y: e.y - 6 } : { x: e.x, y: e.y };
+  : e.type === 'typo' ? { x: e.x, y: e.y - 6 } : e.type === 'carryon' ? { x: e.x, y: e.y - 10 }
+  : e.type === 'passenger' ? { x: e.x, y: e.y - 14 } : e.type === 'vendor' ? { x: e.x, y: e.y - 20 }
+  : e.type === 'hoarder' ? { x: e.x, y: e.y - 14 } : e.type === 'waiter' ? { x: e.x, y: e.y - 20 }
+  : e.type === 'cable' ? { x: e.x, y: e.y - 5 } : e.type === 'mic' ? { x: e.x, y: e.y - 24 }
+  : e.type === 'tweeter' ? { x: e.x, y: e.y - 16 } : { x: e.x, y: e.y };
 // true when a thing spanning [x, x + w] is on or near the screen
 const vis = (x, w = 0) => x + w > camX - 40 && x < camX + W + 40;
 
@@ -2242,6 +2639,16 @@ const ENEMY = {
   typo: { col: '#e0283c', n: 10, score: 'typo', upd: updateTypo },
   footnote: { col: '#e0283c', n: 6, score: 'footnote', upd: updateFootnote },
   pvalue: { col: '#7dff5a', n: 14, score: 'pvalue', upd: updatePvalue, col2: '#fff6e8' },
+  carryon: { col: '#8a3a3a', n: 14, score: 'carryon', upd: updateCarryon, col2: '#ffe066', say: 'CHECKED', sayCol: '#ffe066' },
+  passenger: { col: '#7a5ab0', n: 10, score: 'passenger', upd: updatePassenger },
+  flapper: { col: '#ffe066', n: 12, score: 'flapper', upd: updateFlapper, col2: '#14141c' },
+  lanyard: { col: '#3a5a8a', n: 10, score: 'lanyard', upd: updateLanyard, col2: '#fff6e8' },
+  vendor: { col: '#e8ecf4', n: 14, score: 'vendor', upd: updateVendor, col2: '#ff6b78', say: 'UNSUBSCRIBED', sayCol: '#ff6b78' },
+  hoarder: { col: '#7a6a9a', n: 12, score: 'hoarder', upd: updateHoarder, col2: '#e8dcc0' },
+  waiter: { col: '#14141c', n: 14, score: 'waiter', upd: updateWaiter, col2: '#e8b060' },
+  cable: { col: '#2a2a34', n: 10, score: 'cable', upd: updateCable, col2: '#ffe066', say: 'UNPLUGGED', sayCol: '#ffe066' },
+  mic: { col: '#8a90a0', n: 12, score: 'mic', upd: updateMic, col2: '#ffe066', say: 'MIC DROP', sayCol: '#ffe066' },
+  tweeter: { col: '#5ae6ff', n: 10, score: 'tweeter', upd: updateTweeter, col2: '#ffffff', say: 'LOGGED OFF', sayCol: '#5ae6ff' },
 };
 // split is false when the kill is a clean up (a pit, a boss phase break): no children, no loot.
 function killEnemy(e, split = true) {
@@ -2266,6 +2673,7 @@ function killEnemy(e, split = true) {
     if (T.say) floater(c.x, c.y - 12, T.say, T.sayCol || T.col);
   }
   if (e.res) burst(c.x, c.y, RES.glow, 6, 70);
+  if (e.loot) { pickups.push({ type: e.loot.type, n: e.loot.n, x: c.x, y: Math.min(c.y, FLOOR - 7), landed: false, life: PICKUP_LIFE }); floater(c.x, c.y - 18, 'DROPPED IT', '#ffe066'); }
   // now and then a kill shakes a few loose tips out
   const key = e.type !== 'blob' ? e.type : e.size === 2 ? 'blobL' : '';
   if (split && !inPit(c.x) && Math.random() < (DROP[key] || 0)) {
@@ -2371,9 +2779,7 @@ function update(dt) {
       if (lives > 0) respawn();
       else {
         setState('over'); overStreak++;
-        if (camp.id === 'grant') {
-          if (score > grantBest) { grantBest = score; try { localStorage.setItem(camp.best, grantBest); } catch (e) {} }
-        } else if (score > best) { best = score; try { localStorage.setItem(camp.best, best); } catch (e) {} }
+        recBest(camp, score);
       }
     }
   }
@@ -2389,7 +2795,10 @@ function updatePlayer(dt) {
   const live = boss.mode !== 'intro';   // input is frozen while the boss makes his entrance
   const move = live ? (keys.right ? 1 : 0) - (keys.left ? 1 : 0) : 0;
   p.slowT = Math.max(0, p.slowT - dt);
-  const speed = p.slowT > 0 ? RUN * 0.5 : RUN;
+  const crowd = p.onGround && !p.onPlat && inCrowd(p.x);
+  const speed = (p.slowT > 0 ? RUN * 0.5 : RUN) * (crowd ? CROWD.slow : 1);
+  if (crowd && move && Math.random() < dt * 0.6) floater(p.x, p.y - 36, ['EXCUSE ME', 'SORRY', 'PARDON', 'COMING THROUGH'][Math.floor(rand(0, 4))], '#c9d4f5');
+  if (crowd) hintFire('crowd');
   p.vx = move * speed;
   if (windAt(p.x) === 2) p.vx += p.onGround ? WIND.ground : WIND.air;   // a gust: it leans on her, hardest in the air
   if (move) { p.facing = move; p.run += dt * 14; }
@@ -2452,7 +2861,7 @@ function fireWeapon() {
     shot(base, Wp.speed, { kind: 'tip', tier: Wp.tier, pierce: Wp.pierce || 0, hit: null, gnd });
   }
   p.fireCd = Wp.cd;
-  if (isGrant() && sfx.fireGrant[id]) sfx.fireGrant[id](); else if (sfx.fire[id]) sfx.fire[id]();
+  if ((isGrant() || isSwag()) && sfx.fireGrant[id]) sfx.fireGrant[id](); else if (sfx.fire[id]) sfx.fire[id]();
   // the antibiotic gun stays in hand when dry, so a held trigger fires each new dose
   if (id !== 'p10' && --kit.ammo[id] <= 0) { kit.ammo[id] = 0; if (id !== 'abx') ammoOut(id); }
 }
@@ -2531,6 +2940,7 @@ function updateLevel(dt) {
 
   updateEncounter(dt);
   updateHazards(dt);
+  updateScooped(dt);
 
   POSTDOCS.forEach((d, i) => {
     const st = lvl.pd[i], r = lvl.pdr[i];
@@ -2542,7 +2952,7 @@ function updateLevel(dt) {
         r.lob = true;
         pickups.push({ type: d.gives, x: d.x, y: d.y - 14, landed: false, life: Infinity,
                        arc: { x0: d.x + 4, y0: d.y - 14, x1: d.x + 18, y1: d.y - 7, t: 0 } });
-        const gifts = isGrant() ? GIFT_NAME_GRANT : GIFT_NAME;
+        const gifts = isGrant() ? GIFT_NAME_GRANT : isSwag() ? GIFT_NAME_SWAG : GIFT_NAME;
         if (gifts[d.gives]) floater(d.x, d.y - 52, gifts[d.gives], '#ffe066');
         sfx.toss();
       }
@@ -2561,7 +2971,7 @@ function freePostdoc(i) {
   const d = POSTDOCS[i];
   lvl.pd[i] = 1;
   lvl.pdr[i].t = 0;
-  lvl.pdr[i].say = PD_LINES[run.deck[run.said++ % run.deck.length]];
+  lvl.pdr[i].say = (camp.pdLines || PD_LINES)[run.deck[run.said++ % run.deck.length]];
   run.saved.push(d.hair);
   lvl.rescued++;
   score += SCORE.postdoc;
@@ -2634,6 +3044,12 @@ function jetPhase(j) {
 function shatterIcicle(ic) {
   const paper = L.icicleLook === 'thesis' || L.icicleLook === 'journal';
   ic.st = 3;
+  if (L.icicleLook === 'bag') {
+    burst(ic.x, Math.min(ic.y + 10, FLOOR), BAG_COL[Math.floor(ic.x) % BAG_COL.length], 10, 80);
+    floater(ic.x, Math.min(ic.y, FLOOR - 20), ['SHIFTED', 'HEAVY TAG', '23 KG'][Math.floor(ic.x) % 3], '#ffe066');
+    tone(160, 60, 0.15, 'square', 0.05); hintFire('bins');
+    return;
+  }
   burst(ic.x, Math.min(ic.y + 14, FLOOR), paper ? '#fff6e8' : '#ffffff', 8, 70);
   if (paper) {
     if (L.icicleLook === 'journal') floater(ic.x, ic.y, 'VOL. ' + (1 + Math.floor(rand(0, 99))), '#fff6e8');
@@ -2780,6 +3196,9 @@ function roam(e, span, pad = 18) {
   if (e.x > hi && e.vx > 0) e.vx = -e.vx;
 }
 const onScreen = (e, pad = 0) => e.x > camX + pad && e.x < camX + W - pad;
+// Turns a walker towards x, but only once x is clearly to the other side: standing on top of her it holds its facing
+// instead of flipping every frame.
+function faceTo(e, x, dead = 8) { if (Math.abs(x - e.x) > dead) e.dir = Math.sign(x - e.x); }
 // Ground walkers stop at a pit lip unless they are chasing straight at her over it.
 const pitAhead = (x, dir) => inPit(x + dir * 10);
 
@@ -2808,8 +3227,8 @@ function updateStapler(e, dt) {
   if (e.y > FLOOR || inPit(e.x)) { e.vy += GRAV * dt; e.y += e.vy * dt; return; }
   e.y = FLOOR;
   if (e.mode === 'walk') {
-    e.dir = Math.sign(p.x - e.x) || e.dir;
-    if (!pitAhead(e.x, e.dir) || e.enc) e.x += e.dir * STAPLER.walk * dt;
+    faceTo(e, p.x);
+    if (Math.abs(p.x - e.x) > 8 && (!pitAhead(e.x, e.dir) || e.enc)) e.x += e.dir * STAPLER.walk * dt;
     e.hop = (e.hop || 0) + dt * 9;
     e.t -= dt;
     if (e.t <= 0 && Math.abs(p.x - e.x) < 170 && onScreen(e, 6)) { e.mode = 'tel'; e.t = STAPLER.telT; tone(280, 620, STAPLER.telT, 'sine', 0.035); }
@@ -2903,7 +3322,7 @@ function updateScorecard(e, dt) {
   if (e.y > FLOOR || inPit(e.x)) { e.vy += GRAV * dt; e.y += e.vy * dt; return; }
   e.y = FLOOR;
   if (e.mode === 'walk') {
-    e.dir = Math.sign(p.x - e.x) || e.dir;
+    faceTo(e, p.x);
     if (!pitAhead(e.x, e.dir) || e.enc) e.x += e.dir * SCORECARD.walk * dt;
     e.step = (e.step || 0) + dt * 8;
     e.t -= dt;
@@ -3960,6 +4379,1191 @@ const FUNDED = {
 };
 
 
+// ---------- SCOOPED: shared systems ----------
+// Lanes: platforms that ride a conveyor from x0 to x1 and come round again (security bins, carousel suitcases).
+// They are built once into the level's platform list and put back at their start positions by initLanes.
+// X-ray arches: a scan cycle like the jets. A scan confiscates the kit unless she is riding a lane platform through.
+const ARCH = { period: 4.2, warn: 0.8, on: 0.9, h: 78, w: 20, conf: 3.5 };
+const archPhase = a => { const c = (time + a.phase) % ARCH.period; return c >= ARCH.period - ARCH.on ? 2 : c >= ARCH.period - ARCH.on - ARCH.warn ? 1 : 0; };
+// Crowds: attendees in the way. On the floor she shuffles through at half speed, and low shots stop in them.
+const CROWD = { slow: 0.5, top: FLOOR - 30 };
+function buildLanes(lv, out) {
+  for (const ln of lv.lanes || []) {
+    ln.plats = [];
+    for (let i = 0; i < ln.n; i++) {
+      const pl = { x: 0, y: ln.y, w: ln.w, look: ln.look, lane: ln, k: i };
+      ln.plats.push(pl); out.push(pl);
+    }
+  }
+}
+function initLanes() {
+  for (const ln of L.lanes || []) {
+    const span = ln.x1 - ln.x0;
+    ln.plats.forEach((pl, i) => { pl.x = ln.x0 + span * i / ln.n; });
+  }
+}
+// A lane platform is only there between the lane ends: past them it is inside the machine.
+const laneLive = pl => !pl.lane || (pl.x >= pl.lane.x0 - 2 && pl.x + pl.w <= pl.lane.x1 + 2);
+function updateLanes(dt) {
+  const p = player;
+  for (const ln of L.lanes || []) {
+    const span = ln.x1 - ln.x0 + ln.w;
+    for (const pl of ln.plats) {
+      const dx = ln.v * dt;
+      pl.x += dx;
+      if (ln.v > 0 && pl.x > ln.x1) pl.x -= span;
+      if (ln.v < 0 && pl.x + pl.w < ln.x0) pl.x += span;
+      if (p.onPlat && p.plat === pl && state === 'play') p.x += dx;
+      for (const e of enemies) if (e.plat === pl && e.onPlat) e.x += dx;
+    }
+  }
+}
+function updateScooped(dt) {
+  const p = player;
+  updateLanes(dt);
+  updateKeynoteBits(dt);
+  p.confT = Math.max(0, (p.confT || 0) - dt);
+  // floor belts carry whoever stands on them
+  if (p.onGround && !p.onPlat && state === 'play') for (const b of L.belts || []) if (p.x > b.x0 && p.x < b.x1) p.x += b.v * dt;
+  for (const a of L.arches || []) {
+    if (!vis(a.x - 20, 40)) continue;
+    const ph = archPhase(a), c = (time + a.phase) % ARCH.period, warnAt = ARCH.period - ARCH.on - ARCH.warn;
+    if (c >= warnAt && c - dt < warnAt) tone(700, 500, 0.3, 'square', 0.015);
+    if (ph === 2 && Math.abs(p.x - a.x) < ARCH.w / 2 && p.y > FLOOR - ARCH.h && state === 'play') {
+      const binned = p.onPlat && p.plat && p.plat.lane;
+      if (binned) { if (!a.ok) { a.ok = true; floater(p.x, p.y - 36, 'PRECHECK', '#7dff5a'); } }
+      else if (p.confT <= 0) confiscate();
+    } else a.ok = false;
+  }
+}
+function confiscate() {
+  const p = player;
+  p.confT = ARCH.conf;
+  if (kit.sel !== 'p10') { kit.last = kit.sel; kit.sel = p.weapon = 'p10'; }
+  floater(p.x, p.y - 40, 'CONFISCATED!', '#ff6b78');
+  tone(900, 300, 0.4, 'square', 0.04); shake = Math.max(shake, 0.15);
+  hintFire('arch');
+}
+const inCrowd = x => (L.crowds || []).some(c => x > c.x && x < c.x + c.w);
+
+function drawLaneBelts() {
+  for (const ln of L.lanes || []) {
+    if (!vis(ln.x0 - 30, ln.x1 - ln.x0 + 60)) continue;
+    if (ln.look === 'bin') {
+      // a low roller belt, flush with the floor, and the x-ray tunnel housing at each end
+      rr(ln.x0 - 6, FLOOR - 4, ln.x1 - ln.x0 + ln.w + 12, 6, 2); paint('#2a2a34', INK, 1.2);
+      ctx.beginPath(); for (let x = ln.x0 - (time * ln.v) % 10; x < ln.x1 + ln.w; x += 10) { if (x > ln.x0 - 4) { ctx.moveTo(x, FLOOR - 3); ctx.lineTo(x, FLOOR + 1); } } paint(null, '#4a4a58', 1);
+    } else {
+      // the carousel: a slatted steel lip around the drop
+      rr(ln.x0 - 8, ln.y + 8, ln.x1 - ln.x0 + ln.w + 16, 6, 2); paint('#5a5f70', INK, 1.2);
+      ctx.beginPath(); for (let x = ln.x0 - 8 + ((time * ln.v) % 12 + 12) % 12; x < ln.x1 + ln.w + 8; x += 12) { ctx.moveTo(x, ln.y + 8); ctx.lineTo(x - 3, ln.y + 14); } paint(null, '#8a90a0', 1);
+    }
+  }
+}
+function drawLaneEnds() {
+  for (const ln of L.lanes || []) {
+    if (!vis(ln.x0 - 40, ln.x1 - ln.x0 + 80)) continue;
+    if (ln.look === 'bin') {
+      for (const ex of [ln.x0 - 30, ln.x1 + ln.w]) {
+        rr(ex, FLOOR - 40, 30, 40, 3); paint(vgrad(FLOOR - 40, FLOOR, '#c9ccd8', '#7a7e90'), INK, 1.3);
+        rr(ex + 3, FLOOR - 14, 24, 14, 1); paint('#14141c', INK, 1);
+        for (let i = 0; i < 4; i++) { rr(ex + 4 + i * 6, FLOOR - 14, 5, 10, 0.5); paint('rgba(60,60,72,.9)', null); }   // the rubber curtain
+        circ(ex + 24, FLOOR - 32, 2); paint(Math.floor(time * 3) % 2 ? '#7dff5a' : '#2a5a2a', INK, 0.6);
+      }
+    } else {
+      for (const ex of [ln.x0 - 30, ln.x1 + ln.w]) {
+        rr(ex, ln.y - 24, 30, FLOOR - ln.y + 24, 3); paint(vgrad(ln.y - 24, FLOOR, '#6a6f80', '#3a3e4a'), INK, 1.3);
+        rr(ex + 4, ln.y - 14, 22, 22, 2); paint('#14141c', INK, 1);
+        for (let i = 0; i < 4; i++) { rr(ex + 5 + i * 5, ln.y - 14, 4, 20, 0.5); paint('rgba(60,60,72,.9)', null); }
+      }
+    }
+  }
+}
+function drawArches() {
+  for (const a of L.arches || []) {
+    if (!vis(a.x - 30, 60)) continue;
+    const ph = archPhase(a), x = a.x, top = FLOOR - ARCH.h, hw = ARCH.w / 2 + 6;
+    const col = ph === 2 ? '#ff4d5e' : ph === 1 ? (Math.floor(time * 10) % 2 ? '#ffe066' : '#8a7a30') : '#7dff5a';
+    if (ph === 2) {
+      // the scan: a sheet of light inside the frame
+      ctx.fillStyle = 'rgba(255,77,94,.18)'; ctx.fillRect(x - hw + 5, top + 8, hw * 2 - 10, ARCH.h - 8);
+      const sy = top + 10 + ((time * 160) % (ARCH.h - 14));
+      ctx.beginPath(); ctx.moveTo(x - hw + 5, sy); ctx.lineTo(x + hw - 5, sy); paint(null, 'rgba(255,160,170,.9)', 1.5);
+    }
+    for (const sx of [x - hw, x + hw - 6]) { rr(sx, top, 6, ARCH.h, 2); paint(vgrad(top, FLOOR, '#d8dce8', '#8a8ea0'), INK, 1.3); }
+    rr(x - hw - 2, top - 8, hw * 2 + 4, 10, 3); paint('#c9ccd8', INK, 1.3);
+    circ(x, top - 3, 2.6); paint(col, INK, 0.8);
+    text(ph === 2 ? 'SCANNING' : 'WALK', x, top - 13, 5, col, 'center', INK);
+  }
+}
+function drawCrowds() {
+  for (const c of L.crowds || []) {
+    if (!vis(c.x, c.w)) continue;
+    // backs of heads, name badges, the odd raised glass of conference wine
+    const n = Math.max(2, Math.round(c.w / 15));
+    for (let i = 0; i < n; i++) {
+      const x = c.x + 6 + i * (c.w - 12) / (n - 1), sway = Math.sin(time * 1.6 + i * 1.7) * 1.2, h = 26 + (i * 7) % 6;
+      const coat = ['#3a4a6a', '#5a3a4a', '#4a5a3a', '#2a2a3a', '#6a5a3a'][i % 5];
+      rr(x - 6 + sway, FLOOR - h, 12, h, 4); paint(coat, INK, 1);
+      circ(x + sway, FLOOR - h - 5, 5); paint(['#f2c9a4', '#c98a5a', '#8a5a3a', '#f0d0b0'][i % 4], INK, 1);
+      ctx.beginPath(); ctx.arc(x + sway, FLOOR - h - 6, 5, Math.PI * 1.05, Math.PI * 1.95); paint(null, ['#3a2a1a', '#c9c9c9', '#1a1a22', '#a8743a'][(i + 1) % 4], 2.4);
+      if (i % 3 === 1) { rr(x + 6 + sway, FLOOR - h - 4, 3, 6, 1); paint('rgba(180,40,60,.8)', INK, 0.6); }
+    }
+  }
+}
+
+// ---------- SCOOPED enemies ----------
+const CARRYON = { hp: 5, r: 10, roll: 34, telT: 0.6, dash: 190, dashT: 0.9, cd: 2.0, range: 190 };
+const PASSENGER = { hp: 3, r: 8, run: 74 };
+const FLAPPER = { hp: 4, r: 9, cruise: 40, telT: 0.7, cd: 2.6, speed: 120 };
+const FLAP_CHARS = 'ABCDEFGHJKLMNPRSTUVWXYZ0123456789';
+const BAG_COL = ['#8a3a3a', '#3a5a8a', '#3a7a5a', '#6a4a8a', '#2a2a34', '#a8743a'];
+
+// Ground walkers in SCOOPED: gravity, pits, and the platform they stand on (so a lane carries them).
+function walkerFall(e, dt) {
+  if (e.y >= FLOOR && !inPit(e.x)) { e.y = FLOOR; e.vy = 0; return false; }
+  e.vy = (e.vy || 0) + GRAV * dt; e.y += e.vy * dt;
+  if (e.y >= FLOOR && !inPit(e.x)) { e.y = FLOOR; e.vy = 0; return false; }
+  return true;
+}
+function updateCarryon(e, dt) {
+  const p = player;
+  e.handle = clamp((e.handle || 0) + (e.mode === 'roll' ? -dt : dt) * 4, 0, 1);
+  e.spin = (e.spin || 0) + dt * (e.mode === 'dash' ? 30 : e.mode === 'roll' ? 6 : 14);
+  if (walkerFall(e, dt)) return;
+  e.t -= dt;
+  if (e.mode === 'roll') {
+    faceTo(e, p.x);
+    if (Math.abs(p.x - e.x) > 8 && (!pitAhead(e.x, e.dir) || e.enc)) e.x += e.dir * CARRYON.roll * dt;
+    if (e.t <= 0 && Math.abs(p.x - e.x) < CARRYON.range && onScreen(e, 6)) { e.mode = 'tel'; e.t = CARRYON.telT; tone(300, 700, CARRYON.telT, 'square', 0.025); }
+  } else if (e.mode === 'tel') {
+    if (e.t <= 0) { e.mode = 'dash'; e.t = CARRYON.dashT; sfx.toss(); }
+  } else {
+    e.x += e.dir * CARRYON.dash * dt;
+    if (Math.random() < 0.4) particles.push({ x: e.x - e.dir * 8, y: FLOOR - 2, vx: -e.dir * rand(20, 50), vy: rand(-20, -5), life: 0.3, max: 0.3, r: 1.2, color: '#8a8ea0' });
+    if (e.t <= 0) { e.mode = 'roll'; e.t = CARRYON.cd; }
+  }
+  if (e.enc) e.x = clamp(e.x, camX + e.r, camX + W - e.r);
+}
+function updatePassenger(e, dt) {
+  const p = player;
+  e.step = (e.step || 0) + dt * 16;
+  e.sayT = Math.max(0, (e.sayT || 0) - dt);
+  if (walkerFall(e, dt)) return;
+  if (e.wait > 0) { e.wait -= dt; return; }
+  faceTo(e, p.x);
+  if (Math.abs(p.x - e.x) > 4 && (!pitAhead(e.x, e.dir) || e.enc)) e.x += e.dir * PASSENGER.run * dt;
+  if (e.enc) e.x = clamp(e.x, camX + e.r, camX + W - e.r);
+}
+function updateFlapper(e, dt) {
+  const p = player;
+  e.t += dt;
+  e.flipT = (e.flipT || 0) - dt;
+  if (e.flipT <= 0) { e.flipT = 0.12; e.ch = FLAP_CHARS[Math.floor(rand(0, FLAP_CHARS.length))] + FLAP_CHARS[Math.floor(rand(0, FLAP_CHARS.length))]; }
+  if (e.mode === 'cruise') {
+    e.x += e.vx * dt;
+    e.y = e.base + Math.sin(e.t * 2.4) * 7;
+    roam(e, 70);
+    e.cd -= dt;
+    if (e.cd <= 0 && Math.abs(p.x - e.x) < 200 && onScreen(e, 10)) { e.mode = 'tel'; e.t = 0; tone(1200, 1500, FLAPPER.telT, 'square', 0.02); }
+  } else {
+    e.ch = '!!';
+    if (e.t >= FLAPPER.telT) {
+      const dx = p.x - e.x, dy = p.y - 14 - e.y, d = Math.hypot(dx, dy) || 1;
+      shots.push({ kind: 'letter', x: e.x, y: e.y + 4, vx: dx / d * FLAPPER.speed, vy: dy / d * FLAPPER.speed, life: 3, age: 0 });
+      sfx.toss();
+      e.mode = 'cruise'; e.t = 0; e.cd = FLAPPER.cd;
+    }
+  }
+}
+function drawCarryon(e) {
+  const c = centre(e), col = hotCol(e, BAG_COL[e.col || 0]), tel = e.mode === 'tel';
+  ctx.save(); ctx.translate(e.x, e.y); ctx.scale(e.dir || 1, 1);
+  // telescoping handle
+  const hh = 4 + e.handle * 12;
+  ctx.beginPath(); ctx.moveTo(-6, -18); ctx.lineTo(-6, -18 - hh); ctx.moveTo(-1, -18); ctx.lineTo(-1, -18 - hh); paint(null, INK, 2.4); paint(null, '#aab4d4', 1);
+  rr(-8, -20 - hh, 9, 3, 1.2); paint('#2a2a34', INK, 0.9);
+  rr(-11, -19, 22, 17, 3); paint(vgrad(-19, -2, col, '#1a1a22'), INK, 1.4);
+  ctx.beginPath(); ctx.moveTo(-11, -13); ctx.lineTo(11, -13); ctx.moveTo(-11, -8); ctx.lineTo(11, -8); paint(null, 'rgba(255,255,255,.15)', 1);
+  // a luggage tag and two little wheels
+  rr(8, -16, 5, 7, 1); paint('#ffe066', INK, 0.7);
+  for (const wx of [-7, 7]) { ctx.save(); ctx.translate(wx, -1.5); ctx.rotate(e.spin); circ(0, 0, 2.4); paint('#1c1c24', INK, 0.8); ctx.beginPath(); ctx.moveTo(-2, 0); ctx.lineTo(2, 0); paint(null, '#8a8ea0', 0.6); ctx.restore(); }
+  ctx.restore();
+  const [lx, ly] = lookAt(c.x, c.y - 2);
+  eye(c.x - 3, c.y - 3, 2.4, lx, ly); eye(c.x + 3, c.y - 3, 2.4, lx, ly);
+  ctx.beginPath(); ctx.moveTo(c.x - 6, c.y - 7 + (tel ? 1 : 0)); ctx.lineTo(c.x - 1, c.y - 5.5); ctx.moveTo(c.x + 6, c.y - 7 + (tel ? 1 : 0)); ctx.lineTo(c.x + 1, c.y - 5.5); paint(null, INK, 1.2);
+  if (tel) text('!', c.x, c.y - 30 - e.handle * 10, 9, '#ffe066', 'center', INK);
+}
+function drawPassenger(e) {
+  const hit = e.flash > 0, run = Math.sin(e.step || 0) * 3, x = e.x, y = e.y, d = e.dir || 1;
+  const coat = hit ? '#ffffff' : ['#5a6a8a', '#8a5a5a', '#5a7a5a', '#7a6a4a'][e.col || 0];
+  ctx.beginPath(); ctx.moveTo(x - 2, y - 8); ctx.lineTo(x - 2 - run, y); ctx.moveTo(x + 2, y - 8); ctx.lineTo(x + 2 + run, y); paint(null, INK, 2.4); paint(null, '#2a2a34', 1.2);
+  rr(x - 5, y - 18, 10, 11, 3); paint(coat, INK, 1.1);
+  // arm out front with the boarding pass
+  ctx.beginPath(); ctx.moveTo(x, y - 15); ctx.lineTo(x + d * 8, y - 13 + run * 0.3); paint(null, INK, 2.2); paint(null, coat, 1);
+  rr(x + d * 7 - 2.5, y - 16 + run * 0.3, 5, 3.5, 0.5); paint('#fff6e8', INK, 0.6);
+  circ(x, y - 22, 4.5); paint(hit ? '#ffffff' : ['#f2c9a4', '#c98a5a', '#8a5a3a'][e.skin || 0], INK, 1);
+  // neck pillow
+  ctx.beginPath(); ctx.arc(x, y - 19, 4.5, 0.15 * Math.PI, 0.85 * Math.PI); paint(null, INK, 3.4); paint(null, '#7a5ab0', 2.2);
+  const [lx, ly] = lookAt(x, y - 22);
+  eye(x - 1.6 + d, y - 22.5, 1.3, lx, ly); eye(x + 1.6 + d, y - 22.5, 1.3, lx, ly);
+  if (e.sayT > 0) bubble('BOARDING!', x, y - 36);
+}
+function drawFlapper(e) {
+  const tel = e.mode === 'tel', x = e.x, y = e.y;
+  // a split-flap tile that came off the departures board, with two little rotors
+  for (const rx of [-7, 7]) { ctx.beginPath(); ctx.ellipse(x + rx, y - 9, 6 * Math.abs(Math.sin(time * 30 + rx)), 1.2, 0, 0, TAU); paint('rgba(201,212,245,.7)', null); ctx.beginPath(); ctx.moveTo(x + rx, y - 8); ctx.lineTo(x + rx * 0.6, y - 5); paint(null, INK, 1); }
+  rr(x - 11, y - 6, 22, 14, 2); paint(hotCol(e, '#14141c'), INK, 1.3);
+  ctx.beginPath(); ctx.moveTo(x - 11, y + 1); ctx.lineTo(x + 11, y + 1); paint(null, '#2a2a34', 1);
+  text(e.ch || 'B4', x, y + 1.5, 8, tel ? '#ff4d5e' : '#ffe066');
+}
+
+// ---------- Boss: THE GATE AGENT ----------
+const BOSS7 = { hp: 270, p2: 180, p3: 90, breakT: 1.8, introT: 4.4, blobCap: 4, passCap: [3, 4, 4],
+  pass: { gap: 0.5, speed: 130, rows: [218, 168, 136] },
+  scanT: 1.3, rebookT: 1.2, grp: { lead: 0.3, vy: -230, grav: 420, flight: 1.15 },
+  cancel: { tel: 0.9, lead: 0.55, speed: 260, n: 5, pitch: 62 } };
+const BOSS7_LOOPS = [
+  [['idle', 0.7], ['pass', 2], ['scan', 1.4, true], ['call', 2], ['idle', 0.6], ['scan', 1.2]],
+  [['idle', 0.5], ['pass', 3], ['rebook', 1, true], ['call', 3], ['scan', 1.2], ['pass', 2], ['scan', 1.1, true]],
+  [['idle', 0.35, true], ['cancel', 1], ['pass', 3], ['call', 3], ['scan', 1.0, true], ['rebook', 1], ['cancel', 1], ['scan', 1.0]],
+];
+const BOSS7_TAUNTS = [
+  ['GROUP 9, PLEASE WAIT.', 'THAT BAG WILL NOT FIT.', 'IS THAT A POSTER TUBE?'],
+  ['YOU HAVE BEEN REBOOKED.', 'VIA FRANKFURT.', 'SEAT 34E. MIDDLE.'],
+  ['THIS FLIGHT IS CANCELLED.', 'WEATHER. SOMEWHERE.', 'VOUCHERS: NONE.'],
+];
+const PASS_STRS = ['GROUP 9', 'MIDDLE SEAT', 'SSSS', 'GATE CHANGE', 'STANDBY', 'NO UPGRADE', 'ZONE 6', 'BASIC ECONOMY'];
+// the groups she calls, each one thrown at the ninja on a sign. Gold first, so Jabroni walks straight on.
+const BOARD_GROUPS = ['GOLD MEMBERS', 'PLATINUM ELITE', 'GROUP 1', 'ZONE 3', 'GROUP 5', 'FAMILIES', 'GROUP 7', 'GROUP 9'];
+const agentPlats = () => PLATS.filter(pl => pl.rebook);
+function makeAgent(phase = 1) {
+  const hp = [BOSS7.hp, BOSS7.p2, BOSS7.p3][phase - 1];
+  for (const pl of agentPlats()) { pl.x = pl.rebook[0]; pl.y = pl.rebookY[0]; pl.k = 0; pl.from = null; }
+  return {
+    active: false, seen: false, dead: false, wreck: false, x: ARENA.homeX, dir: -1,
+    hp, lag: hp, lagT: 0, hitT: 0, phase, mode: 'wait', t: 0, step: -1, n: 0, sub: 0,
+    lean: 0, flash: 0, say: '', sayT: 0, taunt: 0, cols: [], board: 0,
+    om: { arm: 0, flinch: 0 }, prof: null, vial: null,
+  };
+}
+function agentNext() {
+  const b = boss, loop = BOSS7_LOOPS[b.phase - 1];
+  b.step = (b.step + 1) % loop.length;
+  const st = loop[b.step];
+  b.mode = st[0]; b.n = st[1] || 1; b.t = 0; b.sub = 0;
+  if (st[2]) { const T = BOSS7_TAUNTS[b.phase - 1]; bossSay(T[b.taunt++ % T.length]); }
+  if (b.mode === 'call') { b.grp = BOARD_GROUPS[b.board++ % BOARD_GROUPS.length]; bossSay('NOW BOARDING: ' + b.grp + '.', 1.4); }
+  if (b.mode === 'cancel') { b.cols = []; tone(300, 900, BOSS7.cancel.tel, 'sawtooth', 0.02); }
+  if (b.mode === 'rebook') {
+    // the arena platforms trade places
+    for (const pl of agentPlats()) { pl.from = { x: pl.x, y: pl.y }; pl.k = (pl.k + 1) % pl.rebook.length; }
+    tone(500, 300, 0.4, 'triangle', 0.04);
+  }
+  if (b.mode === 'scan') tone(1600, 1600, 0.08, 'square', 0.03);
+}
+function agentBreak() {
+  const last = boss.phase === 2;
+  bossBreak(last ? 'GATE CHANGE!' : 'FLIGHT DELAYED!', last && player.ppe < ppeMax ? 'ppe' : 'ethanol');
+}
+function agentDown() { bossDown('FINE. BOARD. GO.'); }
+// her body above the podium; the podium itself stops shots
+const inAgentBox = (x, y, r = 0) => x > boss.x - 26 - r && x < boss.x + 26 + r && y > FLOOR - 112 - r && y < FLOOR - 50 + r;
+const inPodium = (x, y) => x > boss.x - 40 && x < boss.x + 20 && y >= FLOOR - 50 && y <= FLOOR;
+function blastAgent(x, y, r) {
+  const b = boss;
+  if (!b.active || !(inAgentBox(x, y, r) || inPodium(x, y)) || b.mode === 'intro' || b.mode === 'break' || b.mode === 'dead') return false;
+  bossDamage(BOMB.bossDmg); b.flash = 0.06; return true;
+}
+function bulletVsAgent(s) {
+  const b = boss;
+  if (!b.active) return false;
+  if (inPodium(s.x, s.y)) {
+    if (b.mode !== 'dead') { burst(s.x, s.y, '#c9d4f5', 2, 50); if ((b.plinkT || 0) <= 0) { b.plinkT = 1; floater(s.x, s.y - 12, 'PLEASE STAND BEHIND THE LINE', '#ffe066'); sfx.plink(); } }
+    return true;
+  }
+  if (!inAgentBox(s.x, s.y)) return false;
+  if (b.mode === 'intro' || b.mode === 'break' || b.mode === 'dead') return true;
+  // leaning over the podium to scan a pass: her head is low and open
+  const crit = b.lean > 0.5 && s.y < FLOOR - 74;
+  bossDamage(s.dmg * (crit ? 2 : 1));
+  bossHitFx(s, crit, ['RUDE!', 'SIR!', 'MA\'AM!']);
+  return true;
+}
+function updateAgent(dt, at) {
+  const b = boss, p = player, C = BOSS7;
+  b.plinkT = (b.plinkT || 0) - dt;
+  // rebooked platforms slide to their new spots
+  for (const pl of agentPlats()) {
+    if (!pl.from) continue;
+    const u = EASE.io(clamp(b.mode === 'rebook' ? b.t / C.rebookT : 1, 0, 1));
+    const nx = pl.from.x + (pl.rebook[pl.k] - pl.from.x) * u, ny = pl.from.y + (pl.rebookY[pl.k] - pl.from.y) * u;
+    if (p.onPlat && p.plat === pl) { p.x += nx - pl.x; p.y = ny; }
+    pl.x = nx; pl.y = ny;
+    if (u >= 1) pl.from = null;
+  }
+  if (b.mode === 'dead') {
+    p.inv = Math.max(p.inv, 0.1);
+    p.x = clamp(p.x, ARENA.x0 + 8, b.wreck ? WORLD_W - 20 : b.x - 44);
+    if (at(1.6)) { b.wreck = true; floater(b.x, FLOOR - 120, 'NOW BOARDING: YOU', '#7dff5a'); sfx.chime(); }
+    if (b.wreck && p.x >= (ARENA.exitX || WORLD_W - 40)) startOutro();
+    return;
+  }
+  if (b.mode !== 'intro' && b.mode !== 'break' && bossPhaseCheck()) return;
+  const m = b.mode;
+  b.lean = clamp(b.lean + (m === 'scan' || m === 'break' ? dt : -dt) / 0.2, 0, 1);
+  if (m === 'intro') {
+    // Jabroni pre-boards through the jet bridge behind her
+    if (at(0.4)) bossSay('PRE-BOARDING: GOLD MEMBERS.', 1.2);
+    if (at(2.9)) bossSay('WE ARE NOW BOARDING. NOT YOU.', 1.2);
+    if (b.t >= C.introT) agentNext();
+  } else if (m === 'idle' || m === 'scan' || m === 'rebook') {
+    if (b.t >= (m === 'rebook' ? C.rebookT : b.n)) agentNext();
+  } else if (m === 'pass') {
+    while (b.sub < b.n && b.t >= b.sub * C.pass.gap) {
+      const row = C.pass.rows[Math.floor(rand(0, 3))];
+      shots.push({ kind: 'modal', str: PASS_STRS[(b.sub + b.taunt) % PASS_STRS.length], x: b.x - 40, y: row, vx: -C.pass.speed, vy: 0, life: 5, hw: 30, hh: 8, pass: true });
+      b.sub++; sfx.toss();
+    }
+    if (b.t >= (b.n - 1) * C.pass.gap + 0.9) agentNext();
+  } else if (m === 'call') {
+    const cap = C.passCap[b.phase - 1];
+    if (b.sub < b.n && b.t >= b.sub * 0.45 && enemies.filter(e => e.type === 'passenger').length < cap) {
+      const e = spawnEnemy('passenger', ARENA.x1Door ?? b.x + 30, { enc: true, dir: -1 }); e.sayT = 1; e.wait = 0.2; b.sub++;
+    }
+    if (at(C.grp.lead)) {
+      // the group sign, lobbed to land where she stands
+      const G = C.grp, x0 = b.x - 30, y0 = FLOOR - 110;
+      shots.push({ kind: 'grp', str: b.grp || 'GROUP 9', x: x0, y: y0, vx: (p.x - x0) / G.flight, vy: G.vy, grav: G.grav, life: 3, rot: 0 });
+      sfx.toss();
+    }
+    if (b.t >= 1.6) agentNext();
+  } else if (m === 'cancel') {
+    const R = C.cancel;
+    if (at(R.tel)) for (let k = 0; k < R.n; k++) b.cols.push({ x: ARENA.x0 + 34 + k * R.pitch + rand(0, 18), t: -k * 0.12, fired: false });
+    for (const c of b.cols) {
+      c.t += dt;
+      if (!c.fired && c.t >= R.lead) { c.fired = true; shots.push({ kind: 'flap', x: c.x, y: -12, vx: 0, vy: R.speed, life: 3, ch: FLAP_CHARS[Math.floor(rand(0, 23))] }); }
+    }
+    b.cols = b.cols.filter(c => c.t < R.lead + 1);
+    if (b.t >= R.tel + R.lead + 1.1) agentNext();
+  } else if (m === 'break') {
+    if (b.t >= C.breakT) { b.phase++; b.step = -1; agentNext(); }
+  }
+  p.x = clamp(p.x, ARENA.x0 + 8, b.x - 44);
+  for (const e of enemies) if (e.x > b.x - 30 && e.type !== 'passenger') e.x = b.x - 30;
+}
+function drawAgent(b) {
+  const x = b.x, hot = b.flash > 0, lean = b.dead ? 1 : b.lean, jt = b.mode === 'intro' ? b.t : -1;
+  const jab = jt > 0.6 && jt < 3.0, open = b.wreck || jab;
+  // the jet bridge door behind her, and the gate sign
+  rr(x + 18, FLOOR - 120, 58, 120, 3); paint(vgrad(FLOOR - 120, FLOOR, '#5a6278', '#2a2e3a'), INK, 1.5);
+  rr(x + 24, FLOOR - 112, 46, 104, 2); paint(open ? '#0c0e18' : '#3a4258', INK, 1);
+  if (open) for (let i = 0; i < 4; i++) { circ(x + 47, FLOOR - 100 + i * 22, 1.6); paint('#ffe066', null); }   // the jet bridge, lit
+  else { ctx.beginPath(); ctx.moveTo(x + 47, FLOOR - 112); ctx.lineTo(x + 47, FLOOR - 8); paint(null, INK, 1); }
+  rr(x + 20, FLOOR - 138, 54, 14, 2); paint('#14141c', INK, 1.2);
+  text(open ? 'BOARD' : 'B47', x + 47, FLOOR - 130.5, 7, open ? '#7dff5a' : '#ffe066');
+  if (jab) {
+    // Jabroni strolls in from the right, waves the gold card, and is gone down the jet bridge
+    const u = clamp((jt - 0.6) / 1.6, 0, 1), jx = WORLD_W + 14 - (WORLD_W + 14 - (x + 47)) * u;
+    const fade = clamp((jt - 2.4) / 0.6, 0, 1);
+    drawOldMan({ x: jx, y: FLOOR, face: -1, arm: u >= 1 ? 1 : 0, flinch: 0, alpha: 1 - fade, say: '', sayT: 0, noBubble: true });
+  }
+  // the agent: navy jacket, scarf, headset; she leans over the podium to scan
+  const hy = FLOOR - 98 + lean * 18, bx = x - lean * 8;
+  rr(bx - 15, hy + 10, 30, 44, 6); paint(hot ? '#ffffff' : vgrad(hy + 10, hy + 54, '#2a3a6a', '#141c3a'), INK, 1.5);
+  ctx.beginPath(); ctx.moveTo(bx - 6, hy + 11); ctx.lineTo(bx, hy + 22); ctx.lineTo(bx + 6, hy + 11); ctx.closePath(); paint('#e0283c', INK, 1);
+  rr(bx - 2, hy + 22, 4, 10, 1); paint('#e0283c', INK, 0.8);
+  circ(bx, hy, 11); paint(hot ? '#ffffff' : '#e8b890', INK, 1.5);
+  // hair in a tight bun
+  ctx.beginPath(); ctx.arc(bx, hy - 1, 11, Math.PI * 1.05, Math.PI * 1.95); paint(null, '#2a1a14', 4);
+  circ(bx + 6, hy - 11, 4.5); paint('#2a1a14', INK, 1);
+  // headset
+  ctx.beginPath(); ctx.arc(bx, hy, 12.5, Math.PI * 1.1, Math.PI * 1.9); paint(null, INK, 1.6);
+  ctx.beginPath(); ctx.moveTo(bx - 11, hy + 2); ctx.quadraticCurveTo(bx - 10, hy + 9, bx - 4, hy + 8); paint(null, INK, 1.3);
+  circ(bx - 11.5, hy + 1, 2.4); paint('#2a2a34', INK, 0.8);
+  // a fixed customer-service smile, eyes that do not agree with it
+  const [lx, ly] = lookAt(bx, hy);
+  if (b.dead) { ctx.beginPath(); for (const ex of [-4, 4]) { ctx.moveTo(bx + ex - 2, hy - 3); ctx.lineTo(bx + ex + 2, hy + 1); ctx.moveTo(bx + ex + 2, hy - 3); ctx.lineTo(bx + ex - 2, hy + 1); } paint(null, INK, 1.3); }
+  else { eye(bx - 4, hy - 1, 2.6, lx, ly); eye(bx + 4, hy - 1, 2.6, lx, ly); }
+  ctx.beginPath(); ctx.moveTo(bx - 7.5, hy - 5.5); ctx.lineTo(bx - 2, hy - 4); ctx.moveTo(bx + 7.5, hy - 5.5); ctx.lineTo(bx + 2, hy - 4); paint(null, INK, 1.3);
+  ctx.beginPath(); ctx.arc(bx, hy + 4, 4, 0.15 * Math.PI, 0.85 * Math.PI); paint(null, '#7a1420', 1.4);
+  // the scanner in her hand, beeping red while she leans
+  const sx = bx - 16 - lean * 6, sy = hy + 26 - lean * 4;
+  rr(sx - 4, sy - 3, 10, 6, 2); paint('#2a2a34', INK, 1);
+  if (lean > 0.5) { ctx.beginPath(); ctx.moveTo(sx - 4, sy); ctx.lineTo(sx - 22, sy + 14); ctx.lineTo(sx - 22, sy - 8); ctx.closePath(); ctx.fillStyle = 'rgba(255,77,94,.35)'; ctx.fill(); }
+  // the podium, in front of everything
+  rr(x - 40, FLOOR - 50, 60, 50, 3); paint(vgrad(FLOOR - 50, FLOOR, '#5a6a8a', '#2a3248'), INK, 1.6);
+  rr(x - 44, FLOOR - 54, 68, 7, 2); paint('#8494bd', INK, 1.3);
+  rr(x - 32, FLOOR - 40, 44, 16, 2); paint('#14141c', INK, 1);
+  text(b.wreck ? 'BOARDING: YOU' : b.phase === 3 ? 'CANCELLED' : b.phase === 2 ? 'DELAYED' : 'BOARDING', x - 10, FLOOR - 31.5, 5.5, b.wreck ? '#7dff5a' : b.phase === 3 ? '#ff4d5e' : '#ffe066');
+  if (b.sayT > 0) bubble(b.say, x - 30, FLOOR - 130, '#3a5a8a');
+  if (jt > 1.6 && jt < 2.8) bubble('PLATINUM, ACTUALLY.', x + 10, FLOOR - 82, '#7a5a3a');
+}
+function drawAgentFx(b) {
+  for (const c of b.cols || []) if (!c.fired) {
+    const on = Math.floor(time * 12) % 2;
+    rr(c.x - 8, 4, 16, 10, 2); paint(on ? '#ff4d5e' : '#5a1a20', INK, 1);
+    text('X', c.x, 9.5, 6, '#ffffff');
+  }
+}
+function drawAgentHud(b) {
+  if (b.phase >= 2 && !b.dead) text(b.phase === 3 ? 'FLIGHT 404  CANCELLED' : 'FLIGHT 404  DELAYED', W / 2, 48, 7, '#ffe066', 'center', INK);
+}
+
+// Level 7 closing: through the jet bridge.
+const BOARDED = {
+  id: 'BOARDED', len: 8.5, skipTo: 7.6,
+  tracks: {
+    nin: [[0, 0], [0.4, 0, 'step'], [2.4, 1, 'io'], [5.8, 1], [7.8, 2, 'lin']],
+    dim: [[0, 0], [7.0, 0], [8.3, 1, 'lin']],
+  },
+  caps: [
+    [0.6, 2.8, null, 'BOARDING PASS SCANNED.', 'Seat 34E. The middle one.'],
+    [3.2, 6.2, null, 'Two rows up: a familiar cardigan,', 'and a poster tube marked JABRONI.'],
+  ],
+  cues: [[0.5, () => sfx.chime()], [3.3, () => sfx.bah()]],
+  world(v) {},
+  pose(v) {
+    const p = player, u = v.nin;
+    p.x = cs.x0 + Math.min(u, 1) * 80; p.y = FLOOR; p.facing = 1; p.onGround = true; p.vx = u > 0 && u < 1 ? RUN : 0;
+    if (p.vx) p.run += STEP * 14;
+  },
+  done: finishLevel,
+};
+
+// ---------- SCOOPED enemies: the poster session ----------
+const LANYARD = { hp: 3, r: 7, len: 46, swing: 1.8, reach: 70, telT: 0.5, whipT: 0.35, backT: 0.5, cd: 1.6 };
+const VENDOR = { hp: 6, r: 9, walk: 26, range: 220, telT: 0.8, beamT: 0.22, cd: 2.4 };
+const HOARDER = { hp: 4, r: 8, run: 92, flee: 104, seek: 260, walk: 48 };
+function updateLanyard(e, dt) {
+  const p = player;
+  e.t += dt;
+  // a lock spawn comes in from off screen: its anchor slides along the ceiling into view
+  const lo = camX + 24, hi = camX + W - 24;
+  if (e.enc && (e.ax < lo || e.ax > hi)) e.ax += clamp((e.ax < lo ? lo : hi) - e.ax, -90 * dt, 90 * dt);
+  // badge position from the anchor: a pendulum, or a straight whip at where she was
+  if (e.mode === 'swing') {
+    const a = Math.sin(e.t * LANYARD.swing + e.ph) * 0.5;
+    e.x = e.ax + Math.sin(a) * LANYARD.len; e.y = e.ay + Math.cos(a) * LANYARD.len;
+    e.cd -= dt;
+    if (e.cd <= 0 && Math.abs(p.x - e.ax) < LANYARD.reach && p.y - 14 > e.ay && state === 'play') { e.mode = 'tel'; e.t = 0; e.tx = p.x; e.ty = p.y - 14; tone(900, 1300, LANYARD.telT, 'triangle', 0.025); }
+  } else if (e.mode === 'tel') {
+    if (e.t >= LANYARD.telT) { e.mode = 'whip'; e.t = 0; e.fx = e.x; e.fy = e.y; sfx.toss(); }
+  } else if (e.mode === 'whip') {
+    const u = clamp(e.t / LANYARD.whipT, 0, 1);
+    e.x = e.fx + (e.tx - e.fx) * u; e.y = e.fy + (e.ty - e.fy) * u;
+    if (Math.abs(p.x - e.x) < 9 && Math.abs(p.y - 14 - e.y) < 14 && state === 'play') tanglePlayer('BADGE CHECK!');
+    if (u >= 1) { e.mode = 'back'; e.t = 0; e.fx = e.x; e.fy = e.y; }
+  } else {
+    const u = EASE.io(clamp(e.t / LANYARD.backT, 0, 1));
+    e.x = e.fx + (e.ax - e.fx) * u; e.y = e.fy + (e.ay + LANYARD.len - e.fy) * u;
+    if (u >= 1) { e.mode = 'swing'; e.t = 0; e.ph = 0; e.cd = LANYARD.cd; }
+  }
+}
+function updateVendor(e, dt) {
+  const p = player;
+  e.beam = Math.max(0, (e.beam || 0) - dt);
+  e.step = (e.step || 0) + dt * 8;
+  if (walkerFall(e, dt)) return;
+  e.t -= dt;
+  if (e.mode === 'walk') {
+    faceTo(e, p.x);
+    if (Math.abs(p.x - e.x) > 60 && (!pitAhead(e.x, e.dir) || e.enc)) e.x += e.dir * VENDOR.walk * dt;
+    if (e.t <= 0 && Math.abs(p.x - e.x) < VENDOR.range && onScreen(e, 6)) { e.mode = 'tel'; e.t = VENDOR.telT; e.by = clamp(p.y - 12, FLOOR - 90, FLOOR - 10); tone(1800, 1800, 0.06, 'square', 0.03); }
+  } else if (e.mode === 'tel') {
+    e.by = clamp(e.by + clamp(p.y - 12 - e.by, -40 * dt, 40 * dt), FLOOR - 90, FLOOR - 10);   // the scanner follows her, slowly
+    if (e.t <= 0) {
+      e.beam = VENDOR.beamT; e.mode = 'walk'; e.t = VENDOR.cd;
+      tone(2400, 1800, 0.15, 'square', 0.04);
+      const ahead = (p.x - e.x) * e.dir > 0 && Math.abs(p.x - e.x) < VENDOR.range + 40;
+      if (ahead && Math.abs(p.y - 12 - e.by) < 14 && state === 'play' && p.inv <= 0) { hurtPlayer(e.x); floater(p.x, p.y - 40, 'BADGE SCANNED!', '#ff6b78'); }
+    }
+  }
+  if (e.enc) e.x = clamp(e.x, camX + e.r, camX + W - e.r);
+}
+function updateHoarder(e, dt) {
+  const p = player;
+  e.step = (e.step || 0) + dt * 18;
+  if (walkerFall(e, dt)) return;
+  let goal = null, sp = HOARDER.walk;
+  if (e.loot) { goal = e.x + (Math.abs(e.x - p.x) < 8 ? e.dir : e.x < p.x ? -1 : 1) * 200; sp = HOARDER.flee; }
+  else {
+    // the nearest bit of loose swag on the floor, else her
+    let best = HOARDER.seek;
+    for (const k of pickups) {
+      if (!k.landed || k.item != null || k.y < FLOOR - 12 || k.arc) continue;
+      const d = Math.abs(k.x - e.x);
+      if (d < best) { best = d; e.target = k; goal = k.x; }
+    }
+    if (goal == null) { e.target = null; goal = p.x; } else sp = HOARDER.run;
+  }
+  faceTo(e, goal);
+  if (Math.abs(goal - e.x) > 4 && (!pitAhead(e.x, e.dir) || e.enc)) e.x += e.dir * sp * dt;
+  const k = e.target;
+  if (!e.loot && k && k.life > 0 && Math.abs(k.x - e.x) < 8) {
+    e.loot = { type: k.type, n: k.n }; k.life = 0;
+    floater(e.x, e.y - 30, 'FREE STUFF!', '#ffe066'); sfx.pickup();
+  }
+  if (e.enc) e.x = clamp(e.x, camX + e.r, camX + W - e.r);
+}
+function drawLanyard(e) {
+  const tel = e.mode === 'tel';
+  ctx.beginPath(); ctx.moveTo(e.ax, e.ay); ctx.lineTo(e.x, e.y - 6); paint(null, INK, 2.4); paint(null, '#3a5a8a', 1.3);
+  rr(e.ax - 4, e.ay - 3, 8, 4, 1); paint('#8a90a0', INK, 0.8);
+  rr(e.x - 6, e.y - 6, 12, 15, 1.5); paint(hotCol(e, tel ? '#ffe066' : '#fff6e8'), INK, 1.2);
+  rr(e.x - 6, e.y - 6, 12, 4, 1); paint('#3a5a8a', null);
+  text('HELLO', e.x, e.y - 3.8, 2.6, '#ffffff');
+  const [lx, ly] = lookAt(e.x, e.y + 2);
+  eye(e.x - 2.5, e.y + 2, 1.8, lx, ly); eye(e.x + 2.5, e.y + 2, 1.8, lx, ly);
+  ctx.beginPath(); ctx.moveTo(e.x - 3, e.y + 6.5); ctx.lineTo(e.x + 3, e.y + 6.5); paint(null, INK, 0.9);
+}
+function drawVendor(e) {
+  const hit = e.flash > 0, x = e.x, y = e.y, d = e.dir || 1, tel = e.mode === 'tel', bob = Math.sin(e.step || 0) * 1;
+  ctx.beginPath(); ctx.moveTo(x - 3, y - 10); ctx.lineTo(x - 3, y); ctx.moveTo(x + 3, y - 10); ctx.lineTo(x + 3, y); paint(null, INK, 2.6); paint(null, '#2a2a34', 1.3);
+  rr(x - 7, y - 26 + bob, 14, 17, 3); paint(hit ? '#ffffff' : '#e8ecf4', INK, 1.2);           // logo polo
+  circ(x - 2, y - 19 + bob, 2.6); paint('#ff6b78', INK, 0.6); text('X', x - 2, y - 18.6 + bob, 3, '#ffffff');
+  circ(x, y - 31 + bob, 5.5); paint(hit ? '#ffffff' : '#f2c9a4', INK, 1.1);
+  ctx.beginPath(); ctx.arc(x, y - 32 + bob, 5.5, Math.PI * 1.1, Math.PI * 1.9); paint(null, '#c9a050', 2.4);   // product-manager hair
+  ctx.beginPath(); ctx.arc(x + d * 1, y - 29 + bob, 2.5, 0.1 * Math.PI, 0.9 * Math.PI); paint(null, INK, 1);  // the big smile
+  eye(x - 2 + d, y - 32 + bob, 1.3, d, 0); eye(x + 2 + d, y - 32 + bob, 1.3, d, 0);
+  // the badge scanner held out
+  const sy = tel ? e.by : y - 18;
+  ctx.beginPath(); ctx.moveTo(x + d * 4, y - 20 + bob); ctx.lineTo(x + d * 10, sy); paint(null, INK, 2.2); paint(null, '#e8ecf4', 1);
+  rr(x + d * 10 - 3, sy - 3, 7, 6, 1.5); paint('#2a2a34', INK, 0.9);
+  if (tel) { circ(x + d * 13, sy, 1.8); paint(Math.floor(time * 14) % 2 ? '#ff4d5e' : '#7a1420', null); bubble('SCAN?', x, y - 46); }
+  if (e.beam > 0) {
+    ctx.beginPath(); ctx.moveTo(x + d * 13, e.by); ctx.lineTo(x + d * (VENDOR.range + 40), e.by);
+    paint(null, `rgba(255,77,94,${e.beam / VENDOR.beamT * 0.4})`, 6); paint(null, '#ff4d5e', 1.5);
+  }
+}
+function drawHoarder(e) {
+  const hit = e.flash > 0, x = e.x, y = e.y, run = Math.sin(e.step || 0) * 3;
+  ctx.beginPath(); ctx.moveTo(x - 2, y - 8); ctx.lineTo(x - 2 - run, y); ctx.moveTo(x + 2, y - 8); ctx.lineTo(x + 2 + run, y); paint(null, INK, 2.4); paint(null, '#3a3a4a', 1.2);
+  rr(x - 6, y - 19, 12, 12, 3); paint(hit ? '#ffffff' : '#7a6a9a', INK, 1.1);
+  // tote bags, several, overflowing
+  for (const [bx, c] of [[-8, '#e8dcc0'], [7, '#c9e0c0']]) {
+    rr(x + bx - 4, y - 16, 8, 9, 1); paint(c, INK, 0.9);
+    ctx.beginPath(); ctx.arc(x + bx, y - 16, 2.6, Math.PI, 0); paint(null, INK, 0.9);
+  }
+  if (e.loot) { circ(x - 8, y - 19, 2.4); paint(PICK_COL[e.loot.type] || '#ffe066', INK, 0.6); }
+  circ(x, y - 24, 4.6); paint(hit ? '#ffffff' : '#c98a5a', INK, 1);
+  ctx.beginPath(); ctx.arc(x, y - 26, 4.8, Math.PI, 0); paint('#e0283c', INK, 0.8);    // a free cap
+  const d = e.dir || 1;
+  eye(x - 1.6 + d, y - 24, 1.3, d, 0); eye(x + 1.6 + d, y - 24, 1.3, d, 0);
+  ctx.beginPath(); ctx.arc(x + d, y - 21.5, 1.6, 0, Math.PI); paint(null, INK, 0.9);
+}
+
+// ---------- Boss: WALK ME THROUGH IT ----------
+// The man who stands at your poster for forty minutes. He stands in front of board 214 with a coffee.
+const BOSS8 = { hp: 300, p2: 200, p3: 100, breakT: 1.8, introT: 3.6, blobCap: 3, hoardCap: 2,
+  ask: { gap: 0.55, speed: 115, rows: [212, 172, 140] },
+  sipT: 1.4,
+  walk: { speed: 58, t: 2.6, back: 90 },
+  slides: { n: [0, 0, 4], gap: 0.4, vx: [-120, -170], vy: [-260, -180], grav: 420 } };
+const BOSS8_LOOPS = [
+  [['idle', 0.8], ['ask', 3], ['sip', 1.5, true], ['ask', 2], ['idle', 0.6], ['sip', 1.2]],
+  [['idle', 0.5], ['ask', 3], ['walk', 1, true], ['students', 2], ['sip', 1.2], ['ask', 3], ['walk', 1]],
+  [['idle', 0.4, true], ['slides', 4], ['ask', 3], ['walk', 1], ['sip', 1.0, true], ['slides', 4], ['students', 2], ['sip', 1.0]],
+];
+const BOSS8_TAUNTS = [
+  ['WALK ME THROUGH IT.', 'HAVE YOU CONSIDERED...', 'WHERE IS YOUR N?'],
+  ['IN MY DAY WE USED AGAR.', 'I REVIEWED THIS, YOU KNOW.', 'LET ME FINISH.'],
+  ['I HAVE SLIDES TOO.', 'MORE OF A COMMENT, REALLY.', 'SEE MY 1987 PAPER.'],
+];
+const ASK_STRS = ['HAVE YOU CONSIDERED...?', 'WHY NOT MICE?', 'WHERE IS YOUR N?', 'IS THIS SIGNIFICANT?', 'DID YOU TRY TURNING IT OFF?', 'WHAT ABOUT MY PAPER?'];
+function makeAsker(phase = 1) {
+  const hp = [BOSS8.hp, BOSS8.p2, BOSS8.p3][phase - 1];
+  return {
+    active: false, seen: false, dead: false, wreck: false, x: ARENA.homeX, dir: -1,
+    hp, lag: hp, lagT: 0, hitT: 0, phase, mode: 'wait', t: 0, step: -1, n: 0, sub: 0,
+    sip: 0, flash: 0, say: '', sayT: 0, taunt: 0, stride: 0, proj: 0,
+    om: { arm: 0, flinch: 0 }, prof: null, vial: null,
+  };
+}
+function askerNext() {
+  const b = boss, loop = BOSS8_LOOPS[b.phase - 1];
+  b.step = (b.step + 1) % loop.length;
+  const st = loop[b.step];
+  b.mode = st[0]; b.n = st[1] || 1; b.t = 0; b.sub = 0;
+  if (st[2]) { const T = BOSS8_TAUNTS[b.phase - 1]; bossSay(T[b.taunt++ % T.length]); }
+  if (b.mode === 'walk') { bossSay('WALK ME THROUGH IT.', 1.2); tone(120, 200, 0.5, 'sawtooth', 0.04); }
+  if (b.mode === 'sip') tone(300, 200, 0.3, 'sine', 0.03);
+}
+function askerBreak() {
+  const last = boss.phase === 2;
+  bossBreak(last ? 'FOLLOW-UP QUESTION!' : 'ONE MORE QUESTION!', last && player.ppe < ppeMax ? 'ppe' : 'ethanol');
+}
+function askerDown() { bossDown('GREAT POSTER. I WILL EMAIL YOU.'); }
+const inAskerBox = (x, y, r = 0) => x > boss.x - 18 - r && x < boss.x + 18 + r && y > FLOOR - 74 - r && y < FLOOR + r;
+function blastAsker(x, y, r) {
+  const b = boss;
+  if (!b.active || !inAskerBox(x, y, r) || b.mode === 'intro' || b.mode === 'break' || b.mode === 'dead') return false;
+  bossDamage(BOMB.bossDmg); b.flash = 0.06; return true;
+}
+function bulletVsAsker(s) {
+  const b = boss;
+  if (!b.active || !inAskerBox(s.x, s.y)) return false;
+  if (b.mode === 'intro' || b.mode === 'break' || b.mode === 'dead') return true;
+  // a sip of coffee: the mug comes down, his face is open
+  const crit = b.sip > 0.5 && s.y < FLOOR - 52;
+  bossDamage(s.dmg * (crit ? 2 : 1));
+  bossHitFx(s, crit, ['HMM.', 'INTERESTING.', 'GO ON.']);
+  return true;
+}
+function updateAsker(dt, at) {
+  const b = boss, p = player, C = BOSS8;
+  if (b.mode === 'dead') {
+    p.inv = Math.max(p.inv, 0.1);
+    // he wanders off, still talking, and the way on opens
+    if (b.t > 1.2) { b.x += 40 * dt; b.stride += dt * 8; }
+    if (at(1.2)) { b.wreck = true; floater(b.x, FLOOR - 100, 'HE IS LEAVING', '#7dff5a'); sfx.chime(); }
+    p.x = clamp(p.x, ARENA.x0 + 8, b.wreck ? WORLD_W - 20 : b.x - 30);
+    if (b.wreck && p.x >= (ARENA.exitX || WORLD_W - 40)) startOutro();
+    return;
+  }
+  if (b.mode !== 'intro' && b.mode !== 'break' && bossPhaseCheck()) return;
+  const m = b.mode;
+  b.sip = clamp(b.sip + (m === 'sip' ? dt : -dt) / 0.25, 0, 1);
+  b.proj = clamp(b.proj + (b.phase === 3 ? dt : -dt), 0, 1);
+  if (m === 'intro') {
+    if (at(0.5)) bossSay('IS THIS YOUR POSTER?', 1.4);
+    if (at(2.1)) bossSay('WALK ME THROUGH IT.', 1.4);
+    if (b.t >= C.introT) askerNext();
+  } else if (m === 'idle' || m === 'sip') {
+    if (b.t >= b.n) askerNext();
+  } else if (m === 'ask') {
+    while (b.sub < b.n && b.t >= b.sub * C.ask.gap) {
+      const row = C.ask.rows[Math.floor(rand(0, 3))];
+      shots.push({ kind: 'modal', ask: true, str: ASK_STRS[(b.sub + b.taunt * 2) % ASK_STRS.length], x: b.x - 30, y: row, vx: -C.ask.speed * (b.phase === 3 ? 1.2 : 1), vy: 0, life: 5, wob: rand(0, 6), hw: 36, hh: 8 });
+      b.sub++; sfx.bah();
+    }
+    if (b.t >= (b.n - 1) * C.ask.gap + 0.9) askerNext();
+  } else if (m === 'walk') {
+    // he closes in on her, coffee first
+    b.stride += dt * 8;
+    if (b.t < C.walk.t) {
+      b.x = Math.max(ARENA.x0 + 40, b.x + Math.sign(p.x - b.x) * C.walk.speed * dt);
+      if (Math.abs(p.x - b.x) < 18 && p.y > FLOOR - 60 && p.inv <= 0 && state === 'play') { hurtPlayer(b.x); tanglePlayer('LET ME FINISH!'); }
+    } else if (b.x < ARENA.homeX - 1) b.x = Math.min(ARENA.homeX, b.x + C.walk.back * dt);
+    else askerNext();
+  } else if (m === 'students') {
+    // his students drift over to the poster for the free stuff
+    if (b.sub < b.n && b.t >= b.sub * 0.6 && enemies.filter(e => e.type === 'hoarder').length < C.hoardCap) {
+      spawnEnemy('hoarder', ARENA.x0 + 20, { enc: true, dir: 1 }); b.sub++;
+    }
+    if (b.t >= 1.4) askerNext();
+  } else if (m === 'slides') {
+    const S = C.slides;
+    while (b.sub < b.n && b.t >= b.sub * S.gap) {
+      shots.push({ kind: 'slide', x: b.x + 16, y: FLOOR - 90, vx: rand(S.vx[1], S.vx[0]), vy: rand(S.vy[0], S.vy[1]), grav: S.grav, life: 4, rot: 0 });
+      b.sub++; tone(500, 900, 0.1, 'triangle', 0.03);
+    }
+    if (b.t >= (b.n - 1) * S.gap + 1.0) askerNext();
+  } else if (m === 'break') {
+    if (b.t >= C.breakT) { b.phase++; b.step = -1; b.x = ARENA.homeX; askerNext(); }
+  }
+  if (m !== 'walk') p.x = clamp(p.x, ARENA.x0 + 8, ARENA.homeX - 24);
+  else p.x = clamp(p.x, ARENA.x0 + 8, ARENA.homeX + 30);
+}
+function drawAsker(b) {
+  const hot = b.flash > 0, x = b.x, step = Math.sin(b.stride) * 3, wr = b.wreck;
+  // board 214, his victim, behind him (it stays when he leaves)
+  const bx = ARENA.homeX + 6;
+  for (const lx of [bx - 50, bx + 34]) { ctx.beginPath(); ctx.moveTo(lx, FLOOR - 40); ctx.lineTo(lx, FLOOR); paint(null, INK, 3); paint(null, '#8a90a0', 1.4); }
+  rr(bx - 56, FLOOR - 150, 96, 112, 2); paint('#c9b88a', INK, 1.5);
+  rr(bx - 50, FLOOR - 144, 84, 100, 1); paint('#fff6e8', INK, 1);
+  text('CRYPTOBACTER: A NEW', bx - 8, FLOOR - 136, 4.2, '#3a2a28');
+  text('PATHOGEN (POSTER 214)', bx - 8, FLOOR - 130, 4.2, '#3a2a28');
+  rr(bx - 44, FLOOR - 124, 34, 24, 1); paint('#e8ecf4', INK, 0.7);
+  ctx.beginPath(); for (let i = 0; i < 5; i++) { ctx.moveTo(bx - 40 + i * 7, FLOOR - 102); ctx.lineTo(bx - 40 + i * 7, FLOOR - 104 - (i * 5 % 17)); } paint(null, '#3a5a8a', 3);
+  rr(bx - 4, FLOOR - 124, 34, 24, 1); paint('#e8ecf4', INK, 0.7);
+  for (let i = 0; i < 9; i++) { circ(bx + 2 + (i * 13) % 26, FLOOR - 104 - (i * 7) % 18, 1.2); paint('#e0283c', null); }
+  text('FIG. 3', bx + 13, FLOOR - 95, 4, '#3a2a28');
+  for (let y = FLOOR - 88; y < FLOOR - 50; y += 5) { ctx.beginPath(); ctx.moveTo(bx - 44, y); ctx.lineTo(bx + 30, y); paint(null, 'rgba(58,42,40,.3)', 1); }
+  // the overhead projector he brought in phase 3
+  if (b.proj > 0 && !wr) {
+    const px = ARENA.homeX + 30, py = FLOOR - 40 * b.proj;
+    rr(px - 10, py, 20, FLOOR - py, 1); paint('#5a5f70', INK, 1);
+    rr(px - 14, py - 10, 28, 10, 2); paint('#8a90a0', INK, 1.2);
+    ctx.beginPath(); ctx.moveTo(px, py - 10); ctx.lineTo(px, py - 30); paint(null, INK, 2);
+    rr(px - 7, py - 36, 14, 8, 2); paint('#3a3e4a', INK, 1);
+    ctx.beginPath(); ctx.moveTo(px - 7, py - 32); ctx.lineTo(px - 60, py - 80); ctx.lineTo(px - 30, py - 100); ctx.closePath(); ctx.fillStyle = 'rgba(255,250,210,.12)'; ctx.fill();
+  }
+  // the man: grey hair, cardigan with elbow patches, a lanyard full of ribbons
+  const legs = b.mode === 'walk' || wr ? step : 0, sip = b.sip;
+  ctx.beginPath(); ctx.moveTo(x - 4, FLOOR - 22); ctx.lineTo(x - 4 - legs, FLOOR); ctx.moveTo(x + 4, FLOOR - 22); ctx.lineTo(x + 4 + legs, FLOOR); paint(null, INK, 4); paint(null, '#5a4a3a', 2.4);
+  rr(x - 13, FLOOR - 58, 26, 38, 6); paint(hot ? '#ffffff' : vgrad(FLOOR - 58, FLOOR - 20, '#8a6a4a', '#5a4430'), INK, 1.5);
+  ctx.beginPath(); ctx.moveTo(x, FLOOR - 56); ctx.lineTo(x, FLOOR - 22); paint(null, '#3a2a1a', 1);
+  for (let i = 0; i < 4; i++) { circ(x + 2, FLOOR - 50 + i * 8, 1.1); paint('#c9a050', null); }
+  ctx.beginPath(); ctx.moveTo(x - 5, FLOOR - 58); ctx.lineTo(x - 2, FLOOR - 40); ctx.lineTo(x + 5, FLOOR - 58); paint(null, '#3a5a8a', 1.4);
+  for (const [ry, rc] of [[0, '#e0283c'], [4, '#3a5a8a'], [8, '#ffe066'], [12, '#7dff5a']]) { rr(x - 5, FLOOR - 38 + ry, 6, 4, 0.5); paint(rc, INK, 0.5); }
+  text('SPEAKER', x - 2, FLOOR - 41, 2.4, '#ffffff');
+  const hy = FLOOR - 68;
+  circ(x, hy, 11); paint(hot ? '#ffffff' : '#f0c8a0', INK, 1.5);
+  ctx.beginPath(); ctx.arc(x + 2, hy - 3, 11, Math.PI * 0.9, Math.PI * 1.6); paint(null, '#d8dce8', 4);
+  circ(x + 9, hy - 2, 3.5); paint('#d8dce8', null);
+  // reading glasses, pushed up when he sips
+  const gy = hy - 1 - sip * 6;
+  rr(x - 9, gy - 2.5, 7, 5, 2); paint('rgba(200,230,255,.3)', INK, 1); rr(x - 1, gy - 2.5, 7, 5, 2); paint('rgba(200,230,255,.3)', INK, 1);
+  const [lx, ly] = lookAt(x - 2, hy);
+  if (b.dead && !wr) { ctx.beginPath(); ctx.arc(x - 5, hy, 2, 0, Math.PI); ctx.moveTo(x + 4, hy); ctx.arc(x + 2, hy, 2, 0, Math.PI); paint(null, INK, 1.2); }
+  else { eye(x - 5.5, hy - (sip ? 0 : 1), 1.8, lx, ly); eye(x + 2.5, hy - (sip ? 0 : 1), 1.8, lx, ly); }
+  ctx.beginPath(); ctx.moveTo(x - 9, hy - 7 - sip * 2); ctx.lineTo(x - 3, hy - 6); ctx.moveTo(x + 6, hy - 7 - sip * 2); ctx.lineTo(x + 1, hy - 6); paint(null, '#d8dce8', 1.8);
+  // the mouth: always mid-sentence
+  const talk = b.sayT > 0 ? Math.abs(Math.sin(time * 14)) * 2 : 0.5;
+  rr(x - 5, hy + 4, 6, 1 + talk, 1); paint('#7a1420', INK, 0.8);
+  // the coffee, raised to his lips in a sip
+  const cx = x - 15 + sip * 8, cy = FLOOR - 40 - sip * 24;
+  ctx.beginPath(); ctx.moveTo(x - 10, FLOOR - 50); ctx.lineTo(cx + 2, cy + 3); paint(null, INK, 3.6); paint(null, '#7a5a3a', 2.2);
+  ctx.save(); ctx.translate(cx, cy); ctx.rotate(-sip * 0.7); drawCoffeeCup(0, 0, 1.1); ctx.restore();
+  if (b.sayT > 0) bubble(b.say, x - 30, FLOOR - 100, '#7a5a3a');
+}
+function drawAskerFx(b) {}
+
+// Level 8 closing: he finally leaves.
+const POSTERED = {
+  id: 'POSTERED', len: 9, skipTo: 8.0,
+  tracks: {
+    nin: [[0, 0], [0.4, 0, 'step'], [2.4, 1, 'io'], [6.2, 1], [8.2, 2, 'lin']],
+    dim: [[0, 0], [7.4, 0], [8.8, 1, 'lin']],
+  },
+  caps: [
+    [0.6, 3.0, null, 'He finally leaves.', '"Great poster. I will email you." He will not.'],
+    [3.4, 6.6, null, 'Plenary hall, ten minutes.', 'KEYNOTE: PROFESSOR EMERITUS JABRONI.'],
+  ],
+  cues: [[0.5, () => sfx.chime()], [3.6, () => { sfx.bah(); shake = 0.15; }]],
+  world(v) {},
+  pose(v) {
+    const p = player, u = v.nin;
+    p.x = cs.x0 + Math.min(u, 1) * 70; p.y = FLOOR; p.facing = 1; p.onGround = true; p.vx = u > 0 && u < 1 ? RUN : 0;
+    if (p.vx) p.run += STEP * 14;
+  },
+  done: finishLevel,
+};
+
+// ---------- SCOOPED enemies: the keynote ----------
+const WAITER = { hp: 5, r: 9, walk: 30, range: 230, telT: 0.6, cd: 2.4, flight: 0.95 };
+const CABLE = { hp: 3, r: 7, crawl: 40, lunge: 170, range: 70, telT: 0.5, lungeT: 0.45, cd: 1.6 };
+const MIC = { hp: 6, r: 9, telT: 0.8, cd: 3.4, speed: 120, life: 2.6, w: 22, h: 18 };
+const TWEETER = { hp: 3, r: 8, range: 260, telT: 0.55, cd: 1.8, speed: 150 };
+const SPOT = { r: 34 };
+let feedback = [];               // microphone feedback rolling along the floor: { x, dir, life }
+let flashT = 0;                  // a phone camera flash: the screen goes white for a moment
+function initScooped() {
+  initLanes();
+  feedback = []; flashT = 0;
+}
+// The spotlights in the auditorium sweep between x0 and x1. Lit: she is on camera, and the audience films.
+const spotX = z => z.x0 + (z.x1 - z.x0) * (0.5 + 0.5 * Math.sin(time * TAU / z.period + (z.ph || 0)));
+const litAt = x => (L.spots || []).some(z => Math.abs(x - spotX(z)) < SPOT.r);
+function updateKeynoteBits(dt) {
+  const p = player;
+  flashT = Math.max(0, flashT - dt);
+  for (const f of feedback) {
+    f.x += f.dir * MIC.speed * dt; f.life -= dt;
+    if (f.life > 0 && Math.abs(p.x - f.x) < MIC.w / 2 + 4 && p.y > FLOOR - MIC.h && state === 'play') hurtPlayer(f.x);
+  }
+  feedback = feedback.filter(f => f.life > 0);
+  if (L.spots && litAt(p.x) && state === 'play') hintFire('spot');
+}
+function updateWaiter(e, dt) {
+  const p = player;
+  e.step = (e.step || 0) + dt * 8;
+  e.tray = clamp((e.tray || 0) + (e.mode === 'tel' ? dt : -dt) * 3, 0, 1);
+  if (walkerFall(e, dt)) return;
+  e.t -= dt;
+  if (e.mode === 'walk') {
+    faceTo(e, p.x);
+    if (Math.abs(p.x - e.x) > 90 && (!pitAhead(e.x, e.dir) || e.enc)) e.x += e.dir * WAITER.walk * dt;
+    if (e.t <= 0 && Math.abs(p.x - e.x) < WAITER.range && onScreen(e, 6)) { e.mode = 'tel'; e.t = WAITER.telT; tone(700, 900, 0.1, 'triangle', 0.03); }
+  } else if (e.t <= 0) {
+    const f = throwFlask(e.x + e.dir * 6, e.y - 34, p.x + p.vx * 0.4, p.onGround ? p.y : FLOOR, WAITER.flight);
+    f.kind = 'canape'; f.tw = 20;
+    sfx.toss(); e.mode = 'walk'; e.t = WAITER.cd;
+  }
+  if (e.enc) e.x = clamp(e.x, camX + e.r, camX + W - e.r);
+}
+function updateCable(e, dt) {
+  const p = player;
+  e.wig = (e.wig || 0) + dt * (e.mode === 'lunge' ? 30 : 10);
+  if (walkerFall(e, dt)) return;
+  e.t -= dt;
+  if (e.mode === 'crawl') {
+    faceTo(e, p.x);
+    if (Math.abs(p.x - e.x) > 8 && (!pitAhead(e.x, e.dir) || e.enc)) e.x += e.dir * CABLE.crawl * dt;
+    if (e.t <= 0 && Math.abs(p.x - e.x) < CABLE.range && onScreen(e, 6)) { e.mode = 'tel'; e.t = CABLE.telT; tone(60, 120, CABLE.telT, 'sawtooth', 0.04); }
+  } else if (e.mode === 'tel') {
+    if (Math.random() < 0.5) particles.push({ x: e.x + e.dir * 6, y: e.y - 6, vx: rand(-40, 40), vy: rand(-60, -20), life: 0.25, max: 0.25, r: 1, color: '#ffe066' });
+    if (e.t <= 0) { e.mode = 'lunge'; e.t = CABLE.lungeT; sfx.shoot(); }
+  } else {
+    e.x += e.dir * CABLE.lunge * dt;
+    if (e.t <= 0) { e.mode = 'crawl'; e.t = CABLE.cd; }
+  }
+  e.trail = e.trail || [];
+  e.trail.unshift({ x: e.x, w: e.wig }); if (e.trail.length > 10) e.trail.pop();
+  if (e.enc) e.x = clamp(e.x, camX + e.r, camX + W - e.r);
+}
+function updateMic(e, dt) {
+  const p = player;
+  e.t -= dt; e.ring = Math.max(0, (e.ring || 0));
+  if (walkerFall(e, dt)) return;
+  if (e.mode === 'idle') {
+    if (e.t <= 0 && Math.abs(p.x - e.x) < 260 && onScreen(e, 6)) { e.mode = 'tel'; e.t = MIC.telT; tone(2600, 3400, MIC.telT, 'sine', 0.02); }
+  } else if (e.t <= 0) {
+    for (const dir of [-1, 1]) feedback.push({ x: e.x + dir * 10, dir, life: MIC.life });
+    tone(3200, 2200, 0.35, 'square', 0.03); shake = Math.max(shake, 0.1);
+    e.mode = 'idle'; e.t = MIC.cd; hintFire('mic');
+  }
+}
+function updateTweeter(e, dt) {
+  const p = player;
+  e.t -= dt;
+  const lit = litAt(p.x);
+  if (e.mode === 'idle') {
+    if (lit && e.t <= 0 && Math.abs(p.x - e.x) < TWEETER.range && state === 'play') { e.mode = 'tel'; e.t = TWEETER.telT; tone(1200, 1200, 0.05, 'square', 0.02); }
+  } else if (e.t <= 0) {
+    const dx = p.x - e.x, dy = p.y - 14 - (e.y - 18), d = Math.hypot(dx, dy) || 1;
+    shots.push({ kind: 'tweet', x: e.x, y: e.y - 20, vx: dx / d * TWEETER.speed, vy: dy / d * TWEETER.speed, life: 3, str: ['#SCOOPED', '#NOTMYDATA', '#KEYNOTE', '#REPRO'][Math.floor(rand(0, 4))] });
+    if (Math.abs(dx) < 200) flashT = 0.18;
+    sfx.toss(); e.mode = 'idle'; e.t = TWEETER.cd; e.flash2 = 0.15;
+  }
+  e.flash2 = Math.max(0, (e.flash2 || 0) - dt);
+}
+function drawWaiter(e) {
+  const hit = e.flash > 0, x = e.x, y = e.y, d = e.dir || 1, bob = Math.sin(e.step || 0) * 1;
+  ctx.beginPath(); ctx.moveTo(x - 3, y - 11); ctx.lineTo(x - 3, y); ctx.moveTo(x + 3, y - 11); ctx.lineTo(x + 3, y); paint(null, INK, 2.8); paint(null, '#14141c', 1.4);
+  rr(x - 7, y - 28 + bob, 14, 18, 3); paint(hit ? '#ffffff' : '#14141c', INK, 1.2);           // tailcoat
+  ctx.beginPath(); ctx.moveTo(x - 3, y - 28 + bob); ctx.lineTo(x, y - 20 + bob); ctx.lineTo(x + 3, y - 28 + bob); ctx.closePath(); paint('#fff6e8', INK, 0.8);
+  ctx.beginPath(); ctx.moveTo(x - 2.5, y - 27 + bob); ctx.lineTo(x + 2.5, y - 25 + bob); ctx.moveTo(x + 2.5, y - 27 + bob); ctx.lineTo(x - 2.5, y - 25 + bob); paint(null, INK, 1.4);  // bow tie
+  circ(x, y - 33 + bob, 5.2); paint(hit ? '#ffffff' : '#c98a5a', INK, 1.1);
+  ctx.beginPath(); ctx.arc(x, y - 34 + bob, 5.2, Math.PI * 1.05, Math.PI * 1.95); paint(null, '#1a1a22', 2.2);
+  eye(x - 1.8 + d, y - 33.5 + bob, 1.2, d, 0); eye(x + 1.8 + d, y - 33.5 + bob, 1.2, d, 0);
+  ctx.beginPath(); ctx.moveTo(x - 1 + d, y - 30.5 + bob); ctx.lineTo(x + 2 + d, y - 30.5 + bob); paint(null, INK, 0.9);
+  // the silver tray, raised to fling
+  const tx = x + d * (8 - e.tray * 4), ty = y - 30 - e.tray * 14 + bob;
+  ctx.beginPath(); ctx.moveTo(x + d * 5, y - 24 + bob); ctx.lineTo(tx, ty + 2); paint(null, INK, 2.2); paint(null, '#14141c', 1);
+  rr(tx - 9, ty, 18, 2.5, 1); paint('#d8dce8', INK, 0.9);
+  for (const cx of [-5, 0, 5]) { circ(tx + cx, ty - 1.5, 2); paint('#e8b060', INK, 0.6); }
+}
+function drawCable(e) {
+  // a fat black XLR cable, slithering, with an angry plug for a head
+  const tr = e.trail || [];
+  ctx.beginPath();
+  tr.forEach((q, i) => ctx.lineTo(q.x - (e.dir || 1) * i * 2.5, e.y - 3 + Math.sin(q.w + i) * 2));
+  paint(null, INK, 4.4); paint(null, hotCol(e, '#2a2a34'), 2.6);
+  const hx = e.x, hy = e.y - 5 + (e.mode === 'tel' ? -3 : 0), d = e.dir || 1;
+  rr(hx - 6, hy - 4, 12, 8, 2.5); paint(hotCol(e, '#3a3a4a'), INK, 1.2);
+  for (const py of [-2, 0, 2]) { ctx.beginPath(); ctx.moveTo(hx + d * 6, hy + py); ctx.lineTo(hx + d * 10, hy + py); paint(null, '#d8dce8', 1.2); }
+  const [lx, ly] = lookAt(hx, hy);
+  eye(hx - 2, hy - 0.5, 1.6, lx, ly); eye(hx + 2, hy - 0.5, 1.6, lx, ly);
+}
+function drawMic(e) {
+  const tel = e.mode === 'tel', x = e.x, y = e.y, jit = tel ? Math.sin(time * 70) * 1 : 0;
+  ctx.beginPath(); ctx.moveTo(x - 9, y); ctx.lineTo(x, y - 4); ctx.lineTo(x + 9, y); paint(null, INK, 2.6); paint(null, '#5a5f70', 1.2);
+  ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x, y - 30); ctx.lineTo(x + 8 + jit, y - 40); paint(null, INK, 3); paint(null, '#8a90a0', 1.4);
+  ctx.save(); ctx.translate(x + 10 + jit, y - 43); ctx.rotate(-0.6);
+  rr(-3.5, -7, 7, 12, 3.5); paint(hotCol(e, '#2a2a34'), INK, 1.2);
+  ctx.beginPath(); for (let k = -4; k < 4; k += 2) { ctx.moveTo(-3, k); ctx.lineTo(3, k); } paint(null, '#5a5f70', 0.7);
+  ctx.restore();
+  const [lx, ly] = lookAt(x, y - 22);
+  eye(x - 2.5, y - 22, 1.8, lx, ly); eye(x + 2.5, y - 22, 1.8, lx, ly);
+  if (tel) for (let i = 1; i < 4; i++) { ctx.beginPath(); ctx.arc(x + 12, y - 42, i * 5, -0.6, 0.6); paint(null, `rgba(255,224,102,${0.9 - i * 0.2})`, 1.2); }
+}
+function drawTweeter(e) {
+  const hit = e.flash > 0, x = e.x, y = e.y, tel = e.mode === 'tel';
+  rr(x - 6, y - 18, 12, 12, 3); paint(hit ? '#ffffff' : ['#3a5a8a', '#6a4a8a', '#3a7a5a'][e.col || 0], INK, 1);
+  circ(x, y - 23, 4.6); paint(hit ? '#ffffff' : ['#f2c9a4', '#c98a5a', '#8a5a3a'][e.skin || 0], INK, 1);
+  ctx.beginPath(); ctx.arc(x, y - 24, 4.8, Math.PI, 0); paint(null, ['#3a2a1a', '#c9c9c9', '#1a1a22'][e.col || 0], 2);
+  // the phone, held up when she is lit
+  const up = tel || e.flash2 > 0;
+  const px = x + (up ? 4 : 5), py = up ? y - 32 : y - 12;
+  ctx.beginPath(); ctx.moveTo(x + 3, y - 14); ctx.lineTo(px, py + 4); paint(null, INK, 2); paint(null, '#f2c9a4', 0.8);
+  rr(px - 2.5, py - 4, 5, 8, 1); paint('#14141c', INK, 0.8);
+  if (up) { circ(px, py - 2, 1.2); paint(e.flash2 > 0 || Math.floor(time * 12) % 2 ? '#ffffff' : '#5ae6ff', null); }
+  if (e.flash2 > 0) { circ(px, py - 2, 10); paint('rgba(255,255,255,.5)', null); }
+  eye(x - 1.6, y - 23, 1.2, 0, up ? -1 : 0.5); eye(x + 1.6, y - 23, 1.2, 0, up ? -1 : 0.5);
+}
+function drawKeynoteBits() {
+  for (const f of feedback) {
+    ctx.globalAlpha = clamp(f.life / 0.4, 0, 1);
+    // a wifi symbol on its side, opening the way it travels
+    const cx = f.x - f.dir * 6, cy = FLOOR - 8, a0 = f.dir > 0 ? 0 : Math.PI;
+    circ(cx, cy, 2.2); paint('#ffe066', INK, 1);
+    for (let i = 1; i <= 3; i++) {
+      ctx.beginPath(); ctx.arc(cx, cy, i * 4.5, a0 - 0.8, a0 + 0.8);
+      paint(null, INK, 4.2); paint(null, i === 3 && Math.floor(time * 16) % 2 ? '#ffffff' : '#ffe066', 2.2);
+    }
+    ctx.globalAlpha = 1;
+  }
+}
+// Spotlights: a cone from the lighting rig, a pool on the floor. Drawn behind the actors.
+function drawSpots() {
+  for (const z of L.spots || []) {
+    const sx = spotX(z);
+    if (!vis(sx - 60, 120)) continue;
+    ctx.beginPath(); ctx.moveTo(z.src - 6, 20); ctx.lineTo(z.src + 6, 20); ctx.lineTo(sx + SPOT.r, FLOOR); ctx.lineTo(sx - SPOT.r, FLOOR); ctx.closePath();
+    ctx.fillStyle = 'rgba(255,240,190,.12)'; ctx.fill();
+    ctx.beginPath(); ctx.ellipse(sx, FLOOR, SPOT.r, 5, 0, 0, TAU); ctx.fillStyle = 'rgba(255,240,190,.3)'; ctx.fill();
+    rr(z.src - 8, 14, 16, 10, 2); paint('#2a2a34', INK, 1);
+  }
+  if (L.spots && litAt(player.x) && state === 'play') text('ON CAMERA', player.x, player.y - 46, 5.5, '#ffe066', 'center', INK);
+}
+
+// ---------- Boss: THE KEYNOTE ----------
+// Professor Emeritus Jabroni at the lectern, presenting her Cryptobacter as his own. The slide deck is the weapon.
+const BOSS9 = { hp: 360, p2: 240, p3: 120, breakT: 2.0, introT: 4.0, blobCap: 2, pointerCap: 2,
+  bars: { tel: 0.9, rise: 0.2, hold: 0.7, n: [3, 4, 4], w: 22, h: 72 },
+  scatter: { n: [5, 7, 7], speed: 135, spread: 1.0 },
+  fig: { n: [2, 3, 3], speed: 115 },
+  over: 1.3,
+  bubble: { every: 2.2, speed: 36, ys: [152, 120], w: 78 } };
+const BOSS9_LOOPS = [
+  [['idle', 0.9], ['bars', 1, true], ['scatter', 1], ['idle', 0.6], ['fig', 1, true], ['scatter', 1]],
+  [['idle', 0.5], ['bars', 1], ['pointer', 1, true], ['scatter', 1], ['fig', 1], ['bars', 1], ['scatter', 1, true]],
+  [['idle', 0.6, true], ['scatter', 1], ['bars', 1], ['fig', 1, true], ['idle', 0.4], ['scatter', 1], ['bars', 1]],
+];
+const BOSS9_TAUNTS = [
+  ['AS I DISCOVERED...', 'MY DATA. MINE.', 'NEXT SLIDE, PLEASE.'],
+  ['WE ARE RUNNING A BIT OVER.', 'JUST TWELVE MORE SLIDES.', 'SKIP. SKIP. SKIP.'],
+  ['HOLD YOUR QUESTIONS.', 'THAT IS MORE OF A COMMENT.', 'NEXT QUESTION!'],
+];
+const COMMENT_STRS = ['MORE OF A COMMENT THAN A QUESTION', 'IN MY LAB WE...', 'TWO-PART QUESTION', 'BUILDING ON THAT...'];
+const keyLecternX = () => ARENA.homeX - 26;
+function makeKeynote(phase = 1) {
+  const hp = [BOSS9.hp, BOSS9.p2, BOSS9.p3][phase - 1];
+  dropBubbles();
+  return {
+    active: false, seen: false, dead: false, wreck: false, x: ARENA.homeX, dir: -1,
+    hp, lag: hp, lagT: 0, hitT: 0, phase, mode: 'wait', t: 0, step: -1, n: 0, sub: 0,
+    flash: 0, say: '', sayT: 0, taunt: 0, bars: [], slide: 1, over: 0, bubT: 1, duck: 0, plinkT: 0,
+    om: { arm: 0, flinch: 0 }, prof: null, vial: null,
+  };
+}
+// Comment bubbles in the Q&A are platforms of their own, added to the level's list and taken out again.
+function dropBubbles() { for (let i = PLATS.length - 1; i >= 0; i--) if (PLATS[i].tmp) PLATS.splice(i, 1); }
+function keynoteNext() {
+  const b = boss, loop = BOSS9_LOOPS[b.phase - 1];
+  b.step = (b.step + 1) % loop.length;
+  const st = loop[b.step];
+  b.mode = st[0]; b.n = st[1] || 1; b.t = 0; b.sub = 0;
+  b.slide++;
+  if (st[2]) { const T = BOSS9_TAUNTS[b.phase - 1]; bossSay(T[b.taunt++ % T.length]); }
+  if (b.mode === 'bars') {
+    const C = BOSS9.bars, n = C.n[b.phase - 1], lo = ARENA.x0 + 30, hi = keyLecternX() - 50;
+    b.bars = [];
+    for (let k = 0; k < n; k++) b.bars.push({ x: k ? lo + rand(0, hi - lo) : clamp(player.x, lo, hi), t: -k * 0.08, val: Math.floor(rand(20, 99)) });
+    tone(400, 800, C.tel, 'sine', 0.03);
+  }
+  if (b.mode === 'pointer' && enemies.filter(e => e.type === 'pointer').length < BOSS9.pointerCap) {
+    spawnEnemy('pointer', ARENA.x0 + 60, { enc: true, dir: 1, base: 50 });
+  }
+}
+function keynoteBreak() {
+  dropBubbles();
+  const last = boss.phase === 2;
+  bossBreak(last ? 'QUESTIONS? NO? GOOD.' : 'NEXT SLIDE!', last && player.ppe < ppeMax ? 'ppe' : 'ethanol');
+}
+function keynoteDown() { dropBubbles(); bossDown('FIGURE 3 WAS... A COLLABORATION.'); }
+// his head and shoulders over the lectern; the lectern itself stops shots
+// in the Q&A the box reaches up to the comment bubbles, so a question asked from one lands
+const inKeynoteBox = (x, y, r = 0) => x > boss.x - 12 - r && x < boss.x + 30 + r && y > FLOOR - (boss.phase === 3 ? 136 : 112) - r && y < FLOOR - 30 + r;
+const inLectern = (x, y) => Math.abs(x - keyLecternX()) < 22 && y >= FLOOR - 58 && y <= FLOOR;
+function blastKeynote(x, y, r) {
+  const b = boss;
+  if (!b.active || !(inKeynoteBox(x, y, r) || inLectern(x, y)) || b.mode === 'intro' || b.mode === 'break' || b.mode === 'dead') return false;
+  bossDamage(BOMB.bossDmg); b.flash = 0.06; return true;
+}
+function bulletVsKeynote(s) {
+  const b = boss;
+  if (!b.active) return false;
+  if (inLectern(s.x, s.y)) {
+    if (b.mode !== 'dead') { burst(s.x, s.y, '#c9a050', 2, 50); sfx.plink(); }
+    return true;
+  }
+  if (!inKeynoteBox(s.x, s.y)) return false;
+  if (b.mode === 'intro' || b.mode === 'break' || b.mode === 'dead') return true;
+  // in the Q&A he ducks: only a question from above gets through (shot downwards, or from a comment bubble)
+  const high = player.onPlat && player.plat && player.plat.tmp;
+  if (b.phase === 3 && s.vy <= 40 && !high) {
+    if (b.plinkT <= 0) { b.plinkT = 1; floater(s.x, s.y - 14, 'HOLD YOUR QUESTIONS', '#ffe066'); }
+    sfx.plink(); return true;
+  }
+  const crit = b.phase === 3 || (b.mode === 'idle' && b.t > 0.2);   // a pause between slides: he looks at his notes
+  bossDamage(s.dmg * (crit ? 2 : 1));
+  bossHitFx(s, crit, ['HOW DARE YOU!', 'I AM EMERITUS!', 'SECURITY!']);
+  return true;
+}
+function updateKeynote(dt0, at0) {
+  const b = boss, p = player, C = BOSS9;
+  b.plinkT -= dt0;
+  if (b.mode === 'dead') {
+    p.inv = Math.max(p.inv, 0.1);
+    if (at0(1.4)) { b.wreck = true; floater(b.x, FLOOR - 120, 'VIAL RECOVERED', '#7dff5a'); sfx.chime(); }
+    p.x = clamp(p.x, ARENA.x0 + 8, keyLecternX() - 28);
+    if (b.t >= 2.8 && state === 'play') startOutro();
+    return;
+  }
+  if (b.mode !== 'intro' && b.mode !== 'break' && bossPhaseCheck()) return;
+  // running over: everything in phase 2 happens faster
+  const k = b.phase === 2 && b.mode !== 'break' ? C.over : 1, dt = dt0 * k;
+  if (k > 1) { b.t += dt - dt0; b.over += dt0; }
+  const at = T => b.t >= T && b.t - dt < T;
+  const m = b.mode;
+  b.duck = clamp(b.duck + (b.phase === 3 && m !== 'break' ? dt : -dt) * 3, 0, 1);
+  if (b.phase === 3 && m !== 'break') hintFire('qa');
+  // the bar chart columns: telegraph on the floor, then they shoot up
+  const B = C.bars;
+  for (const r of b.bars) {
+    r.t += dt;
+    const up = r.t > B.tel && r.t < B.tel + B.rise + B.hold;
+    if (up && Math.abs(p.x - r.x) < B.w / 2 + 3 && p.y > FLOOR - B.h * clamp((r.t - B.tel) / B.rise, 0, 1) && state === 'play') hurtPlayer(r.x);
+    if (r.t >= B.tel && r.t - dt < B.tel) shake = Math.max(shake, 0.08);
+  }
+  b.bars = b.bars.filter(r => r.t < B.tel + B.rise + B.hold + 0.3);
+  // the Q&A: comment bubbles float out of the audience towards the lectern. Stand on one to ask from above.
+  if (b.phase === 3 && m !== 'break') {
+    b.bubT -= dt;
+    if (b.bubT <= 0) {
+      b.bubT = C.bubble.every;
+      PLATS.push({ x: ARENA.x0 + 120, y: C.bubble.ys[Math.floor(rand(0, 2))], w: C.bubble.w, look: 'qbubble', tmp: true, str: COMMENT_STRS[Math.floor(rand(0, 4))] });
+    }
+    for (const pl of PLATS) {
+      if (!pl.tmp) continue;
+      const dx = C.bubble.speed * dt;
+      pl.x += dx;
+      if (p.onPlat && p.plat === pl) p.x += dx;
+      if (pl.x + pl.w > keyLecternX() + 6) pl.gone = true;
+    }
+    for (let i = PLATS.length - 1; i >= 0; i--) if (PLATS[i].gone) { burst(PLATS[i].x + PLATS[i].w / 2, PLATS[i].y, '#fff6e8', 10, 80); sfx.pop(); PLATS.splice(i, 1); }
+  }
+  if (m === 'intro') {
+    if (at(0.5)) bossSay('GOOD MORNING. THANK YOU, THANK YOU.', 1.6);
+    if (at(2.2)) bossSay('TODAY: MY CRYPTOBACTER.', 1.4);
+    if (b.t >= C.introT) keynoteNext();
+  } else if (m === 'idle' || m === 'pointer') {
+    if (b.t >= (m === 'pointer' ? 0.8 : b.n)) keynoteNext();
+  } else if (m === 'bars') {
+    if (b.t >= B.tel + B.rise + B.hold + 0.4) keynoteNext();
+  } else if (m === 'scatter') {
+    const S = C.scatter, n = S.n[b.phase - 1];
+    if (at(0.6)) {
+      for (let i = 0; i < n; i++) {
+        const sx = ARENA.x0 + 70 + i * 240 / n, sy = 76 + (i * 37) % 40;
+        const a = Math.atan2(p.y - 14 - sy, p.x - sx) + rand(-S.spread, S.spread) * 0.3;
+        shots.push({ kind: 'dot', x: sx, y: sy, vx: Math.cos(a) * S.speed, vy: Math.sin(a) * S.speed, life: 4, col: SWAG_COL[i % SWAG_COL.length] });
+      }
+      sfx.toss();
+    }
+    if (b.t >= 1.6) keynoteNext();
+  } else if (m === 'fig') {
+    const F = C.fig, n = F.n[b.phase - 1];
+    while (b.sub < n && b.t >= 0.5 + b.sub * 0.35) {
+      const sx = ARENA.x0 + 190, sy = 90, dx = p.x - sx, dy = p.y - 14 - sy, d = Math.hypot(dx, dy) || 1;
+      shots.push({ kind: 'wedge', x: sx, y: sy, vx: dx / d * F.speed, vy: dy / d * F.speed, life: 3.5, age: 0, col: SWAG_COL[b.sub % SWAG_COL.length] });
+      b.sub++; sfx.toss();
+    }
+    if (b.t >= 0.5 + n * 0.35 + 0.8) keynoteNext();
+  } else if (m === 'break') {
+    if (b.t >= C.breakT) { b.phase++; b.step = -1; b.bubT = 0.5; keynoteNext(); }
+  }
+  p.x = clamp(p.x, ARENA.x0 + 8, keyLecternX() - 28);
+}
+function drawKeynoteScreen(b) {
+  // the giant screen at the back of the stage
+  const x0 = ARENA.x0 + 40, x1 = ARENA.x0 + 340, y0 = 40, y1 = 128, cx = (x0 + x1) / 2;
+  rr(x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8, 3); paint('#14141c', INK, 1.5);
+  rr(x0, y0, x1 - x0, y1 - y0, 2); paint(b.mode === 'dead' ? '#e8ecf4' : '#f4f0e4', null);
+  const m = b.mode, dead = b.dead;
+  text('SLIDE ' + (200 + b.slide) + ' / 340', x1 - 30, y1 - 6, 4, '#8a90a0');
+  if (dead) { text('FIGURE 3: SOURCE?', cx, y0 + 30, 10, '#3a2a28'); text('POSTER 214, HALL C', cx, y0 + 50, 7, '#e0283c'); return; }
+  if (m === 'intro' || m === 'wait') {
+    text('CRYPTOBACTER:', cx, y0 + 30, 11, '#3a2a28'); text('MY DISCOVERY', cx, y0 + 48, 11, '#3a2a28');
+    text('Prof. Emeritus Jabroni (sole author)', cx, y0 + 70, 5.5, '#5a4a3a');
+  } else if (b.phase === 3 && m !== 'break') {
+    text('QUESTIONS?', cx, y0 + 40, 16, '#3a2a28'); text('(please, no)', cx, y0 + 62, 6, '#8a90a0');
+  } else if (m === 'bars') {
+    text('FIG. 1: MY RESULTS', cx, y0 + 12, 6, '#3a2a28');
+    for (let i = 0; i < 6; i++) { const h = 14 + ((i * 29 + b.slide * 7) % 46); rr(x0 + 50 + i * 34, y1 - 14 - h, 22, h, 1); paint(['#3a5a8a', '#e0283c'][i % 2], INK, 0.8); }
+    ctx.beginPath(); ctx.moveTo(x0 + 50, y1 - 14); ctx.lineTo(x1 - 40, y1 - 14); paint(null, INK, 1);
+  } else if (m === 'scatter') {
+    text('FIG. 2: A STRONG CORRELATION (r = 0.31)', cx, y0 + 12, 6, '#3a2a28');
+    for (let i = 0; i < 24; i++) { circ(x0 + 50 + (i * 53) % 210, y0 + 22 + (i * 37) % 56, 2); paint(SWAG_COL[i % 6], INK, 0.5); }
+  } else if (m === 'fig') {
+    text('FIG. 3 (MINE)', cx, y0 + 12, 7, '#3a2a28');
+    for (let i = 0; i < 6; i++) { ctx.beginPath(); ctx.moveTo(cx, y0 + 50); ctx.arc(cx, y0 + 50, 30, i * TAU / 6, (i + 1) * TAU / 6); ctx.closePath(); paint(SWAG_COL[i], INK, 0.8); }
+    text('a familiar figure', cx + 78, y0 + 78, 4.5, '#e0283c');
+  } else {
+    text('AS I DISCOVERED', cx, y0 + 34, 10, '#3a2a28');
+    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(x0 + 60, y0 + 54 + i * 10); ctx.lineTo(x1 - 60 - (i % 2) * 40, y0 + 54 + i * 10); paint(null, 'rgba(58,42,40,.35)', 2); }
+  }
+  if (b.phase === 2 && !dead) text('OVER TIME +' + fmtTime(b.over), cx, y1 + 14, 6, '#ff6b78', 'center', INK);
+}
+function drawKeynote(b) {
+  drawKeynoteScreen(b);
+  const x = b.x, lx = keyLecternX();
+  // the stage riser he stands on
+  rr(lx - 30, FLOOR - 24, ARENA.x0 + 500 - lx + 30, 24, 2); paint(vgrad(FLOOR - 24, FLOOR, '#3a2a40', '#1c1020'), INK, 1.4);
+  // Jabroni himself, hunched over the lectern with the vial in hand; he ducks in the Q&A
+  const om = { x: x + 10, y: FLOOR - 24 + b.duck * 10, scale: 2.1, face: -1, arm: b.mode === 'fig' ? 0.8 : 0.2, flinch: b.flash > 0 ? 0.1 : 0,
+               say: b.say, sayT: b.sayT, noBubble: true, dazed: b.dead, vial: !b.wreck, alpha: 1 };
+  drawOldMan(om);
+  // the lectern, in front of him
+  ctx.beginPath(); ctx.moveTo(lx - 18, FLOOR - 54); ctx.lineTo(lx + 18, FLOOR - 54); ctx.lineTo(lx + 14, FLOOR - 24); ctx.lineTo(lx - 14, FLOOR - 24); ctx.closePath();
+  paint(vgrad(FLOOR - 54, FLOOR - 24, '#8a5a3a', '#4a2a1a'), INK, 1.6);
+  rr(lx - 22, FLOOR - 58, 44, 6, 2); paint('#a0683a', INK, 1.3);
+  circ(lx, FLOOR - 38, 7); paint('#c9a050', INK, 1); text('K', lx, FLOOR - 37.5, 6, '#4a2a1a');
+  ctx.beginPath(); ctx.moveTo(lx - 10, FLOOR - 58); ctx.quadraticCurveTo(lx - 18, FLOOR - 72, lx - 10, FLOOR - 80); paint(null, INK, 2); paint(null, '#5a5f70', 1);
+  circ(lx - 10, FLOOR - 81, 2.6); paint('#2a2a34', INK, 0.8);
+  if (b.sayT > 0) bubble(b.say, lx - 60, FLOOR - 140, '#7a1420');
+}
+function drawKeynoteFx(b) {
+  const B = BOSS9.bars;
+  for (const r of b.bars || []) {
+    if (r.t < 0) continue;
+    if (r.t < B.tel) {
+      const on = Math.floor(time * 12) % 2;
+      rr(r.x - B.w / 2, FLOOR - 3, B.w, 4, 1); paint(on ? '#ff4d5e' : '#7a1420', INK, 0.8);
+      text(r.val + '%', r.x, FLOOR - 9, 5, '#ff6b78', 'center', INK);
+    } else {
+      const h = B.h * clamp((r.t - B.tel) / B.rise, 0, 1) * clamp((B.tel + B.rise + B.hold + 0.3 - r.t) / 0.3, 0, 1);
+      rr(r.x - B.w / 2, FLOOR - h, B.w, h, 1); paint(vgrad(FLOOR - h, FLOOR, '#5a8ac8', '#2a4a8a'), INK, 1.4);
+      if (h > 12) text(r.val + '%', r.x, FLOOR - h + 7, 5, '#ffffff');
+    }
+  }
+}
+
+// Level 9 closing: the question from the aisle mic.
+const RETRACTED = {
+  id: 'RETRACTED', len: 11.5, skipTo: 10.4,
+  tracks: {
+    nin: [[0, 0], [0.4, 0, 'step'], [2.0, 0.6, 'io'], [11, 0.6]],
+    stamp: [[0, 0], [6.6, 0], [7.3, 1, 'out']],
+    dim: [[0, 0], [10.2, 0], [11.4, 1, 'lin']],
+  },
+  caps: [
+    [0.6, 3.2, null, 'She steps up to the aisle mic.', '"Is Figure 3 not from poster 214?"'],
+    [3.6, 6.4, null, 'The room turns to look at him.', 'Two hundred phones come out.'],
+    [7.0, 9.9, null, 'PAPER: RETRACTED.', 'The vial goes back in the -80, where it belongs.'],
+  ],
+  cues: [[0.5, () => sfx.chime()], [3.8, () => sfx.bah()], [7.0, () => { sfx.chime(); shake = 0.3; }]],
+  world(v) {
+    if (v.stamp > 0) {
+      ctx.save();
+      ctx.translate(ARENA.x0 + 190, 84); ctx.rotate(-0.18); ctx.scale(v.stamp, v.stamp);
+      rr(-90, -20, 180, 40, 4); paint('rgba(255,255,255,.2)', '#e0283c', 4);
+      text('RETRACTED', 0, 1, 24, '#e0283c');
+      ctx.restore();
+    }
+  },
+  pose(v) {
+    const p = player, u = v.nin;
+    p.x = cs.x0 + u * 60; p.y = FLOOR; p.facing = 1; p.onGround = true; p.vx = u > 0 && u < 0.6 ? RUN : 0;
+    if (p.vx) p.run += STEP * 14;
+  },
+  done: finishLevel,
+};
+
 // ---------- Bosses ----------
 // One row per boss, picked by the level's boss key. bar is the health bar label, name and title the entrance banner,
 // C the tunables (hp, introT, breakT, volley, rows, lunge), marks the health at which phases 2 and 3 start.
@@ -3994,6 +5598,18 @@ const BOSSES = {
         make: makeR2, start: null, update: updateR2, hit: bulletVsR2, blast: blastR2, box: (x, y) => inR2Box(x, y),
         break: r2Break, down: r2Down, hud: drawR2Hud,
         draw: drawR2, fx: drawR2Fx },
+  agent: { bar: 'THE GATE AGENT', name: 'GATE B47', title: 'THE GATE AGENT', C: BOSS7, marks: [BOSS7.p2, BOSS7.p3],
+           make: makeAgent, start: null, update: updateAgent, hit: bulletVsAgent, blast: blastAgent, box: (x, y) => inAgentBox(x, y) || inPodium(x, y),
+           break: agentBreak, down: agentDown, hud: drawAgentHud,
+           draw: drawAgent, fx: drawAgentFx },
+  asker: { bar: 'WALK ME THROUGH IT', name: 'POSTER 214', title: 'WALK ME THROUGH IT', C: BOSS8, marks: [BOSS8.p2, BOSS8.p3],
+           make: makeAsker, start: null, update: updateAsker, hit: bulletVsAsker, blast: blastAsker, box: (x, y) => inAskerBox(x, y),
+           break: askerBreak, down: askerDown,
+           draw: drawAsker, fx: drawAskerFx },
+  keynote: { bar: BOSS_NAME, name: BOSS_NAME, title: 'THE KEYNOTE', C: BOSS9, marks: [BOSS9.p2, BOSS9.p3],
+             make: makeKeynote, start: null, update: updateKeynote, hit: bulletVsKeynote, blast: blastKeynote, box: (x, y) => inKeynoteBox(x, y) || inLectern(x, y),
+             break: keynoteBreak, down: keynoteDown,
+             draw: drawKeynote, fx: drawKeynoteFx },
 };
 function bossSay(str, t = SAY_T) { boss.say = str; boss.sayT = Math.max(t * 2.2, SAY_T); sfx.bah(); }
 function startBoss() {
@@ -5046,7 +6662,7 @@ const ESCAPE = {
   done: finishLevel,
 };
 // The closing cutscene of each level, by the level's outro key.
-const CUTS = { ESCAPE, CLIMB, ENDING, SUBMITTED, CONCERNS, FUNDED };
+const CUTS = { ESCAPE, CLIMB, ENDING, SUBMITTED, CONCERNS, FUNDED, BOARDED, POSTERED, RETRACTED };
 // Runs the level's closing cutscene. x0, y0, vx0 and px0 are where the ninja, the vial and the professor were.
 function startOutro() {
   const p = player, b = boss;
@@ -5065,7 +6681,7 @@ function finishLevel() { overStreak = 0;
   const rows = [
     ['LEVEL SCORE', base],
     ['TIME ' + fmtTime(runTime), Math.max(0, L.par - secs) * SCORE.timePerSec],
-    ['POSTDOCS ' + lvl.rescued + ' / ' + POSTDOCS.length + (all ? '  FULL LAB MEETING' : ''), all ? SCORE.allPostdocs : 0],
+    ['POSTDOCS ' + lvl.rescued + ' / ' + POSTDOCS.length + (all ? '  ' + (camp.fullLab || 'FULL LAB MEETING') : ''), all ? SCORE.allPostdocs : 0],
     ['PPE ' + player.ppe + ' / ' + ppeMax, SCORE.ppeLeft * Math.min(PPE, player.ppe)],
   ];
   const total = rows.reduce((s, r) => s + r[1], 0);
@@ -5075,8 +6691,9 @@ function finishLevel() { overStreak = 0;
   run.time += secs;
   const gain = lives < LIVES_MAX;
   lives = Math.min(LIVES_MAX, lives + 1);
-  let rank = GRADES[0];
-  L.grades.forEach((g, i) => { if (total >= g) rank = GRADES[i]; });
+  const G = camp.grades || GRADES;
+  let rank = G[0];
+  L.grades.forEach((g, i) => { if (total >= g) rank = G[i]; });
   results = { kind: 'level', head: camp.report + ' ' + (ki + 1) + ' OF ' + camp.levels.length, sub: L.name, rows, total, rank,
               info: 'CAMPAIGN ' + score + (gain ? '    +1 LIFE' : ''), newBest: false, t: 0 };
   if (campNext(levelN) >= 0) saveProgress(ki + 2);   // the clear is saved as soon as the report shows
@@ -5095,24 +6712,12 @@ function finishRun() {
   let rank = camp.ranks[0][1];
   for (const r of camp.ranks) if (total >= r[0]) rank = r[1];
   const of = camp.levels.reduce((n, li) => n + LEVELS[li].postdocs.length, 0);
-  const isGrant = camp.id === 'grant';
-  const curBest = isGrant ? grantBest : best;
-  results = { kind: 'final', head: isGrant ? 'FINAL RESPONSE' : 'FINAL INCIDENT REPORT', sub: camp.sub, rows, total, rank,
-              info: 'TIME ' + fmtTime(run.time) + '    POSTDOCS ' + run.saved.length + ' / ' + of, newBest: total > curBest, t: 0 };
-  if (isGrant) {
-    if (total > grantBest) { grantBest = total; try { localStorage.setItem(camp.best, grantBest); } catch (e) {} }
-    grantDone = true;
-    try { localStorage.setItem(camp.doneKey, 1); } catch (e) {}
-    if (run.from === camp.levels[0] && run.time > 0 && (!grantFast || run.time < grantFast)) {
-      grantFast = run.time; try { localStorage.setItem(camp.fast, grantFast); } catch (e) {}
-    }
-  } else {
-    if (total > best) { best = total; try { localStorage.setItem(camp.best, best); } catch (e) {} }
-    done = true;
-    try { localStorage.setItem(camp.doneKey, 1); } catch (e) {}
-    // the fastest time only counts for a whole campaign from the start
-    if (run.from === 0 && run.time > 0 && (!fastest || run.time < fastest)) { fastest = run.time; try { localStorage.setItem(camp.fast, fastest); } catch (e) {} }
-  }
+  const R = camp.rec;
+  results = { kind: 'final', head: camp.final, sub: camp.sub, rows, total, rank,
+              info: 'TIME ' + fmtTime(run.time) + '    POSTDOCS ' + run.saved.length + ' / ' + of, newBest: recBest(camp, total), t: 0 };
+  R.done = true; storeSet(camp.doneKey, 1);
+  // the fastest time only counts for a whole campaign from the start
+  if (run.from === camp.levels[0] && run.time > 0 && (!R.fast || run.time < R.fast)) { R.fast = run.time; storeSet(camp.fast, R.fast); }
   setState('results');
 }
 function updateResults(dt) {
@@ -5423,7 +7028,7 @@ function collect(k) {
     if (had >= Wp.max) full();
     else {
       kit.ammo[t] = Math.min(Wp.max, had + (k.n || Wp.pick));
-      floater(k.x, k.y - 12, Wp.name + ' +' + (kit.ammo[t] - had), PICK_COL[t]);
+      floater(k.x, k.y - 12, wName(t) + ' +' + (kit.ammo[t] - had), PICK_COL[t]);
     }
     if (t === 'abx') kit.abxGun = true;                     // any dose comes with the gun, so it cannot be missed for good
     else if (kit.sel === 'p10' && t !== 'p1000') selectWeapon(t);   // the antibiotic and the scarce P1000 never auto equip
@@ -5436,11 +7041,10 @@ function collect(k) {
     hintFire('abx');
   } else if (t === 'bleach' || t === 'gtc') {
     kit[t] = Math.min(INGREDIENT_MAX, kit[t] + 1);
-    const label = isGrant() ? (t === 'bleach' ? 'WHITE-OUT' : 'ERASER') : (t === 'bleach' ? 'BLEACH' : 'GTC');
-    floater(k.x, k.y - 12, label, isGrant() ? '#fff6e8' : PICK_COL[t]);
+    floater(k.x, k.y - 12, sk()[t], sk().col || PICK_COL[t]);
     if (kit.bleach && kit.gtc) mixBombs(); else hintFire('half');
   } else if (t === 'bomb') {
-    if (kit.bombs < BOMB.max) { kit.bombs++; floater(k.x, k.y - 12, isGrant() ? 'WHITE-OUT' : 'BLEACH BOMB', isGrant() ? '#fff6e8' : PICK_COL[t]); }
+    if (kit.bombs < BOMB.max) { kit.bombs++; floater(k.x, k.y - 12, sk().bomb, sk().col || PICK_COL[t]); }
     else full();
   }
   k.life = 0; score += 5;
@@ -5451,7 +7055,7 @@ function collect(k) {
 function mixBombs() {
   while (kit.bleach && kit.gtc && kit.bombs < BOMB.max) {
     kit.bleach--; kit.gtc--; kit.bombs++;
-    floater(player.x, player.y - 46, isGrant() ? 'WHITE-OUT + ERASER' : 'BLEACH + GTC = BOMB', isGrant() ? '#fff6e8' : PICK_COL.bomb);
+    floater(player.x, player.y - 46, sk().mix, sk().col || PICK_COL.bomb);
     tone(400, 800, 0.1, 'triangle', 0.04); tone(800, 1600, 0.12, 'triangle', 0.04);
     hintFire('bomb');
   }
@@ -5478,7 +7082,7 @@ function updateBombs(dt) {
   for (const b of bombs) {
     const y0 = b.y;
     b.t += dt; b.vy += BOMB.grav * dt; b.x += b.vx * dt; b.y += b.vy * dt; b.rot += dt * 12;
-    if (Math.random() < 0.5) particles.push({ x: b.x, y: b.y, vx: rand(-15, 15), vy: rand(-40, -10), life: 0.3, max: 0.3, r: rand(0.8, 1.6), color: isGrant() ? '#fff6e8' : '#d8f24a' });
+    if (Math.random() < 0.5) particles.push({ x: b.x, y: b.y, vx: rand(-15, 15), vy: rand(-40, -10), life: 0.3, max: 0.3, r: rand(0.8, 1.6), color: sk().spark });
     let hit = b.t >= BOMB.fuse || (b.y >= FLOOR - 3 && !inPit(b.x) && y0 <= FLOOR + 4);
     if (!hit && b.vy > 0) hit = PLATS.some(pl => solid(pl) && pl.y !== b.skip && y0 <= pl.y && b.y >= pl.y && b.x > pl.x - 3 && b.x < pl.x + pl.w + 3);
     if (!hit) hit = enemies.some(e => e.hp > 0 && hits(e, b, 5));
@@ -5521,12 +7125,12 @@ function bombBlast(x, y) {
   const om = oldMan;
   if (om.mode !== 'off' && near(om.x, om.y - 20)) { om.flinch = 0.5; om.say = 'COUGH! BAH!'; om.sayT = SAY_T; om.timer += 1.0; sfx.bah(); }
   const grant = isGrant();
-  burst(x, y, grant ? '#fff6e8' : '#d8f24a', 24, 180); burst(x, y, '#ffffff', 8, 120);
+  burst(x, y, sk().spark, 24, 180); burst(x, y, '#ffffff', 8, 120);
   shake = Math.max(shake, 0.25);
   tone(140, 40, 0.35, 'sawtooth', 0.09); tone(900, 200, 0.2, 'square', 0.04);
   tone(2600, 1800, 0.5, 'sawtooth', 0.012);                 // gas hiss
-  const lines = grant ? WHITEOUT_LINES : BOMB_LINES;
-  floater(x, y - 24, lines[kit.bombLine++ % lines.length], grant ? '#fff6e8' : '#d8f24a');
+  const lines = grant ? WHITEOUT_LINES : isSwag() ? SUGAR_LINES : BOMB_LINES;
+  floater(x, y - 24, lines[kit.bombLine++ % lines.length], sk().spark);
   clouds.push({ x, y: y - 8, t: BOMB.gasT, tick: 0, in: 0, seed: rand(0, 10) });
   if (clouds.length > BOMB.gasMax) clouds.shift();
 }
@@ -5576,6 +7180,7 @@ function updateWorld(dt) {
       else b.life = 0;
       break;
     }
+    if (b.life > 0 && !b.gnd && b.y > CROWD.top && inCrowd(b.x)) { b.life = 0; burst(b.x, b.y, '#c9d4f5', 2, 40); if (mis) explode(b.x, b.y); continue; }
     if (b.life > 0 && bulletVsCabinet(b)) { b.life = 0; if (mis) explode(b.x, b.y); continue; }
     if (b.life > 0 && (BOSSES[boss.kind].hit(b) || bulletVsProps(b))) {
       b.life = 0;
@@ -5643,7 +7248,7 @@ function updateWorld(dt) {
         }
       } else if (s.life > 0 && s.y >= FLOOR - 3) { s.life = 0; burst(s.x, FLOOR - 3, '#fff6e8', 4, 50); }
     }
-    if (s.kind === 'letter') {
+    if (s.kind === 'letter' || s.kind === 'wedge') {
       // a rejection letter of the Endowed Chair homes in for a while, then flies straight. It ends on the floor.
       const T = BOSS3.letters, sp = Math.hypot(s.vx, s.vy) || 1;
       if ((s.age += dt) < T.homeT) {
@@ -5653,6 +7258,11 @@ function updateWorld(dt) {
       }
       if (s.life > 0 && s.y >= FLOOR - 3) { s.life = 0; burst(s.x, FLOOR - 3, '#fff6e8', 4, 50); }
     }
+    if (s.kind === 'flap' && s.life > 0 && s.y >= FLOOR - 6) { s.life = 0; burst(s.x, FLOOR - 4, '#ffe066', 6, 70); burst(s.x, FLOOR - 4, '#14141c', 4, 50); sfx.plink(); }
+    if (s.grav) s.vy += s.grav * dt;
+    if (s.ask) s.y += Math.sin((s.age = (s.age || 0) + dt) * 4 + s.wob) * 22 * dt;
+    if (s.kind === 'grp') { s.rot = Math.sin((s.age = (s.age || 0) + dt) * 9) * 0.35; if (s.life > 0 && s.y >= FLOOR - 8) { s.life = 0; burst(s.x, FLOOR - 4, '#ffe066', 6, 70); sfx.plink(); } }
+    if (s.kind === 'slide') { s.rot = (s.rot || 0) + dt * 6; if (s.life > 0 && s.y >= FLOOR - 5) { s.life = 0; burst(s.x, FLOOR - 4, '#bfe9ff', 6, 70); sfx.plink(); } }
     if (s.kind === 'tube' && s.life > 0 && s.y >= FLOOR - 5) {
       s.life = 0;
       burst(s.x, FLOOR - 3, '#dff1ff', 6, 70); burst(s.x, FLOOR - 3, '#f0525e', 3, 50);
@@ -5672,6 +7282,12 @@ function updateWorld(dt) {
     f.vy += FLASK_GRAV * dt; f.x += f.vx * dt; f.y += f.vy * dt; f.rot += dt * 9;
     const hitPlayer = Math.abs(f.x - px) < 8 && Math.abs(f.y - py) < 13;
     if (hitPlayer || (f.vy > 0 && f.y >= f.ty - 3)) {
+      if (f.kind === 'canape') {
+        if (hitPlayer) hurtPlayer(f.x);
+        burst(f.x, f.y, '#e8b060', 8, 80); burst(f.x, f.y, '#e0283c', 3, 60);
+        tone(500, 200, 0.08, 'triangle', 0.03);
+        f.dead = true; continue;
+      }
       if (f.kind === 'glob') {
         // slime: nothing hatches from it, but a boss glob leaves a puddle where it lands on the floor
         if (hitPlayer) hurtPlayer(f.x);
@@ -5687,7 +7303,7 @@ function updateWorld(dt) {
         if (L.hatch) spawnEnemy(L.hatch, f.x, { enc: !!lock, dir: f.vx > 0 ? 1 : -1, y: L.hatch === 'footnote' ? FLOOR - 40 : undefined, base: rand(60, 90) });
         else spawnBlob(f.x, FLOOR - 4, 1, 0, -120).enc = !!lock;
       }
-      if (isGrant()) { burst(f.x, f.y, '#fff6e8', 12, 100); tone(900, 300, 0.08, 'sawtooth', 0.03); }
+      if (isGrant() || isSwag()) { burst(f.x, f.y, isSwag() ? '#bfe0ff' : '#fff6e8', 12, 100); tone(900, 300, 0.08, 'sawtooth', 0.03); }
       else { burst(f.x, f.y, '#9df06a', 10, 100); burst(f.x, f.y, '#e8f6ff', 5, 70); sfx.glass(); }
       f.dead = true;
     }
@@ -5818,6 +7434,7 @@ function drawNinja(p) {
   ctx.rotate(-p.elev);
   rr(-1, -1.7, 7, 3.4, 1.7); paint('#f4f7fc', INK, 1);
   if (isGrant()) drawOfficeHeld(p.weapon);
+  else if (isSwag()) drawSwagHeld(p.weapon);
   else if (p.weapon === 'ethanol') {
     rr(6.5, -3, 6.5, 6, 1.6); paint('#ffb347', INK, 1);
     rr(13, -1.2, 3, 2.4, 0.8); paint('#e6edf7', INK, 0.9);
@@ -5968,13 +7585,23 @@ function drawOldMan(om) {
   // hunched coat
   ctx.save();
   rr(-7.5, -17 + breathe, 15, 12.5 - breathe, 3); ctx.clip();
-  ctx.fillStyle = '#fff6e8'; ctx.fillRect(-8, -18, 16, 14);
-  ctx.fillStyle = 'rgba(240,120,30,.75)';
-  for (let x = -7; x < 8; x += 4) ctx.fillRect(x, -18, 2, 14);
-  for (let y = -16; y < -4; y += 4) ctx.fillRect(-8, y, 16, 2);
-  ctx.fillStyle = 'rgba(150,60,10,.55)';
-  for (let x = -4.4; x < 8; x += 4) ctx.fillRect(x, -18, 0.5, 14);
-  for (let y = -13.4; y < -4; y += 4) ctx.fillRect(-8, y, 16, 0.5);
+  const tweed = isSwag();
+  if (tweed) {
+    // conference tweed: brown herringbone with suede elbow patches
+    ctx.fillStyle = '#7a5a3a'; ctx.fillRect(-8, -18, 16, 14);
+    ctx.strokeStyle = 'rgba(40,24,12,.45)'; ctx.lineWidth = 0.5; ctx.beginPath();
+    for (let x = -8; x < 9; x += 2) for (let y = -18; y < -4; y += 2) { ctx.moveTo(x, y); ctx.lineTo(x + 1, y + (x % 4 ? 1 : -1) + 1); }
+    ctx.stroke();
+    rr(-7.8, -11, 2.6, 3.4, 1.2); paint('#4a3020', null); rr(5.2, -11, 2.6, 3.4, 1.2); paint('#4a3020', null);
+  } else {
+    ctx.fillStyle = '#fff6e8'; ctx.fillRect(-8, -18, 16, 14);
+    ctx.fillStyle = 'rgba(240,120,30,.75)';
+    for (let x = -7; x < 8; x += 4) ctx.fillRect(x, -18, 2, 14);
+    for (let y = -16; y < -4; y += 4) ctx.fillRect(-8, y, 16, 2);
+    ctx.fillStyle = 'rgba(150,60,10,.55)';
+    for (let x = -4.4; x < 8; x += 4) ctx.fillRect(x, -18, 0.5, 14);
+    for (let y = -13.4; y < -4; y += 4) ctx.fillRect(-8, y, 16, 0.5);
+  }
   ctx.restore();
   rr(-7.5, -17 + breathe, 15, 12.5 - breathe, 3); paint(null, ol);
   // cane hand
@@ -6022,6 +7649,15 @@ function drawOldMan(om) {
     ctx.beginPath(); ctx.moveTo(0.5, -15.4 + b); ctx.lineTo(0.5 + sx * 5, -17 + b); ctx.lineTo(0.5 + sx * 3.4, -12.6 + b); ctx.closePath();
     paint('#fff6e8', ol, 1);
   }
+  if (tweed) {
+    // bow tie, and the speaker lanyard with every ribbon the meeting sells
+    ctx.beginPath(); ctx.moveTo(0.5, -14.6 + b); ctx.lineTo(-2.6, -16.2 + b); ctx.lineTo(-2.6, -13 + b); ctx.closePath();
+    ctx.moveTo(0.5, -14.6 + b); ctx.lineTo(3.6, -16.2 + b); ctx.lineTo(3.6, -13 + b); ctx.closePath(); paint('#a8303e', ol, 0.8);
+    ctx.beginPath(); ctx.moveTo(-2.5, -15 + b); ctx.lineTo(-1, -9 + b); ctx.moveTo(3.5, -15 + b); ctx.lineTo(2, -9 + b); paint(null, '#e0283c', 0.9);
+    rr(-2.4, -9.4 + b, 5.6, 4.2, 0.6); paint('#fff6e8', ol, 0.7);
+    rr(-2.4, -9.4 + b, 5.6, 1.4, 0.4); paint('#e0283c', null);
+    for (const [ry, rc] of [[0, '#ffe066'], [1.3, '#5ae6ff'], [2.6, '#7dff5a']]) { rr(-2.2, -5 + b + ry, 2.2, 1.3, 0.2); paint(rc, null); }
+  }
   if (om.dazed) {
     for (let i = 0; i < 3; i++) {
       const a = time * 5 + i * TAU / 3;
@@ -6031,7 +7667,7 @@ function drawOldMan(om) {
   // vial arm, raised when throwing
   ctx.translate(6, -13 + breathe);
   ctx.rotate(-0.5 - om.arm * 1.3);
-  rr(-1, -1.7, 7.5, 3.4, 1.7); paint('#f39a45', ol, 1);
+  rr(-1, -1.7, 7.5, 3.4, 1.7); paint(tweed ? '#7a5a3a' : '#f39a45', ol, 1);
   rr(4.6, -1.7, 1.9, 3.4, 0.6); paint('#fff6e8', ol, 0.8);
   circ(7, 0, 1.9); paint('#f1c9a5', ol, 1);
   ctx.restore();
@@ -6325,6 +7961,65 @@ function drawShot(s) {
     rr(-4, -1.2, 8, 2.4, 0.8); paint('#c9d4f5', INK, 0.8);
     ctx.restore(); return;
   }
+  if (s.kind === 'flap') {
+    rr(s.x - 8, s.y - 6, 16, 12, 1.5); paint('#14141c', INK, 1.1);
+    ctx.beginPath(); ctx.moveTo(s.x - 8, s.y); ctx.lineTo(s.x + 8, s.y); paint(null, '#2a2a34', 0.8);
+    text(s.ch || 'X', s.x, s.y + 0.5, 8, '#ffe066');
+    return;
+  }
+  if (s.kind === 'dot') { circ(s.x, s.y, 3.2); paint(s.col || '#ff6b78', INK, 1); return; }
+  if (s.kind === 'wedge') {
+    // a slice of Figure 3, point first
+    ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(Math.atan2(s.vy, s.vx));
+    ctx.beginPath(); ctx.moveTo(7, 0); ctx.arc(-3, 0, 6, -0.7 + Math.PI, 0.7 + Math.PI, true); ctx.closePath(); paint(s.col || '#ffe066', INK, 1);
+    ctx.restore(); return;
+  }
+  if (s.kind === 'tweet') {
+    ctx.font = `bold 6px ${FONT}`;
+    const w = ctx.measureText(s.str).width + 8;
+    rr(s.x - w / 2, s.y - 5, w, 10, 5); paint('#5ae6ff', INK, 1);
+    text(s.str, s.x, s.y + 0.5, 6, '#10142b');
+    return;
+  }
+  if (s.kind === 'grp') {
+    // a boarding group sign on its little pole; the premium ones are gold
+    const gold = /GOLD|PLATINUM/.test(s.str);
+    ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot);
+    ctx.font = `bold 6px ${FONT}`;
+    const w = Math.max(30, ctx.measureText(s.str).width + 8);
+    ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(0, 14); paint(null, INK, 2.4); paint(null, '#8a90a0', 1.2);
+    rr(-w / 2, -7, w, 13, 2); paint(gold ? '#ffd040' : '#3a5a8a', INK, 1.3);
+    text(s.str, 0, -0.5, 6, gold ? '#3a2a10' : '#ffffff');
+    ctx.restore();
+    return;
+  }
+  if (s.kind === 'slide') {
+    // an overhead transparency, with somebody's 1987 bar chart on it
+    ctx.save(); ctx.translate(s.x, s.y); ctx.rotate(s.rot);
+    rr(-7, -7, 14, 14, 1); paint('rgba(200,235,255,.55)', INK, 1);
+    ctx.beginPath(); for (let i = 0; i < 3; i++) { ctx.moveTo(-4 + i * 4, 5); ctx.lineTo(-4 + i * 4, 1 - i * 2.5); } paint(null, '#e0283c', 2);
+    ctx.restore();
+    return;
+  }
+  if (s.ask) {
+    // a question, in a speech bubble
+    ctx.font = `bold 7px ${FONT}`;
+    const w = Math.max(40, ctx.measureText(s.str).width + 10);
+    rr(s.x - w / 2, s.y - 7, w, 14, 6); paint('#fff6e8', '#7a5a3a', 1.2);
+    ctx.beginPath(); ctx.moveTo(s.x + w / 2 - 12, s.y + 6); ctx.lineTo(s.x + w / 2 - 4, s.y + 11); ctx.lineTo(s.x + w / 2 - 16, s.y + 6); paint('#fff6e8', '#7a5a3a', 1);
+    text(s.str, s.x, s.y + 0.5, 7, '#5a3a20');
+    return;
+  }
+  if (s.pass) {
+    // a boarding pass: stub on the left, barcode on the right
+    ctx.font = `bold 7px ${FONT}`;
+    const w = Math.max(44, ctx.measureText(s.str).width + 22);
+    rr(s.x - w / 2, s.y - 7, w, 14, 2); paint('#fff6e8', '#3a5a8a', 1.2);
+    ctx.beginPath(); ctx.moveTo(s.x + w / 2 - 12, s.y - 7); ctx.lineTo(s.x + w / 2 - 12, s.y + 7); paint(null, '#3a5a8a', 0.8);
+    ctx.beginPath(); for (let bx = s.x + w / 2 - 10; bx < s.x + w / 2 - 2; bx += 1.6) { ctx.moveTo(bx, s.y - 5); ctx.lineTo(bx, s.y + 5); } paint(null, INK, 0.7);
+    text(s.str, s.x - 6, s.y + 0.5, 7, '#3a5a8a');
+    return;
+  }
   if (s.kind === 'modal' || s.kind === 'cite' || s.kind === 'fact') {
     const str = s.str || (s.kind === 'modal' ? 'ERROR' : s.kind === 'cite' ? '(ET AL., 1974)' : 'DID YOU KNOW?');
     const col = s.rebut ? '#7dff5a' : s.kind === 'modal' ? '#fff6e8' : '#fff6e8';
@@ -6385,7 +8080,17 @@ function drawPostdoc(d, x, y, mode) {
   ctx.translate(x + (tied ? Math.sin(time * 10) : 0), y - hop);
   if (mode === 'run') ctx.scale(-1, 1);
   ctx.lineCap = 'round';
-  if (tied) {
+  const conf = isSwag(), suit = ['#2a3a6a', '#6a2a3a', '#3a5a3a', '#4a4a5a'][(d.hair.charCodeAt(2) + d.hair.charCodeAt(4)) % 4];
+  if (tied && conf) {
+    // a gold banquet chair from the conference dinner
+    for (const cx of [-7, -3.5]) { rr(cx, -22, 1.6, 22, 0.6); paint('#c9a050', INK, 0.8); }
+    for (const cy of [-20, -16]) { rr(-7, cy, 5, 1.4, 0.5); paint('#c9a050', INK, 0.6); }
+    ctx.beginPath(); ctx.moveTo(5, -6); ctx.lineTo(5, 0); paint(null, INK, 2.2); paint(null, '#c9a050', 1);
+    rr(-7, -9, 13, 3.5, 1.5); paint('#a8303e', INK, 1);
+    rr(-2, -11.5, 8.5, 3.5, 1.5); paint('#2a2a34');
+    rr(3.5, -11, 3.5, 9, 1.5); paint('#2a2a34');
+    ctx.translate(0, -3.5);
+  } else if (tied) {
     // lab chair
     rr(-7, -20, 3, 12, 1); paint('#4a567f', INK, 1);
     ctx.beginPath(); ctx.moveTo(0, -5); ctx.lineTo(0, -1); ctx.moveTo(-5, 0); ctx.lineTo(5, 0); paint(null, INK, 2.4); paint(null, '#8494bd', 1.1);
@@ -6397,8 +8102,21 @@ function drawPostdoc(d, x, y, mode) {
     rr(-4.4 + step, -7, 3.5, 7, 1.5); paint('#3a3548');
     rr(1 - step, -7, 3.5, 7, 1.5); paint('#3a3548');
   }
-  rr(-6, -16.5, 12, 12.5, 3.2); paint(vgrad(-16, -4, '#ffffff', '#cdd8ee'));
-  if (tied) {
+  if (conf) {
+    // conference clothes: a blazer over a shirt, the lanyard and name badge on top
+    rr(-6, -16.5, 12, 12.5, 3.2); paint(vgrad(-16, -4, suit, '#14141c'));
+    ctx.beginPath(); ctx.moveTo(-2.2, -16.4); ctx.lineTo(0.5, -11); ctx.lineTo(3.2, -16.4); ctx.closePath(); paint('#f4f7fc', INK, 0.7);
+    ctx.beginPath(); ctx.moveTo(-1.5, -16); ctx.lineTo(0, -10); ctx.lineTo(2.5, -16); paint(null, '#3a5a8a', 0.9);
+    rr(-1.6, -10.5, 4, 4.6, 0.6); paint('#fff6e8', INK, 0.6);
+    rr(-1.6, -10.5, 4, 1.4, 0.4); paint('#3a5a8a', null);
+  } else rr(-6, -16.5, 12, 12.5, 3.2), paint(vgrad(-16, -4, '#ffffff', '#cdd8ee'));
+  if (tied && conf) {
+    // bound with spare lanyards
+    for (const ty of [-15, -9.5]) {
+      rr(-7, ty, 14, 2.2, 1); paint('#3a5a8a', INK, 0.8);
+      ctx.beginPath(); for (let tx = -5; tx < 6; tx += 3) { ctx.moveTo(tx, ty + 1.1); ctx.lineTo(tx + 1.4, ty + 1.1); } paint(null, '#ffe066', 0.7);
+    }
+  } else if (tied) {
     // autoclave tape
     for (const ty of [-15, -10]) {
       rr(-7, ty, 14, 2.5, 1); paint('#f4ecd0', INK, 0.9);
@@ -6406,7 +8124,7 @@ function drawPostdoc(d, x, y, mode) {
       for (let tx = -5; tx < 6; tx += 3.5) { ctx.moveTo(tx, ty + 2); ctx.lineTo(tx + 1.2, ty + 0.5); }
       paint(null, INK, 0.7);
     }
-  } else {
+  } else if (!conf) {
     rr(1, -14, 3.2, 7, 1.6); paint('#f4f7fc', INK, 1);
   }
   // head, messy hair, round glasses, eye bags
@@ -6420,7 +8138,8 @@ function drawPostdoc(d, x, y, mode) {
     circ(gx + 0.4, -21.2, 0.7); paint(INK, null);
     ctx.beginPath(); ctx.arc(gx, -20.6, 2.5, 0.2 * Math.PI, 0.8 * Math.PI); paint(null, '#8a5a3a', 0.7);
   }
-  if (tied) { rr(-0.4, -18.2, 5, 2, 0.6); paint('#f4ecd0', INK, 0.7); }
+  if (tied && conf) { rr(-0.8, -18.6, 6, 2.6, 0.6); paint('#fff6e8', '#e0283c', 0.7); text('HELLO', 2.2, -17.3, 1.6, '#e0283c'); }   // a name sticker over the mouth
+  else if (tied) { rr(-0.4, -18.2, 5, 2, 0.6); paint('#f4ecd0', INK, 0.7); }
   else { ctx.beginPath(); ctx.arc(2, -18.6, 1.6, 0.1 * Math.PI, 0.9 * Math.PI); paint(null, INK, 0.9); }
   ctx.restore();
 }
@@ -6740,6 +8459,115 @@ function drawPlat(pl) {
     rr(x, y, w, 30, 10); paint(vgrad(y, y + 30, '#f0525e', '#b8303e'));
     rr(x + w / 2 - 6, y - 3, 12, 5, 2); paint('#8494bd', INK, 1);
     text('JET A-1', x + w / 2, y + 15.5, 5, '#ffffff', 'center', INK);
+  } else if (look === 'qbubble') {
+    // a comment from the floor, solid enough to stand on
+    rr(x, y - 4, w, 16, 7); paint('#fff6e8', '#7a5a3a', 1.4);
+    ctx.beginPath(); ctx.moveTo(x + 14, y + 11); ctx.lineTo(x + 8, y + 20); ctx.lineTo(x + 22, y + 11); paint('#fff6e8', '#7a5a3a', 1.2);
+    textFit(pl.str || '...', x + w / 2, y + 4, 4.4, w - 8, '#5a3a20');
+  } else if (look === 'tier') {
+    // auditorium seating: a riser step with a row of folding seats on it
+    rr(x, y, w, FLOOR - y, 1); paint(vgrad(y, FLOOR, '#4a2a40', '#24101e'), INK, 1.2);
+    for (let sx = x + 4; sx < x + w - 10; sx += 14) { rr(sx, y - 14, 11, 12, 2); paint('#7a2a3a', INK, 0.9); rr(sx, y - 3, 11, 3, 1); paint('#5a1a2a', INK, 0.7); }
+    rr(x, y, w, 3, 1); paint('#c9a050', INK, 0.9);
+  } else if (look === 'flightcase') {
+    // a road case for the AV gear: black, aluminium edges, stencilled
+    rr(x, y, w, FLOOR - y, 2); paint(vgrad(y, FLOOR, '#2a2a34', '#14141c'), INK, 1.3);
+    for (const ey of [y, FLOOR - 4]) { rr(x, ey, w, 4, 1); paint('#c9ccd8', INK, 0.8); }
+    for (const ex of [x, x + w - 4]) { rr(ex, y, 4, FLOOR - y, 1); paint('#c9ccd8', INK, 0.8); }
+    text(['AUDIO', 'FRAGILE', 'LX 3'][Math.floor(x / 90) % 3], x + w / 2, y + 16, 5, '#ffe066');
+  } else if (look === 'regdesk') {
+    // registration table: skirt, badge trays, a laptop with the queue on it
+    rr(x, y, w, FLOOR - y, 2); paint(vgrad(y, FLOOR, '#3a5a8a', '#22385a'), INK, 1.2);
+    ctx.beginPath(); for (let fx = x + 6; fx < x + w; fx += 9) { ctx.moveTo(fx, y + 8); ctx.lineTo(fx + 2, FLOOR - 2); } paint(null, 'rgba(255,255,255,.12)', 1);
+    for (let i = 0; i < Math.floor((w - 20) / 9); i++) { rr(x + 6 + i * 9, y - 5, 7, 5, 0.6); paint(i % 3 ? '#fff6e8' : '#ffe066', INK, 0.6); }
+    rr(x + w - 18, y - 9, 12, 8, 1); paint('#2a2a34', INK, 0.8);
+    rr(x - 2, y, w + 4, 5, 1.5); paint('#fff6e8', INK, 1.1);
+  } else if (look === 'booth') {
+    // vendor booth counter with a branded front and a bowl of free pens
+    rr(x, y, w, FLOOR - y, 2); paint(vgrad(y, FLOOR, '#e8ecf4', '#9aa0b0'), INK, 1.2);
+    rr(x + 6, y + 10, w - 12, 18, 2); paint(['#e0283c', '#3a7a5a', '#6a4a8a'][Math.floor(x / 100) % 3], INK, 1);
+    text(['PIPETTEX', 'SPINWORLD', 'GELCO'][Math.floor(x / 100) % 3], x + w / 2, y + 19.5, 5, '#ffffff');
+    ctx.beginPath(); ctx.arc(x + 12, y, 6, 0, Math.PI); paint('#c9ccd8', INK, 0.8);
+    for (let i = 0; i < 4; i++) { ctx.beginPath(); ctx.moveTo(x + 8 + i * 2.5, y); ctx.lineTo(x + 7 + i * 3, y - 6); paint(null, SWAG_COL[i], 1.2); }
+    rr(x - 2, y, w + 4, 5, 1.5); paint('#f4f7fc', INK, 1.1);
+  } else if (look === 'poster') {
+    // a double-sided poster board on legs: the top rail is the walkway
+    for (const lx of [x + 6, x + w - 6]) { ctx.beginPath(); ctx.moveTo(lx, y + 60); ctx.lineTo(lx, FLOOR); paint(null, INK, 3); paint(null, '#8a90a0', 1.4); }
+    rr(x, y, w, 60, 1.5); paint('#c9b88a', INK, 1.3);
+    const k = Math.floor(x / 37);
+    if (pl.odd === 'small') {
+      // sized in inches, printed in centimetres: a postcard on an acre of cork
+      for (const [px, py] of [[x + 9, y + 9], [x + w - 9, y + 52]]) { circ(px, py, 1.2); paint('#e0283c', INK, 0.4); }
+      const sx = x + w / 2 - 8, sy = y + 22;
+      rr(sx, sy, 16, 20, 0.5); paint('#fff6e8', INK, 0.7);
+      rr(sx + 2, sy + 3, 5, 4, 0.3); paint('#bfe0ff', INK, 0.3); rr(sx + 9, sy + 3, 5, 4, 0.3); paint('#ffe0b0', INK, 0.3);
+      ctx.beginPath(); for (let ly = sy + 10; ly < sy + 18; ly += 2) { ctx.moveTo(sx + 2, ly); ctx.lineTo(sx + 14, ly); } paint(null, 'rgba(58,42,40,.35)', 0.6);
+      circ(x + w / 2, sy - 1, 1.2); paint('#3a5a8a', INK, 0.4);
+      rr(x + w - 26, y + 6, 20, 11, 0.5); paint('#ffe066', INK, 0.6);
+      text('IT WAS CM', x + w - 16, y + 11.5, 2.8, '#3a2a28');
+      text('BOARD ' + (100 + k % 300), x + 16, y + 52, 3.2, '#3a2a28');
+      rr(x - 2, y - 2, w + 4, 4, 1); paint('#8a90a0', INK, 1);
+      return;
+    }
+    if (pl.odd === 'big') {
+      // sized in centimetres, printed in inches: it spills off the board and pools on the carpet
+      const L0 = x - 7, R0 = x + w + 7;
+      ctx.beginPath(); ctx.moveTo(L0, y + 3); ctx.lineTo(R0, y + 3); ctx.lineTo(R0 - 2, FLOOR - 10);
+      ctx.quadraticCurveTo(R0 + 6, FLOOR - 2, R0 + 14, FLOOR - 1); ctx.lineTo(L0 + 10, FLOOR - 1);
+      ctx.quadraticCurveTo(L0 - 2, FLOOR - 3, L0 + 2, FLOOR - 12); ctx.closePath(); paint('#fff6e8', INK, 0.9);
+      text('WHY MICE MATTER: A ME', x + w / 2 + 8, y + 12, 7, '#3a2a28');
+      rr(L0 + 4, y + 20, 40, 30, 0.5); paint('#bfe0ff', INK, 0.6);
+      ctx.beginPath(); for (let i = 0; i < 4; i++) { ctx.moveTo(L0 + 10 + i * 9, y + 48); ctx.lineTo(L0 + 10 + i * 9, y + 40 - i * 4); } paint(null, '#3a5a8a', 4);
+      rr(L0 + 50, y + 20, 40, 30, 0.5); paint('#ffe0b0', INK, 0.6);
+      ctx.beginPath(); for (let ly = y + 58; ly < FLOOR - 8; ly += 6) { ctx.moveTo(L0 + 4, ly); ctx.lineTo(R0 - 4, ly); } paint(null, 'rgba(58,42,40,.3)', 1.6);
+      rr(R0 - 34, y + 36, 28, 11, 0.5); paint('#ffe066', INK, 0.6);
+      text('IT WAS INCHES', R0 - 20, y + 41.5, 2.8, '#3a2a28');
+      rr(x - 2, y - 2, w + 4, 4, 1); paint('#8a90a0', INK, 1);
+      return;
+    }
+    rr(x + 4, y + 5, w - 8, 50, 1); paint('#fff6e8', INK, 0.8);
+    text('BOARD ' + (100 + k % 300), x + w / 2, y + 11, 3.6, '#3a2a28');
+    rr(x + 8, y + 16, (w - 20) / 2, 16, 0.5); paint(['#bfe0ff', '#ffe0b0', '#d0f0c0'][k % 3], INK, 0.5);
+    ctx.beginPath(); for (let ly = y + 38; ly < y + 52; ly += 4) { ctx.moveTo(x + 8, ly); ctx.lineTo(x + w - 8, ly); } paint(null, 'rgba(58,42,40,.3)', 1);
+    rr(x + w / 2 + 2, y + 16, (w - 20) / 2, 16, 0.5); paint('#e8ecf4', INK, 0.5);
+    rr(x - 2, y - 2, w + 4, 4, 1); paint('#8a90a0', INK, 1);
+  } else if (look === 'bin') {
+    // grey security bin on the belt
+    ctx.beginPath(); ctx.moveTo(x, y); ctx.lineTo(x + w, y); ctx.lineTo(x + w - 3, y + 8); ctx.lineTo(x + 3, y + 8); ctx.closePath(); paint(vgrad(y, y + 8, '#b8bcc8', '#7a7e90'), INK, 1.2);
+    rr(x - 1, y - 1, w + 2, 3, 1); paint('#d8dce8', INK, 0.9);
+    if (pl.k % 2) { rr(x + 6, y - 5, 10, 5, 1); paint('#2a2a34', INK, 0.8); rr(x + 18, y - 3, 8, 3, 1); paint('#5a3a2a', INK, 0.7); }   // a laptop and a belt
+    else { rr(x + 8, y - 4, 14, 4, 1.5); paint('#3a5a8a', INK, 0.8); }                                                               // a jacket
+  } else if (look === 'suitcase') {
+    // hard-shell suitcase lying flat on the carousel
+    const col = BAG_COL[(pl.k * 3 + 1) % BAG_COL.length];
+    rr(x, y, w, 10, 3); paint(vgrad(y, y + 10, col, '#1a1a22'), INK, 1.3);
+    ctx.beginPath(); for (let rx = x + 6; rx < x + w - 2; rx += 6) { ctx.moveTo(rx, y + 2); ctx.lineTo(rx, y + 8); } paint(null, 'rgba(255,255,255,.14)', 1);
+    rr(x + w / 2 - 6, y - 2, 12, 3, 1); paint('#2a2a34', INK, 0.8);
+    rr(x + w - 9, y + 2, 5, 6, 1); paint(pl.k % 2 ? '#ffe066' : '#ff6b78', INK, 0.6);
+  } else if (look === 'seats') {
+    // a bolted row of gate seats, armrests between
+    const n = Math.max(2, Math.round(w / 22));
+    rr(x, y + 7, w, 4, 1); paint('#5a5f70', INK, 1);
+    for (const lx of [x + 6, x + w - 6]) { ctx.beginPath(); ctx.moveTo(lx, y + 11); ctx.lineTo(lx, FLOOR); paint(null, INK, 3); paint(null, '#8a90a0', 1.4); }
+    for (let i = 0; i < n; i++) {
+      const sx = x + i * w / n;
+      rr(sx + 2, y - 16, w / n - 4, 18, 3); paint(vgrad(y - 16, y + 2, '#3a5a8a', '#22385a'), INK, 1);
+      rr(sx + 1, y, w / n - 2, 7, 2); paint('#3a5a8a', INK, 1);
+      if (i) { rr(sx - 2, y - 4, 4, 6, 1); paint('#8a90a0', INK, 0.8); }
+    }
+  } else if (look === 'kiosk') {
+    // self check-in kiosk: you stand on its hood
+    rr(x + 6, y + 6, w - 12, FLOOR - y - 6, 3); paint(vgrad(y, FLOOR, '#e8ecf4', '#9aa0b0'), INK, 1.3);
+    rr(x + 10, y + 12, w - 20, 18, 2); paint('#14243a', INK, 1);
+    text('CHECK IN', x + w / 2, y + 21.5, 4.5, '#5ae6ff');
+    rr(x + w / 2 - 8, y + 36, 16, 3, 1); paint('#2a2a34', INK, 0.8);
+    rr(x, y, w, 7, 2.5); paint(vgrad(y, y + 7, '#ffffff', '#c9ccd8'), INK, 1.2);
+  } else if (look === 'jetway') {
+    // a moving walkway section, hung from the ceiling on cables (the arena platforms that get rebooked)
+    chain(x + 6, y); chain(x + w - 6, y);
+    rr(x, y, w, 7, 2); paint(vgrad(y, y + 7, '#c9ccd8', '#7a7e90'), INK, 1.2);
+    ctx.beginPath(); for (let gx = x + 5; gx < x + w - 3; gx += 5) { ctx.moveTo(gx, y + 1.5); ctx.lineTo(gx + 2, y + 5.5); } paint(null, 'rgba(16,20,43,.4)', 1);
+    text('MIND THE GAP', x + w / 2, y + 11, 3.2, '#ffe066');
   } else {
     chain(x + 6, y); chain(x + w - 6, y);
     for (let i = 0; i < 3; i++) { rr(x + 4 + i * (w - 16) / 2, y + 5, 8, 3.5, 1); paint('#6f4a2a', INK, 1); }
@@ -7101,6 +8929,121 @@ const SCENERY = {
     paint(null, INK, 1.4);
   },
   // RESUBMISSION: office / hotel / document worlds — deliberately unlike the lab campaign
+  banquet(x0, x1) {
+    // the conference dinner: uplighting, round tables in the distance, a string quartet nobody hears
+    ctx.fillStyle = 'rgba(255,180,120,.06)'; ctx.fillRect(x0, 0, x1 - x0, FLOOR);
+    ctx.globalAlpha = 0.5;
+    farProps(140, 30, (x, k) => {
+      ctx.beginPath(); ctx.ellipse(x + 30, 200, 30, 6, 0, 0, TAU); paint('#fff6e8', INK, 0.8);
+      rr(x + 26, 200, 8, 30, 1); paint('#c9b88a', INK, 0.6);
+      for (const cx of [x + 8, x + 52]) { circ(cx, 192, 5); paint('#3a2a28', INK, 0.6); }
+      if (k % 3 === 0) { ctx.beginPath(); ctx.moveTo(x + 90, 230); ctx.lineTo(x + 100, 40); ctx.lineTo(x + 110, 230); ctx.closePath(); ctx.fillStyle = 'rgba(255,200,150,.12)'; ctx.fill(); }
+    });
+    ctx.globalAlpha = 1;
+    signPlate('CONFERENCE DINNER  ·  CHICKEN OR FISH', Math.max(x0 + 130, 160), 40, 4.5);
+  },
+  av(x0, x1) {
+    // backstage: black drapes, cable runs, a stage manager's desk with a clock running over
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x0, 0, x1 - x0, FLOOR);
+    for (let x = Math.floor(x0 / 40) * 40; x < x1; x += 40) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.quadraticCurveTo(x + 10, 120, x, FLOOR); paint(null, 'rgba(255,255,255,.04)', 8); }
+    ctx.globalAlpha = 0.6;
+    farProps(200, 60, (x, k) => {
+      rr(x, 150, 70, 40, 2); paint('#14141c', INK, 1);
+      text(k % 2 ? 'SPEAKER: 41 MIN OVER' : 'NEXT: KEYNOTE', x + 35, 166, 4.5, '#ff6b78');
+      text('ON AIR', x + 35, 178, 6, Math.floor(time * 2) % 2 ? '#ff4d5e' : '#5a1a20');
+    });
+    ctx.globalAlpha = 1;
+  },
+  aud(x0, x1) {
+    // the auditorium: a dark house, exit signs, a sea of glowing phone screens
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(x0, 0, x1 - x0, FLOOR);
+    ctx.globalAlpha = 0.6;
+    farProps(26, 0, (x, k) => { circ(x, 120 + (k * 17) % 50, 1.2); paint(k % 5 ? 'rgba(90,230,255,.5)' : 'rgba(255,255,255,.7)', null); });
+    ctx.globalAlpha = 1;
+    for (let x = Math.ceil(x0 / 300) * 300; x < x1; x += 300) { rr(x, 40, 22, 9, 1); paint('#1a5a20', INK, 0.8); text('EXIT', x + 11, 45, 4.5, '#7dff5a'); }
+  },
+  boss9(x0, x1) {
+    ctx.fillStyle = 'rgba(0,0,0,.25)'; ctx.fillRect(x0, 0, x1 - x0, FLOOR);
+    // stage curtains at the edges
+    for (const cx of [ARENA.x0, ARENA.x0 + 480]) { ctx.beginPath(); for (let i = 0; i < 4; i++) { ctx.moveTo(cx + i * 6, 0); ctx.quadraticCurveTo(cx + i * 6 + 4, 120, cx + i * 6, FLOOR); } paint(null, '#7a1420', 5); }
+  },
+  reg(x0, x1) {
+    // the registration hall: banners, a step-and-repeat, a queue of lanyards
+    ctx.globalAlpha = 0.6;
+    farProps(180, 20, (x, k) => {
+      rr(x, 40, 50, 90, 2); paint(['#3a5a8a', '#6a4a8a', '#3a7a5a'][k % 3], INK, 1);
+      text('ICCB', x + 25, 70, 8, '#ffffff'); text(['2026', 'WELCOME', 'SPONSOR'][k % 3], x + 25, 84, 5, '#ffe066');
+    });
+    ctx.globalAlpha = 1;
+    signPlate('INTERNATIONAL CONGRESS OF CRYPTIC BACTERIA  ·  REGISTRATION', Math.max(x0 + 170, 200), 30, 4.5);
+  },
+  expo(x0, x1) {
+    // exhibit hall: carpet tiles, truss towers with banners, balloons
+    ctx.fillStyle = 'rgba(120,40,60,.12)'; ctx.fillRect(x0, FLOOR, x1 - x0, H - FLOOR);
+    ctx.globalAlpha = 0.55;
+    farProps(150, 0, (x, k) => {
+      for (const tx of [x, x + 70]) { rr(tx, 30, 6, 160, 1); paint('#8a90a0', INK, 0.8); }
+      rr(x + 6, 40, 64, 22, 1); paint(['#e0283c', '#3a7a5a', '#6a4a8a', '#ff9d2e'][k % 4], INK, 1);
+      text(['FREE SAMPLES', 'NEW! IMPROVED!', 'ASK ME', 'WIN A TABLET*'][k % 4], x + 38, 51.5, 5, '#ffffff');
+      circ(x + 30 + Math.sin(time + k) * 3, 90, 7); paint(SWAG_COL[k % 6], INK, 0.8);
+    });
+    ctx.globalAlpha = 1;
+  },
+  hall(x0, x1) {
+    // the poster hall: endless rows of boards fading into the distance, harsh light
+    for (let row = 0; row < 2; row++) {
+      ctx.globalAlpha = 0.25 + row * 0.2;
+      farProps(80 - row * 20, row * 30, (x, k) => { rr(x, 90 + row * 30, 50 - row * 10, 40 - row * 6, 1); paint('#fff6e8', INK, 0.6); });
+    }
+    ctx.globalAlpha = 1;
+    signPlate('POSTER SESSION B  ·  PRESENTERS: STAND BY YOUR BOARD', Math.max(x0 + 150, 2960), 34, 4.5);
+  },
+  boss8(x0, x1) {
+    signPlate('BOARD 214  ·  CRYPTOBACTER', Math.max(x0 + 110, ARENA.x0 + 110), 34, 4.5);
+  },
+  security(x0, x1) {
+    // terminal glass, a queue of stanchions, the TSA cubicle
+    ctx.fillStyle = 'rgba(200,230,255,.05)';
+    for (let x = Math.floor(x0 / 90) * 90; x < x1; x += 90) ctx.fillRect(x, 20, 80, 110);
+    ctx.globalAlpha = 0.6;
+    farProps(120, 10, (x, k) => {
+      for (const sx of [x, x + 50]) { rr(sx - 2, 196, 4, 34, 1); paint('#c9ccd8', INK, 0.8); circ(sx, 195, 3); paint('#c9ccd8', INK, 0.8); }
+      ctx.beginPath(); ctx.moveTo(x, 200); ctx.quadraticCurveTo(x + 25, 208, x + 50, 200); paint(null, '#3a5a8a', 2);
+      if (k % 2) { rr(x + 64, 150, 40, 80, 2); paint('#4a5060', INK, 1); text('TSA', x + 84, 160, 5, '#ffe066'); }
+    });
+    ctx.globalAlpha = 1;
+    signPlate('SECURITY: LAPTOPS OUT, SHOES OFF, DIGNITY IN THE BIN', Math.max(x0 + 150, 180), 44, 4.5);
+  },
+  gate(x0, x1) {
+    // the big windows: tarmac, a tail fin going past, and the departures board
+    for (let x = Math.floor(x0 / 140) * 140; x < x1; x += 140) {
+      rr(x + 6, 24, 128, 120, 3); paint('rgba(120,170,230,.22)', INK, 1.5);
+      ctx.fillStyle = 'rgba(60,60,72,.5)'; ctx.fillRect(x + 7, 118, 126, 25);
+      ctx.beginPath(); ctx.moveTo(x + 70, 24); ctx.lineTo(x + 70, 144); paint(null, INK, 1.2);
+    }
+    const fx = (time * 30) % 1400 + Math.floor(x0 / 1400) * 1400;
+    if (fx > x0 - 60 && fx < x1) { ctx.beginPath(); ctx.moveTo(fx, 118); ctx.lineTo(fx + 20, 70); ctx.lineTo(fx + 34, 70); ctx.lineTo(fx + 40, 118); ctx.closePath(); paint('rgba(240,240,250,.55)', null); }
+    const bx = Math.max(x0 + 40, 1560);
+    rr(bx, 150, 120, 44, 3); paint('#14141c', INK, 1.5);
+    const rows = [['B47', 'KEYNOTE CITY', 'DELAYED'], ['B48', 'PRAGUE', 'BOARDING'], ['B49', 'ULAANBAATAR', 'CANCELLED']];
+    rows.forEach((r, i) => { text(r[0], bx + 12, 160 + i * 11, 4.5, '#ffe066', 'left'); text(r[1], bx + 30, 160 + i * 11, 4.5, '#ffe066', 'left'); text(r[2], bx + 114, 160 + i * 11, 4.5, i === 1 ? '#7dff5a' : '#ff6b78', 'right'); });
+  },
+  claim(x0, x1) {
+    // the baggage hall: low ceiling, a carousel number, the lost luggage office
+    ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(x0, 0, x1 - x0, 30);
+    ctx.globalAlpha = 0.6;
+    farProps(160, 40, (x, k) => {
+      rr(x, 120, 60, 26, 3); paint('#2a2e3a', INK, 1); text('BELT ' + (3 + k % 4), x + 30, 133, 6, '#ffe066');
+      if (k % 3 === 0) { rr(x + 80, 160, 56, 70, 2); paint('#4a4038', INK, 1); text('LOST', x + 108, 172, 5, '#fff6e8'); text('LUGGAGE', x + 108, 180, 4, '#fff6e8'); }
+    });
+    ctx.globalAlpha = 1;
+    signPlate('YOUR POSTER TUBE HAS BEEN SENT TO LISBON', Math.max(x0 + 130, 3100), 44, 4.5);
+  },
+  boss7(x0, x1) {
+    ctx.fillStyle = 'rgba(200,230,255,.05)';
+    for (let x = Math.floor(x0 / 90) * 90; x < x1; x += 90) ctx.fillRect(x, 20, 80, 100);
+    signPlate('GATE B47  ·  FLIGHT 404 TO KEYNOTE CITY', Math.max(x0 + 120, ARENA.x0 + 120), 40, 4.5);
+  },
   osr(x0, x1) {
     // fluorescent office: cubicle walls, nameplates, inbox towers
     ctx.fillStyle = 'rgba(255,255,220,.03)';
@@ -7479,8 +9422,17 @@ function drawHazards() {
     circ(j.x + 12, FLOOR - 8, 2); paint(ph === 1 && Math.floor(time * 10) % 2 ? '#ffe066' : ph === 2 ? '#ff4d5e' : '#4a567f', INK, 0.8);
   }
   for (const ic of icicles) {
-    if (ic.st === 3 || !vis(ic.x - 4, 8)) continue;
+    if ((ic.st === 3 && L.icicleLook !== 'bag') || !vis(ic.x - 20, 40)) continue;
     const jx = ic.st === 1 ? Math.sin(time * 80) : 0;
+    if (L.icicleLook === 'bag') {
+      // a carry-on that has shifted in flight, half out of its overhead bin
+      rr(ic.x - 18, 34, 36, 10, 2); paint(vgrad(34, 44, '#d8dce8', '#9aa0b0'), INK, 1);
+      if (ic.st >= 1) { ctx.beginPath(); ctx.moveTo(ic.x - 18, 44); ctx.lineTo(ic.x - 22, 52); paint(null, INK, 1.4); }   // the lid swings open
+      if (ic.st === 3) continue;
+      rr(ic.x - 6 + jx, ic.y, 12, 10, 2); paint(BAG_COL[Math.floor(ic.x) % BAG_COL.length], INK, 1);
+      rr(ic.x - 2 + jx, ic.y - 2, 4, 2.4, 1); paint('#2a2a34', INK, 0.6);
+      continue;
+    }
     if (L.icicleLook === 'thesis') {
       // a bound thesis, about to be dropped down the stairwell
       rr(ic.x - 4 + jx, ic.y, 8, 11, 1); paint('#7a1420', INK, 1);
@@ -7524,6 +9476,13 @@ function drawBackground() {
       ctx.beginPath();
       for (let i = 0; i < 3; i++) { ctx.moveTo(q.x + 2, FLOOR + 10 + i * 12); ctx.lineTo(q.x + q.w - 2, FLOOR + 3 + i * 12); }
       paint(null, 'rgba(132,148,189,.25)', 1.5);
+    } else if (q.look === 'chute') {
+      // the luggage chute under a carousel: rollers going down into the dark
+      ctx.beginPath();
+      for (let i = 0; i < 4; i++) { const y = FLOOR + 8 + i * 9; ctx.moveTo(q.x + 2, y); ctx.lineTo(q.x + q.w - 2, y + 6); }
+      paint(null, 'rgba(160,166,184,.3)', 2);
+      const u = (time * 0.4 + q.x * 0.01) % 1;
+      rr(q.x + u * (q.w - 16), FLOOR + 10 + u * 22, 16, 9, 2); paint('rgba(138,58,58,.6)', null);
     } else if (q.look === 'gap') {
       // between two roofs: the street far below, with traffic
       const u = (time * 0.12 + q.x * 0.013) % 1;
@@ -7567,7 +9526,9 @@ function drawBackground() {
 
   for (const vx of VENTS) if (vis(vx - 16, 32)) drawVent(vx);
   CHECKPOINTS.forEach((c, i) => { if (i && vis(c.x - 12, 24)) drawCheckpoint(c, i); });
-  for (const pl of PLATS) if (vis(pl.x, pl.w)) drawPlat(pl);
+  drawLaneBelts(); drawSpots();
+  for (const pl of PLATS) if (vis(pl.x, pl.w) && laneLive(pl)) drawPlat(pl);
+  drawLaneEnds(); drawArches(); drawCrowds(); drawKeynoteBits();
   drawHazards();
 }
 
@@ -7575,6 +9536,20 @@ function drawFlask(f) {
   ctx.save();
   ctx.translate(f.x, f.y);
   ctx.rotate(f.rot);
+  if (f.kind === 'canape') {
+    // a canapé: cracker, cream cheese, a sliver of something pink
+    rr(-4.5, -1.5, 9, 3.5, 1); paint('#e8b060', INK, 0.9);
+    rr(-3.5, -3.5, 7, 2.4, 1.2); paint('#fff6e8', INK, 0.7);
+    circ(0, -4, 1.4); paint('#ff8fa3', null);
+    ctx.restore(); return;
+  }
+  if (isSwag()) {
+    // a folded conference programme
+    rr(-5, -4, 10, 8, 1); paint('#bfe0ff', INK, 1.1);
+    ctx.beginPath(); ctx.moveTo(0, -4); ctx.lineTo(0, 4); paint(null, '#3a5a8a', 0.8);
+    rr(-4, -2.5, 3, 2, 0.4); paint('#3a5a8a', null);
+    ctx.restore(); return;
+  }
   if (isGrant()) {
     // a crumpled memo
     ctx.beginPath();
@@ -7604,11 +9579,11 @@ function drawPickup(k) {
     ctx.beginPath(); ctx.moveTo(-9, -14); ctx.lineTo(-3, -5); ctx.moveTo(9, -14); ctx.lineTo(3, -5); paint(null, INK, 0.8);
     ctx.beginPath(); ctx.arc(0, -14, 9.5, Math.PI, 0); ctx.closePath(); paint('#ff8fa3', INK, 1.3);
   }
-  if (isGrant() && WEAPON_NAME_GRANT[k.type] && k.type !== 'abx') {
+  if ((isGrant() || isSwag()) && WEAPON_NAME_GRANT[k.type] && k.type !== 'abx') {
     // a supply-cupboard box with the item on it
     rr(-6, -5, 12, 11, 1.5); paint(vgrad(-5, 6, '#e0c090', '#a8844a'), INK, 1.2);
     ctx.beginPath(); ctx.moveTo(-6, -1); ctx.lineTo(6, -1); paint(null, 'rgba(16,20,43,.35)', 0.8);
-    ctx.save(); ctx.translate(0, 0.5); ctx.scale(0.8, 0.8); drawOfficeIcon(k.type); ctx.restore();
+    ctx.save(); ctx.translate(0, 0.5); ctx.scale(0.8, 0.8); (isSwag() ? drawSwagIcon : drawOfficeIcon)(k.type); ctx.restore();
   } else if (k.type === 'ethanol') {
     rr(-4, -4, 8, 10, 2.2); paint(vgrad(-4, 6, '#ffd08a', '#ff9d2e'), INK, 1.3);
     rr(-2, -7, 4, 3.4, 1); paint('#e6edf7', INK, 1);
@@ -7643,6 +9618,7 @@ function drawPickup(k) {
     drawCapsule(10, 5);
   } else if (k.type === 'bleach') {
     if (isGrant()) drawWhiteoutBottle(0, 0, 1.15);
+    else if (isSwag()) drawCoffeeCup(0, 0, 1.15);
     else {
       rr(-1.5, -6.6, 3.4, 2.6, 0.8); paint('#4aa3ff', INK, 0.9);
       rr(-4, -4, 8, 10, 2); paint('#f4f7fc', INK, 1.3);
@@ -7651,6 +9627,7 @@ function drawPickup(k) {
     }
   } else if (k.type === 'gtc') {
     if (isGrant()) drawEraser(0, 0, 1.2);
+    else if (isSwag()) drawDanish(0, 0, 1.2);
     else {
       rr(-1.6, -6.6, 3.2, 2.8, 0.8); paint('#10142b', INK, 0.9);
       rr(-3.5, -4, 7, 10, 1.8); paint('#b8742a', INK, 1.3);
@@ -7674,6 +9651,7 @@ function drawCapsule(w, h) {
 function drawTube(x, y, s = 1, rot = 0) {
   ctx.save();
   ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  if (isSwag()) { drawCoffeeCup(0, 0, 1); ctx.restore(); return; }
   if (isGrant()) {
     // Wite-Out style correction-fluid bottle
     rr(-3.2, -5, 6.4, 9, 1.5); paint('#fff6e8', INK, 1.1);
@@ -7700,9 +9678,126 @@ function drawWhiteoutBottle(x, y, s = 1) {
   text('W', 0, 0, 5, '#e0283c');
   ctx.restore();
 }
+// ---------- SCOOPED kit art: conference swag ----------
+// Paper hotel coffee cup with a lid and a sleeve, about 7 x 10 at scale 1. The bomb, and one half of it.
+function drawCoffeeCup(x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.beginPath(); ctx.moveTo(-3.6, -3.5); ctx.lineTo(3.6, -3.5); ctx.lineTo(2.6, 5); ctx.lineTo(-2.6, 5); ctx.closePath(); paint('#fff6e8', INK, 1);
+  ctx.beginPath(); ctx.moveTo(-3.2, -0.5); ctx.lineTo(3.2, -0.5); ctx.lineTo(2.9, 2.5); ctx.lineTo(-2.9, 2.5); ctx.closePath(); paint('#a8744a', null);
+  rr(-4.2, -5.6, 8.4, 2.4, 1); paint('#3a2a28', INK, 0.8);
+  rr(-1, -6.6, 2, 1.2, 0.4); paint('#3a2a28', null);
+  ctx.restore();
+}
+// A glazed danish: a pastry swirl with a jam middle.
+function drawDanish(x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  circ(0, 0, 4.6); paint('#e8b060', INK, 1);
+  ctx.beginPath(); for (let a = 0; a < TAU * 1.6; a += 0.4) ctx.lineTo(Math.cos(a) * a * 0.42, Math.sin(a) * a * 0.42); paint(null, '#a8743a', 0.8);
+  circ(0, 0, 1.4); paint('#e0283c', null);
+  ctx.restore();
+}
+// The swag in her hand, in the hand frame of drawNinja (nib or muzzle at about x 18).
+function drawSwagHeld(id) {
+  if (id === 'p20') {
+    // a fan of business cards
+    for (const [dy, r] of [[-1.5, -0.25], [0, 0], [1.5, 0.25]]) {
+      ctx.save(); ctx.translate(11, dy); ctx.rotate(r);
+      rr(-4.5, -2.6, 9, 5.2, 0.6); paint('#fff6e8', INK, 0.8);
+      ctx.restore();
+    }
+    rr(8, -1.2, 5, 1, 0.3); paint('#3a5a8a', null);
+  } else if (id === 'p200') {
+    // laser pointer, red dot at the tip
+    rr(5, -1.4, 12, 2.8, 1.2); paint('#1c2240', INK, 1);
+    rr(9, -2, 2.4, 1, 0.4); paint('#ff4d5e', null);
+    circ(17.5, 0, 1.3); paint('#ff4d5e', null);
+  } else if (id === 'p1000') {
+    // poster tube over the shoulder, cap forward
+    rr(1, -4, 19, 6.4, 3); paint(vgrad(-4, 2.4, '#4a4a5a', '#22222e'), INK, 1);
+    rr(17, -4.4, 4, 7.2, 1.5); paint('#e0283c', INK, 0.8);
+    rr(6, -4, 2.4, 6.4, 0.5); paint('#ffe066', null);
+  } else if (id === 'ethanol') {
+    // pump bottle of hand sanitizer
+    rr(6, -3.5, 7, 7.5, 2); paint('rgba(170,230,255,.95)', INK, 1);
+    rr(8.5, -6, 2, 2.6, 0.5); paint('#fff6e8', INK, 0.7);
+    rr(9.5, -6.6, 6, 1.4, 0.5); paint('#fff6e8', INK, 0.7);
+  } else if (id === 'multi') {
+    // tote bag stuffed with swag
+    ctx.beginPath(); ctx.arc(11, -3.5, 3.4, Math.PI, 0); paint(null, INK, 1.2);
+    rr(5.5, -3.5, 11, 8.5, 1); paint('#e8dcc0', INK, 1);
+    circ(9, -4.2, 1.6); paint('#ff6b78', INK, 0.6); circ(12.5, -4.4, 1.4); paint('#5ae6ff', INK, 0.6);
+    text('EXPO', 11, 1, 3.2, '#3a5a8a');
+  } else if (id === 'abx') {
+    // a preprint, still warm from the hotel printer
+    rr(6.5, -4.5, 9, 10, 0.8); paint('#ffffff', INK, 1);
+    ctx.beginPath(); for (let y = -2.5; y < 4; y += 1.8) { ctx.moveTo(8, y); ctx.lineTo(14, y); } paint(null, '#ff3df0', 0.7);
+  } else {
+    // the free pen: white barrel, logo band, blue nib
+    rr(5, -1.5, 11, 3, 1.2); paint('#f4f7fc', INK, 1);
+    rr(9, -1.5, 3, 3, 0); paint('#3a5a8a', null);
+    ctx.beginPath(); ctx.moveTo(16, -1.2); ctx.lineTo(18.5, 0); ctx.lineTo(16, 1.2); ctx.closePath(); paint(INK_COL[0], INK, 0.7);
+  }
+}
+// Swag weapon icon, upright around (0, 0) in about 10 x 10: HUD slots and supply boxes.
+function drawSwagIcon(id) {
+  if (id === 'p10') {
+    ctx.rotate(0.6);
+    rr(-1.6, -5, 3.2, 8.5, 1); paint('#f4f7fc', INK, 0.8);
+    rr(-1.6, -1.5, 3.2, 2.2, 0); paint('#3a5a8a', null);
+    ctx.beginPath(); ctx.moveTo(-1.4, 3.5); ctx.lineTo(0, 5.6); ctx.lineTo(1.4, 3.5); ctx.closePath(); paint(INK_COL[0], INK, 0.6);
+  } else if (id === 'p20') {
+    rr(-4.5, -3.5, 8, 5, 0.6); paint('#e6edf7', INK, 0.7);
+    rr(-3.5, -1.5, 8, 5, 0.6); paint('#fff6e8', INK, 0.8);
+    rr(-2.5, 0, 4, 1, 0.3); paint('#3a5a8a', null);
+  } else if (id === 'p200') {
+    ctx.rotate(0.7);
+    rr(-1.5, -5, 3, 9, 1.2); paint('#1c2240', INK, 0.8);
+    circ(0, 5, 1.4); paint('#ff4d5e', null);
+    ctx.beginPath(); ctx.moveTo(0, 6); ctx.lineTo(0, 9); paint(null, 'rgba(255,77,94,.6)', 1);
+  } else if (id === 'p1000') {
+    ctx.rotate(-0.6);
+    rr(-2.6, -5.5, 5.2, 11, 2.4); paint('#3a3a4a', INK, 0.8);
+    rr(-2.8, -5.8, 5.6, 2.4, 1); paint('#e0283c', INK, 0.6);
+  } else if (id === 'ethanol') {
+    rr(-3, -2.5, 6, 7.5, 1.8); paint('rgba(170,230,255,.95)', INK, 0.8);
+    rr(-1, -4.6, 2, 2.2, 0.4); paint('#fff6e8', INK, 0.6);
+    rr(-1, -5.2, 4.5, 1.2, 0.4); paint('#fff6e8', INK, 0.6);
+  } else if (id === 'multi') {
+    ctx.beginPath(); ctx.arc(0, -2, 2.6, Math.PI, 0); paint(null, INK, 1);
+    rr(-4.5, -2, 9, 7, 1); paint('#e8dcc0', INK, 0.8);
+    circ(-1.5, -2.4, 1.3); paint('#ff6b78', INK, 0.5); circ(1.8, -2.6, 1.2); paint('#5ae6ff', INK, 0.5);
+  } else if (id === 'abx') {
+    rr(-4, -5, 8, 10, 0.8); paint('#ffffff', INK, 0.8);
+    ctx.beginPath(); for (let y = -3; y < 4; y += 1.8) { ctx.moveTo(-2.6, y); ctx.lineTo(2.6, y); } paint(null, '#ff3df0', 0.7);
+  }
+}
+const SWAG_COL = ['#ff6b78', '#5ae6ff', '#ffe066', '#7dff5a', '#ff9d2e', '#c9a0ff'];
+// Swag shots, in the bullet's frame (x along its heading).
+function drawSwagShot(b) {
+  if (b.kind === 'missile') {
+    // a poster tube, end over end, with a trail of rolled-up regret
+    ctx.beginPath(); ctx.moveTo(-15 - rand(0, 4), 0); ctx.lineTo(-7, 0); paint(null, 'rgba(201,212,245,.6)', 2);
+    rr(-7, -2.6, 14, 5.2, 2.4); paint('#3a3a4a', INK, 1);
+    rr(4.5, -2.8, 3, 5.6, 1); paint('#e0283c', INK, 0.7);
+  } else if (b.kind === 'abx') {
+    // a preprint, fluttering
+    ctx.rotate(Math.sin(time * 20 + b.x) * 0.4);
+    rr(-3, -4, 6, 8, 0.6); paint('#ffffff', INK, 0.8);
+    ctx.beginPath(); ctx.moveTo(-1.8, -1.5); ctx.lineTo(1.8, -1.5); ctx.moveTo(-1.8, 1); ctx.lineTo(1.8, 1); paint(null, '#ff3df0', 0.8);
+  } else if (b.hole) {
+    // tote bag swag: stress balls in assorted colours
+    circ(0, 0, 2.4); paint(SWAG_COL[Math.floor(Math.abs(b.vy) * 7 + b.max * 13) % SWAG_COL.length], INK, 0.8);
+  } else {
+    const t = b.tier || 0;
+    if (t === 0) { circ(0, 0, 1.6); paint(INK_COL[0], INK, 0.6); ctx.beginPath(); ctx.moveTo(-5, 0); ctx.lineTo(-1.5, 0); paint(null, 'rgba(42,74,168,.5)', 1); }
+    else if (t === 1) { ctx.rotate(time * 30); rr(-3.5, -2, 7, 4, 0.5); paint('#fff6e8', INK, 0.8); rr(-2, -0.5, 3, 1, 0.3); paint('#3a5a8a', null); }
+    else { ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(5, 0); paint(null, 'rgba(255,77,94,.35)', 4); paint(null, '#ff4d5e', 1.6); circ(5, 0, 1.6); paint('#ffffff', null); }
+  }
+}
 // A player shot, drawn at the origin heading +x.
 function drawBullet(b) {
   if (isGrant()) { drawOfficeShot(b); return; }
+  if (isSwag()) { drawSwagShot(b); return; }
   if (b.kind === 'missile') {
     // P1000: fat blue cone with a white band and a flame behind
     ctx.beginPath(); ctx.moveTo(-6.5, -1.6); ctx.lineTo(-11 - rand(0, 3), 0); ctx.lineTo(-6.5, 1.6); ctx.closePath(); paint('#ff9d2e', null);
@@ -7736,7 +9831,7 @@ function drawOfficeShot(b) {
 // Bleach gas (or white-out mist in the grant campaign): overlapping puffs that drift and fade.
 function drawCloud(c) {
   ctx.globalAlpha = clamp(c.t / 0.5, 0, 1);
-  ctx.fillStyle = isGrant() ? 'rgba(245,248,255,.5)' : 'rgba(216,242,74,.35)';
+  ctx.fillStyle = sk().mist;
   for (let i = 0; i < 7; i++) {
     const a = i / 7 * TAU + c.seed, d = i ? BOMB.gasR * 0.5 : 0;
     circ(c.x + Math.cos(a) * d + Math.sin(time * 1.3 + i * 2 + c.seed) * 3, c.y + Math.sin(a) * d * 0.6 + Math.cos(time * 1.1 + i) * 2, BOMB.gasR * (i ? 0.5 : 0.62));
@@ -7750,6 +9845,7 @@ function drawWeaponIcon(id, x, y) {
   ctx.save();
   ctx.translate(x, y);
   if (isGrant()) { drawOfficeIcon(id); ctx.restore(); return; }
+  if (isSwag()) { drawSwagIcon(id); ctx.restore(); return; }
   if (id === 'ethanol') {
     rr(-2.6, -2, 5.2, 6.4, 1.4); paint('#ffb347', INK, 0.9);
     rr(-1.2, -4.4, 2.4, 2.6, 0.6); paint('#e6edf7', INK, 0.8);
@@ -8469,6 +10565,7 @@ function drawHud() {
   ctx.globalAlpha = 1;
   if (kit.bleach) {
     if (isGrant()) { drawWhiteoutBottle(166, 15, 0.85); }
+    else if (isSwag()) { drawCoffeeCup(166, 15, 0.85); }
     else {
       rr(164.2, 9.4, 2.6, 2, 0.5); paint('#4aa3ff', INK, 0.7);
       rr(163, 11, 6, 8, 1.4); paint('#f4f7fc', INK, 0.9);
@@ -8477,6 +10574,7 @@ function drawHud() {
   }
   if (kit.gtc) {
     if (isGrant()) { drawEraser(174, 15, 0.9); }
+    else if (isSwag()) { drawDanish(174, 15, 0.9); }
     else {
       rr(172.8, 9.4, 2.4, 2, 0.5); paint('#10142b', INK, 0.7);
       rr(171, 11, 6, 8, 1.4); paint('#b8742a', INK, 0.9);
@@ -8544,7 +10642,10 @@ function drawHud() {
 
 const DRAW_ENEMY = { blob: drawBlob, puff: drawPuffer, rod: drawRod, phage: drawPhage, rat: drawRat, biofilm: drawBiofilm, taq: drawTaq, pigeon: drawPigeon,
   spinner: drawSpinner, stapler: drawStapler, redtape: drawRedtape, comment: drawComment, pointer: drawPointer,
-  scorecard: drawScorecard, typo: drawTypo, footnote: drawFootnote, pvalue: drawPvalue };
+  scorecard: drawScorecard, typo: drawTypo, footnote: drawFootnote, pvalue: drawPvalue,
+  carryon: drawCarryon, passenger: drawPassenger, flapper: drawFlapper,
+  lanyard: drawLanyard, vendor: drawVendor, hoarder: drawHoarder,
+  waiter: drawWaiter, cable: drawCable, mic: drawMic, tweeter: drawTweeter };
 
 function render() {
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -8598,7 +10699,7 @@ function render() {
   for (const b of bullets) {
     if (b.kind === 'spray') {
       ctx.globalAlpha = clamp(b.life / b.max + 0.2, 0, 1);
-      circ(b.x, b.y, 1.4 + (1 - b.life / b.max) * 2.6); paint(isGrant() ? 'rgba(230,255,60,.85)' : '#ffc56e', null);
+      circ(b.x, b.y, 1.4 + (1 - b.life / b.max) * 2.6); paint(sk().spray, null);
       ctx.globalAlpha = 1;
     } else {
       ctx.save();
@@ -8631,6 +10732,7 @@ function render() {
   ctx.fillStyle = `rgba(255,40,60,${tint * (cs && cs.v.alarm != null ? cs.v.alarm : 1) * (sec.alarm ?? 1)})`;
   ctx.fillRect(0, 0, W, H);
   if (sec.wash) { ctx.fillStyle = sec.wash; ctx.fillRect(0, 0, W, H); }
+  if (flashT > 0) { ctx.fillStyle = `rgba(255,255,255,${flashT / 0.18 * 0.55})`; ctx.fillRect(0, 0, W, H); }
   drawVignette();
   if (boss.mode === 'dead' && boss.t < 0.3) {
     // white flash on the killing blow
@@ -8650,6 +10752,7 @@ function render() {
     paint(null, gust === 2 ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.1)', gust === 2 ? 1.5 : 1);
   }
   drawHud();
+  if (player.confT > 0 && state === 'play') text('KIT CONFISCATED  ' + Math.ceil(player.confT), W / 2, 78, 7, '#ff6b78', 'center', INK);
   if (state === 'pause') {
     const armed = pauseArm > 0;
     ctx.fillStyle = 'rgba(20,26,51,.7)'; ctx.fillRect(0, 0, W, H);
@@ -8668,14 +10771,14 @@ function render() {
     }
   } else if (state === 'over') {
     ctx.fillStyle = 'rgba(20,26,51,.55)'; ctx.fillRect(0, 0, W, H);
-    text(isGrant() ? 'NOT DISCUSSED' : 'CONTAINMENT FAILED', W / 2, 108, 24, '#ff6b78', 'center', INK);
-    text('Score ' + score + '    Best ' + best, W / 2, 140, 11, '#ffffff', 'center', INK);
+    text(camp.over, W / 2, 108, 24, '#ff6b78', 'center', INK);
+    text('Score ' + score + '    Best ' + camp.rec.best, W / 2, 140, 11, '#ffffff', 'center', INK);
     if (stateT > 0.7 && Math.floor(time * 2) % 2 === 0) text(isTouch ? 'TAP TO RETRY' : 'PRESS ANY KEY TO RETRY', W / 2, 166, 10, '#ffe066', 'center', INK);
     const gifts = overStreak >= OVER_STREAK;
     text('Retry from the last checkpoint. Level score resets.' + (gifts ? ' Or take some help:' : ''), W / 2, 181, 6.5, '#ffffff', 'center', INK);
     if (gifts) OVER_GIFTS.forEach((g, i) => {
       rr(g.x, g.y, g.w, g.h, 5); paint('rgba(255,224,102,.9)', INK, 1.2);
-      const s = isGrant() ? OVER_GIFTS_GRANT[i] : g;
+      const s = isGrant() ? OVER_GIFTS_GRANT[i] : isSwag() ? OVER_GIFTS_SWAG[i] : g;
       textFit((isTouch ? '' : (i + 1) + ': ') + s.name, g.x + g.w / 2, g.y + 8, 7.5, g.w - 8, INK);
       textFit(s.why, g.x + g.w / 2, g.y + 18, 5, g.w - 8, INK);
     });
@@ -8772,20 +10875,21 @@ function drawTitle(v) {
   ctx.fillStyle = `rgba(20,26,51,${0.45 * v.dim})`; ctx.fillRect(0, 0, W, H);
   ctx.save();
   ctx.globalAlpha = v.logo;
-  ctx.translate(W / 2, 107); ctx.scale(3 - 2 * v.logo, 3 - 2 * v.logo);
+  ctx.translate(W / 2, 94); ctx.scale(3 - 2 * v.logo, 3 - 2 * v.logo);
   text('CONTAINMENT', 0, -15, 30, '#9df06a', 'center', INK);
   text('BREACH', 0, 15, 30, '#ffffff', 'center', INK);
   ctx.restore();
   ctx.globalAlpha = v.dim;
-  text(BOSS_NAME + ' has the Cryptobacter vial.', W / 2, 140, 7, '#ff6b78', 'center', INK);
+  text(BOSS_NAME + ' has the Cryptobacter vial.', W / 2, 133, 7, '#ff6b78', 'center', INK);
   const blink = Math.floor(time * 4) % 2 === 0;
   // the menu: with no save the first row is the start prompt
-  const rows = titleRows(), save = progress >= 2;
+  const B = CAMPAIGNS[0], rows = titleRows(), save = B.rec.prog >= 2;
+  const campStr = c => c.rec.prog >= 2 ? 'CONTINUE: ' + c.title + ' ' + c.rec.prog + '  ' + LEVELS[c.levels[c.rec.prog - 1]].name : c.title;
   rows.forEach((r, i) => {
     const on = r === menuSel, y = menuRow(i, rows.length).y + 6;
     const str = r === 3 ? 'CONTROLS'
-      : r === 2 ? (grantProgress >= 2 ? 'CONTINUE: RESUBMISSION ' + grantProgress + '  ' + LEVELS[CAMPAIGNS[1].levels[grantProgress - 1]].name : 'RESUBMISSION')
-      : r === 1 ? 'CONTINUE: LEVEL ' + progress + '  ' + LEVELS[progress - 1].name
+      : MENU_CAMP[r] ? campStr(CAMPAIGNS[MENU_CAMP[r]])
+      : r === 1 ? 'CONTINUE: LEVEL ' + B.rec.prog + '  ' + LEVELS[B.levels[B.rec.prog - 1]].name
       : save ? 'NEW GAME' : !on ? 'START GAME' : isTouch ? 'TAP TO START' : 'PRESS ANY KEY TO START';
     if (on && (save || r)) {
       ctx.font = `bold 9px ${FONT}`;
@@ -8794,14 +10898,16 @@ function drawTitle(v) {
     }
     if (!on || blink) text(str, W / 2, y, 9, on ? '#ffe066' : '#c9d4f5', 'center', INK);
   });
-  const rec = [best ? 'BEST ' + String(best).padStart(5, '0') : '', fastest ? 'FASTEST ' + fmtTime(fastest) : '',
-               grantBest ? 'GRANT ' + String(grantBest).padStart(5, '0') : ''].filter(Boolean).join('    ');
-  if (rec) text(rec, W / 2, 205, 6.5, '#c9d4f5', 'center', INK);
-  if (done || grantDone) text([done ? 'BREACH CLEARED' : '', grantDone ? 'GRANT FUNDED' : ''].filter(Boolean).join('  ·  '), W / 2, 215, 6, '#9df06a', 'center', INK);
-  if (!isTouch) text('Up, Down: choose    any other key: go', W / 2, 228, 5.5, 'rgba(255,255,255,.6)');
-  textFit(HELP_TXT[0], W / 2, 241, 6, W - 16, '#ffffff', 'center', INK);
-  textFit(HELP_TXT[1], W / 2, 250, 6, W - 16, '#ffffff', 'center', INK);
-  text('No pathogens were funded in the making of this game.', W / 2, 262, 5.5, 'rgba(255,255,255,.5)');
+  // records: every campaign's best score, the breach fastest time, and which campaigns are cleared
+  const rec = CAMPAIGNS.flatMap((c, i) => [c.rec.best ? c.tag + ' ' + String(c.rec.best).padStart(5, '0') : '',
+                                          !i && c.rec.fast ? 'FASTEST ' + fmtTime(c.rec.fast) : '']).filter(Boolean).join('    ');
+  if (rec) text(rec, W / 2, 16, 6.5, '#c9d4f5', 'center', INK);
+  const clr = CAMPAIGNS.filter(c => c.rec.done).map(c => c.cleared).join('  ·  ');
+  if (clr) text(clr, W / 2, 27, 6, '#9df06a', 'center', INK);
+  if (!isTouch) text('Up, Down: choose    any other key: go', W / 2, 229, 5.5, 'rgba(255,255,255,.6)');
+  textFit(HELP_TXT[0], W / 2, 242, 6, W - 16, '#ffffff', 'center', INK);
+  textFit(HELP_TXT[1], W / 2, 252, 6, W - 16, '#ffffff', 'center', INK);
+  text('No pathogens were funded in the making of this game.', W / 2, 264, 5.5, 'rgba(255,255,255,.5)');
   ctx.globalAlpha = 1;
 }
 
@@ -8935,7 +11041,7 @@ function renderInter() {
   circ(nx, ny, 5); paint('#1a2040', INK, 1.2);
   rr(nx - 5, ny - 3.6, 10, 2, 0.8); paint('#f0525e', null);
   rr(nx - 3, ny - 1, 6.5, 2.4, 1); paint('#f2c9a4', null);
-  text((camp.id === 'grant' ? 'RESPONSE ' : 'LEVEL ') + (ki + 1), W / 2, 172, 8, '#ff6b78', 'center', INK);
+  text(camp.card + ' ' + (ki + 1), W / 2, 172, 8, '#ff6b78', 'center', INK);
   text(lv.name, W / 2, 190, 18, '#ffffff', 'center', INK);
   if (lv.card) {
     text(lv.card[0], W / 2, 208, 7, '#c9d4f5');
@@ -8964,20 +11070,23 @@ window.__cb = {
   get kit() { return kit; },
   get pickups() { return pickups; },
   get bullets() { return bullets; },
-  get progress() { return progress; },
-  set progress(v) { progress = clamp(v | 0, 1, 3); try { localStorage.setItem('cb-level', progress); } catch (e) {} },
-  get grantProgress() { return grantProgress; },
-  set grantProgress(v) { grantProgress = clamp(v | 0, 1, 3); try { localStorage.setItem('cb-grant', grantProgress); } catch (e) {} },
+  // per campaign records; progress/done/grantProgress/grantDone are the older names for the first two
+  get progress() { return CAMPAIGNS[0].rec.prog; },
+  set progress(v) { this.setProg('breach', v); },
+  get grantProgress() { return CAMPAIGNS[1].rec.prog; },
+  set grantProgress(v) { this.setProg('grant', v); },
+  setProg(id, v) { const c = CAMPAIGNS.find(c => c.id === id); c.rec.prog = clamp(v | 0, 1, c.levels.length); storeSet(c.save, c.rec.prog); },
+  recs() { return Object.fromEntries(CAMPAIGNS.map(c => [c.id, { ...c.rec }])); },
   get camp() { return camp.id; },
-  get done() { return done; },
-  get grantDone() { return grantDone; },
+  get done() { return CAMPAIGNS[0].rec.done; },
+  get grantDone() { return CAMPAIGNS[1].rec.done; },
   get inter() { return inter; },
-  menu(i) { menuSel = clamp(i | 0, 0, 3); },
+  menu(i) { menuSel = clamp(i | 0, 0, 4); },
   clearSave() {
-    progress = 1; grantProgress = 1; done = false; grantDone = false; menuSel = 0;
-    best = 0; grantBest = 0; fastest = 0; grantFast = 0; resetBinds();
-    for (const k of ['cb-level', 'cb-best', 'cb-fast', 'cb-done', 'cb-grant', 'cb-grant-best', 'cb-grant-fast', 'cb-grant-done', KEYS_STORE])
+    menuSel = 0; resetBinds();
+    for (const k of [...CAMPAIGNS.flatMap(c => [c.save, c.best, c.fast, c.doneKey]), KEYS_STORE])
       try { localStorage.removeItem(k); } catch (e) {}
+    CAMPAIGNS.forEach(loadRec);
   },
   // key bindings: action id -> [key, alternate or null], as KeyboardEvent.code values
   get actions() { return ACTIONS.map(a => ({ id: a.id, name: a.name, def: a.def.slice() })); },
@@ -8998,8 +11107,8 @@ window.__cb = {
       level: levelN + 1, levelId: L.id, section: sectionAt(p.x).id, cp: lvl.cp, rescued: lvl.rescued, deaths: lvl.deaths,
       nEnemies: enemies.length, nShots: shots.length, nBullets: bullets.length, enc: { ...lvl.enc },
       boss: { active: boss.active, hp: boss.hp, phase: boss.phase, mode: boss.mode, x: boss.x }, bossKind: boss.kind,
-      csT: cs ? cs.t : null, cut: cs ? cs.def.id : null, resultsKind: results ? results.kind : null, progress,
-      menuSel, interN: inter ? inter.n + 1 : null, done, best, fastest, wantPause, away: away(), held: [...kbHeld],
+      csT: cs ? cs.t : null, cut: cs ? cs.def.id : null, resultsKind: results ? results.kind : null, progress: CAMPAIGNS[0].rec.prog,
+      menuSel, interN: inter ? inter.n + 1 : null, done: CAMPAIGNS[0].rec.done, best: CAMPAIGNS[0].rec.best, fastest: CAMPAIGNS[0].rec.fast, wantPause, away: away(), held: [...kbHeld],
       run: { from: run.from, score0: run.score0, continues: run.continues, time: run.time, stats: run.stats, saved: run.saved.length },
       kit: { ...kit, ammo: { ...kit.ammo } }, hint: hint.t > 0 ? hint.str : '',
       nBombs: bombs.length, nClouds: clouds.length, nPools: pools.length, nWaves: waves.length,
