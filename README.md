@@ -10,7 +10,7 @@ After the breach is contained, **RESUBMISSION** opens a second three-level campa
 
 Open `index.html` in a browser. There is nothing to install and no server needed.
 
-Controls are shown on the title screen and can be remapped under CONTROLS. Pick **RESUBMISSION** or **SCOOPED** on the title menu for the other two campaigns (always unlocked; each saves its progress separately).
+Controls are shown on the title screen and can be remapped under CONTROLS. The title menu lists the campaigns as stages: pick **STAGE 2: RESUBMISSION** or **STAGE 3: SCOOPED** for the other two (always unlocked; each saves its progress separately).
 
 To save a run, pause and pick **SAVE LINK**. The run (level, last checkpoint, score, lives, ammo) goes into the page URL and the link is copied. Open that link later and the game resumes at that checkpoint, paused.
 

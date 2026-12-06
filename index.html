@@ -177,7 +177,7 @@ const DECON = { reach: 12, prompt: 60, hint: 150, inv: 1.0, back: 140, skip: 40 
 const PAUSE_ICON = { x: 226, y: 2, w: 28, h: 20 };
 const PAUSE_BTN = [{ x: 170, y: 124, w: 140, h: 20 }, { x: 170, y: 168, w: 140, h: 20 }, { x: 170, y: 147, w: 140, h: 18 }, { x: 170, y: 224, w: 140, h: 18 }, { x: 170, y: 246, w: 140, h: 18 }];   // resume, quit, controls, music, save link
 const PAUSE_ORDER = [0, 2, 1, 3, 4];   // PAUSE_BTN indices from top to bottom
-const MENU = { x: 110, w: 260, h: 12, gap: 5, mid: 182 };   // title rows: new game, continue | two campaigns | controls, a gap between the groups
+const MENU = { x: 110, w: 260, h: 12, gap: 5, mid: 182 };   // title rows: the stages, then controls after a gap (see menuRow)
 // The controls screen: one row per action with a key cell and an alternate cell, then two buttons.
 const KEYS_UI = { y: 37, step: 15, reset: { x: 96, y: 207, w: 150, h: 16 }, back: { x: 254, y: 207, w: 130, h: 16 } };
 const keyCell = (i, c) => ({ x: c ? 314 : 224, y: KEYS_UI.y + KEYS_UI.step * i, w: 86, h: 13 });
@@ -2275,9 +2275,11 @@ const quitKeyFree = () => !KEYMAP.KeyQ && (!KEYACT.KeyQ || KEYACT.KeyQ === 'prev
 // The title menu: new game, continue (breach save), resubmission (always), controls.
 const titleRows = () => CAMPAIGNS[0].rec.prog >= 2 ? [0, 1, 2, 4, 3] : [0, 2, 4, 3];
 const MENU_CAMP = { 2: 1, 4: 2 };   // title row -> CAMPAIGNS index
-// row i of n on the title: a gap opens before the campaigns and before CONTROLS, and the block sits centred on MENU.mid
+// row i of n on the title: a gap opens before CONTROLS, and before stage 2 when stage 1 has its new game and continue pair.
+// The block sits centred on MENU.mid.
 function menuRow(i, n) {
-  const rows = titleRows(), off = k => { let y = 0; for (let j = 1; j <= k; j++) y += MENU.h + (rows[j] === 2 || rows[j] === 3 ? MENU.gap : 0); return y; };
+  const rows = titleRows(), pair = rows.includes(1);
+  const off = k => { let y = 0; for (let j = 1; j <= k; j++) y += MENU.h + (rows[j] === 3 || rows[j] === 2 && pair ? MENU.gap : 0); return y; };
   return { x: MENU.x, w: MENU.w, h: MENU.h, y: MENU.mid - (off(n - 1) + MENU.h) / 2 + off(i) };
 }
 function titlePress(code, x, y, m) {
@@ -10882,16 +10884,18 @@ function drawTitle(v) {
   ctx.globalAlpha = v.dim;
   text(BOSS_NAME + ' has the Cryptobacter vial.', W / 2, 133, 7, '#ff6b78', 'center', INK);
   const blink = Math.floor(time * 4) % 2 === 0;
-  // the menu: with no save the first row is the start prompt
   const B = CAMPAIGNS[0], rows = titleRows(), save = B.rec.prog >= 2;
-  const campStr = c => c.rec.prog >= 2 ? 'CONTINUE: ' + c.title + ' ' + c.rec.prog + '  ' + LEVELS[c.levels[c.rec.prog - 1]].name : c.title;
+  // every campaign row is labelled as a numbered stage; a saved one names the level it picks up at
+  const stage = c => 'STAGE ' + (CAMPAIGNS.indexOf(c) + 1) + ': ';
+  const at = c => 'LEVEL ' + c.rec.prog + '  ' + LEVELS[c.levels[c.rec.prog - 1]].name;
+  const campStr = c => stage(c) + c.title + (c.rec.prog >= 2 ? ', ' + at(c) : '');
   rows.forEach((r, i) => {
     const on = r === menuSel, y = menuRow(i, rows.length).y + 6;
     const str = r === 3 ? 'CONTROLS'
       : MENU_CAMP[r] ? campStr(CAMPAIGNS[MENU_CAMP[r]])
-      : r === 1 ? 'CONTINUE: LEVEL ' + B.rec.prog + '  ' + LEVELS[B.levels[B.rec.prog - 1]].name
-      : save ? 'NEW GAME' : !on ? 'START GAME' : isTouch ? 'TAP TO START' : 'PRESS ANY KEY TO START';
-    if (on && (save || r)) {
+      : r === 1 ? stage(B) + 'CONTINUE, ' + at(B)
+      : stage(B) + (save ? 'NEW GAME' : B.title);
+    if (on) {
       ctx.font = `bold 9px ${FONT}`;
       const x = W / 2 - ctx.measureText(str).width / 2 - 11;
       ctx.beginPath(); ctx.moveTo(x, y - 4); ctx.lineTo(x + 6, y); ctx.lineTo(x, y + 4); ctx.closePath(); paint('#ffe066', INK, 1);
@@ -10904,7 +10908,7 @@ function drawTitle(v) {
   if (rec) text(rec, W / 2, 16, 6.5, '#c9d4f5', 'center', INK);
   const clr = CAMPAIGNS.filter(c => c.rec.done).map(c => c.cleared).join('  ·  ');
   if (clr) text(clr, W / 2, 27, 6, '#9df06a', 'center', INK);
-  if (!isTouch) text('Up, Down: choose    any other key: go', W / 2, 229, 5.5, 'rgba(255,255,255,.6)');
+  text(isTouch ? 'Tap a stage to start' : 'Up, Down: choose    any other key: go', W / 2, 229, 5.5, 'rgba(255,255,255,.6)');
   textFit(HELP_TXT[0], W / 2, 242, 6, W - 16, '#ffffff', 'center', INK);
   textFit(HELP_TXT[1], W / 2, 252, 6, W - 16, '#ffffff', 'center', INK);
   text('No pathogens were funded in the making of this game.', W / 2, 264, 5.5, 'rgba(255,255,255,.5)');
