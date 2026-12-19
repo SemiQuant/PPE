@@ -111,6 +111,7 @@ const SCORE = {
   blobS: 10, blobL: 20, puff: 30, phage: 40, rod: 50, rat: 30, biofilm: 60, taq: 60, pigeon: 70, dart: 5, glob: 5, letter: 5, icicle: 5, flask: 15,
   spinner: 50, stapler: 55, redtape: 60, comment: 45, pointer: 65, scorecard: 70, typo: 40, footnote: 15, pvalue: 80,
   carryon: 55, passenger: 25, flapper: 55, lanyard: 40, vendor: 70, hoarder: 45, waiter: 60, cable: 40, mic: 65, tweeter: 50,
+  tapegun: 55, mover: 70, peanut: 10, loot: 15,
   staple: 5, modal: 10, cite: 15, fact: 10,
   postdoc: 500, ppeFull: 300, bossPhase: 1000,
   lifeLeft: 1000, ppeLeft: 300, allPostdocs: 2000, timePerSec: 5,
@@ -119,6 +120,7 @@ const SCORE = {
 // A level report is graded against the level's grades row, the final report ranked on the campaign total.
 const GRADES = ['REJECTED', 'MAJOR REVISIONS', 'MINOR REVISIONS', 'ACCEPTED', 'ACCEPTED WITHOUT REVISIONS'];
 const RANKS = [[0, 'UNDERGRAD'], [15000, 'GRAD STUDENT'], [24000, 'POSTDOC'], [33000, 'PRINCIPAL INVESTIGATOR'], [42000, 'NOBEL LAUREATE']];
+const MOVE_RANKS = [[0, 'BOX CARRIER'], [7000, 'TAPE GUNNER'], [10000, 'LAB MANAGER'], [13000, 'FACILITIES'], [16000, 'MOVED IN']];
 const CONF_RANKS = [[0, 'NO-SHOW'], [12000, 'POSTER'], [20000, 'CONTRIBUTED TALK'], [28000, 'PLENARY'], [36000, 'KEYNOTE']];
 const GRANT_RANKS = [[0, 'NOT DISCUSSED'], [12000, 'SCORED'], [20000, 'FUNDABLE'], [28000, 'FUNDED'], [36000, 'MERIT AWARD']];
 const BOSS_NAME = 'Professor Emeritus Jabroni';
@@ -164,11 +166,12 @@ const LEVEL_KIT = [
   { abxGun: true, abx: 12, p20: 40, bombs: 1 },                                          // L7 like L4
   { abxGun: true, abx: 12, p20: 40, p200: 20, ethanol: 90, bombs: 2 },                     // L8 like L5
   { abxGun: true, abx: 12, p20: 40, p200: 20, p1000: 4, ethanol: 90, bombs: 2 },            // L9 like L6
+  { abxGun: true, abx: 12, p20: 40, p200: 20, ethanol: 90, bombs: 2 },                     // L10 like L5
 ];
 const PICK_COL = { ppe: '#4aa3ff', p20: '#ffe066', p200: '#5ae6ff', p1000: '#4aa3ff', ethanol: '#ffb347', multi: '#a9b4ff',
-  abx: '#ff3df0', abxgun: '#ff3df0', bleach: '#f4f7fc', gtc: '#b8742a', bomb: '#d8f24a' };
+  abx: '#ff3df0', abxgun: '#ff3df0', bleach: '#f4f7fc', gtc: '#b8742a', bomb: '#d8f24a', dryice: '#dff1ff' };
 const HINT_T = 6.5;              // seconds a hint pill stays up
-const HINT_URGENT = { decon: 1, flush: 1, steam: 1, gust: 1, shield: 1, arch: 1 };   // hints about the spot she is in: these jump the queue
+const HINT_URGENT = { decon: 1, flush: 1, steam: 1, gust: 1, shield: 1, arch: 1, flood: 1, frost: 1 };   // hints about the spot she is in: these jump the queue
 const INTER_T = 9;               // seconds the card between levels waits before it starts the level by itself
 const HUD_SLOT = { x: 266, y: 4, w: 19, h: 22, step: 20 };   // weapon slots, one per WEAPON_ORDER entry
 const HUD_CLEAR = 33;            // lowest y the top HUD row reaches. Speech bubbles and the hint pill stay below it.
@@ -1466,6 +1469,119 @@ const LEVELS = [
     ],
     hints: [{ id: 'p10', x: 70 }, { id: 'waiter', x: 300 }, { id: 'mic', x: 900 }, { id: 'cable', x: 1560 }],
     arena: { x0: 4600, trig: 4670, homeX: 5020, lungeX: 4950, driftMin: 5000, driftMax: 5040, vialX: 4900, hatchX: 4950, exitX: 5050, dropX: 4670 } },
+  // ---------- THE LAB MOVE: moving day. The old lab packs up, the freight lift, and floor 9 of the new building. ----------
+  { id: 'move', name: 'THE LAB MOVE', worldW: 4240, hatch: 'peanut', par: 480, encCap: 7, boss: 'freezer', bossScore: 5000, outro: 'MOVED',
+    grades: [0, 3500, 6000, 8500, 11000],
+    card: ['Moving day. The new building is ready. The paint is not.',
+           'LAB SAFETY TIP: Never ride a lift with dry ice. Send it up alone.'],
+    coolerX: 2100,   // the dry-ice cooler drains from here to the boss gate shower
+    sections: [
+      { id: 'pack',   x0: 0,    x1: 1620, name: '10-1  PACKING DAY',      tier: 1.22, alarm: 0.15, wall: ['#6a5a48', '#3a3028'], floor: ['#4a4038', '#241e1a'] },
+      { id: 'lift',   x0: 1620, x1: 2100, name: '10-2  FREIGHT ELEVATOR', tier: 1.26, alarm: 0.15, wall: ['#3a3e4c', '#1a1c26'], floor: ['#4a4e5a', '#22242c'] },
+      { id: 'site',   x0: 2100, x1: 3760, name: '10-3  THE NEW BUILDING', tier: 1.30, alarm: 0.15, wall: ['#a8a498', '#6a665c'], floor: ['#6a6a66', '#3a3a38'] },
+      { id: 'boss10', x0: 3760, x1: 4240, name: 'THE -80 (THAWING)', boss: true, tier: 1.30, alarm: 0.3, wash: 'rgba(160,210,255,.06)', wall: ['#8a98a8', '#4a5462'], floor: ['#5a6470', '#2a3038'] },
+    ],
+    plats: [
+      // packing day: carts, box stacks to shoot into steps, loot boxes
+      { x: 200,  y: 196, w: 60, look: 'cart' },
+      { x: 330,  y: 150, w: 44, look: 'boxes', drawers: 2, side: -1 },
+      { x: 343,  y: 136, w: 18, look: 'loot' },
+      { x: 470,  y: 216, w: 18, look: 'loot' },
+      { x: 560,  y: 180, w: 70, look: 'shelf' },
+      { x: 720,  y: 120, w: 46, look: 'boxes', drawers: 3, side: -1 },   // postdoc 1 on top
+      { x: 880,  y: 196, w: 60, look: 'cart' },
+      { x: 1020, y: 216, w: 18, look: 'loot' },                           // arena p1
+      { x: 1080, y: 182, w: 60, look: 'crate' },                          // arena p1
+      { x: 1200, y: 150, w: 44, look: 'boxes', drawers: 2, side: 1 },    // arena p1, steps on its right
+      { x: 1213, y: 136, w: 18, look: 'loot' },
+      { x: 1340, y: 196, w: 60, look: 'cart' },
+      { x: 1450, y: 216, w: 18, look: 'loot' },
+      // the freight car
+      { x: 1660, y: 196, w: 46, look: 'crate' },
+      { x: 1674, y: 182, w: 18, look: 'loot' },
+      { x: 1800, y: 164, w: 100, look: 'grate' },
+      { x: 1960, y: 192, w: 50, look: 'crate' },
+      { x: 2030, y: 216, w: 18, look: 'loot' },
+      // floor 9: scaffolding over the wet paint
+      { x: 2220, y: 184, w: 70, look: 'scaffold' },
+      { x: 2320, y: 140, w: 90, look: 'scaffold' },
+      { x: 2390, y: 126, w: 18, look: 'loot' },
+      { x: 2480, y: 184, w: 50, look: 'crate' },
+      { x: 2496, y: 170, w: 18, look: 'loot' },
+      { x: 2620, y: 120, w: 46, look: 'boxes', drawers: 3, side: -1 },   // postdoc 2 on top
+      { x: 2770, y: 180, w: 70, look: 'scaffold' },
+      { x: 2870, y: 138, w: 70, look: 'scaffold' },
+      { x: 2915, y: 124, w: 18, look: 'loot' },
+      { x: 3040, y: 184, w: 60, look: 'scaffold' },                       // arena s1
+      { x: 3150, y: 144, w: 80, look: 'scaffold' },                       // arena s1
+      { x: 3280, y: 196, w: 60, look: 'cart' },                           // arena s1
+      { x: 3400, y: 216, w: 18, look: 'loot' },                           // arena s1
+      { x: 3540, y: 120, w: 46, look: 'boxes', drawers: 3, side: -1 },   // postdoc 3 on top
+      { x: 3640, y: 216, w: 18, look: 'loot' },
+      // the cold room: somewhere to stand when it floods
+      { x: 3810, y: 184, w: 60, look: 'cart' },
+      { x: 3910, y: 144, w: 70, look: 'scaffold' },
+      { x: 4020, y: 182, w: 56, look: 'crate' },
+      { x: 4060, y: 128, w: 50, look: 'scaffold' },
+    ],
+    paint: [{ x: 2290, w: 130 }, { x: 2760, w: 150 }, { x: 3300, w: 150 }],
+    pits: [],
+    gantries: [
+      { x: 120, w: 160, door: 200, label: 'OLD LAB' }, { x: 1040, w: 150, door: 1110 },
+      { x: 2420, w: 150, door: 2500, label: 'FLOOR 9' }, { x: 3200, w: 150, door: 3270 },
+    ],
+    vents: [], signs: [],
+    placed: [
+      { type: 'tapegun', x: 430 }, { type: 'mover', x: 640 }, { type: 'peanut', x: 800, base: 110 }, { type: 'peanut', x: 830, base: 140 },
+      { type: 'tapegun', x: 960 }, { type: 'rat', x: 1480 },
+      { type: 'tapegun', x: 2400 }, { type: 'mover', x: 2580 }, { type: 'peanut', x: 2700, base: 100 }, { type: 'mover', x: 2920 },
+      { type: 'tapegun', x: 3500 }, { type: 'peanut', x: 3600, base: 110 },
+    ],
+    encounters: [
+      { id: 'p1', trig: 1240, lockX: 1000, prof: 'p1', drop: 'p200', spawns: [
+        { t: 0, type: 'tapegun', from: 'R' }, { t: 1.5, type: 'mover', from: 'L' },
+        { t: 3, type: 'peanut', from: 'R' }, { t: 3.4, type: 'peanut', from: 'R' },
+        { t: 5, type: 'tapegun', from: 'L' }, { t: 6.5, type: 'mover', from: 'R' }, { t: 8, type: 'rat', from: 'L' },
+      ] },
+      // the ride: the lock lasts until the last spawn is down, and the car climbs with the lock clock
+      { id: 'ride', trig: 1700, lockX: 1620, ride: true, prof: null, drop: 'ppe', spawns: [
+        { t: 1, type: 'tapegun', from: 'R' }, { t: 4, type: 'peanut', from: 'vent', x: 1860 }, { t: 6, type: 'mover', from: 'L' },
+        { t: 9, type: 'peanut', from: 'vent', x: 1720 }, { t: 9.4, type: 'peanut', from: 'vent', x: 1990 },
+        { t: 12, type: 'tapegun', from: 'L' }, { t: 14, type: 'rat', from: 'R' }, { t: 17, type: 'mover', from: 'R' },
+        { t: 20, type: 'peanut', from: 'vent', x: 1860 }, { t: 20.5, type: 'peanut', from: 'vent', x: 1760 },
+        { t: 23, type: 'tapegun', from: 'R' }, { t: 26, type: 'mover', from: 'L' },
+        { t: 29, type: 'peanut', from: 'vent', x: 1700 }, { t: 29.4, type: 'peanut', from: 'vent', x: 2000 },
+        { t: 32, type: 'tapegun', from: 'L' }, { t: 34, type: 'mover', from: 'R' }, { t: 37, type: 'rat', from: 'L' },
+        { t: 40, type: 'peanut', from: 'vent', x: 1860 },
+      ] },
+      { id: 's1', trig: 3220, lockX: 2980, prof: 's1', drop: 'multi', spawns: [
+        { t: 0, type: 'mover', from: 'R' }, { t: 1.2, type: 'tapegun', from: 'L' },
+        { t: 3, type: 'peanut', from: 'R' }, { t: 3.3, type: 'peanut', from: 'L' },
+        { t: 5, type: 'mover', from: 'L' }, { t: 6.5, type: 'tapegun', from: 'R' }, { t: 8, type: 'peanut', from: 'R' }, { t: 9, type: 'mover', from: 'R' },
+      ] },
+    ],
+    postdocs: [
+      { x: 743, y: 120, gives: 'ethanol', hair: '#3a2a1a' },
+      { x: 2643, y: 120, gives: 'ppe', hair: '#c9552e' },
+      { x: 3563, y: 120, gives: 'p1000', hair: '#1a1a22' },
+    ],
+    checkpoints: [
+      { x: 60, id: 'pack' }, { x: 1560, id: 'lift' }, { x: 2160, id: 'site' },
+      { x: 3720, id: 'boss10', gate: true, supplies: [{ type: 'ppe', x: 3650 }, { type: 'abx', x: 3680 }, { type: 'bomb', x: 3745 }] },
+    ],
+    profSpots: [
+      { id: 'm0', trig: 0, x: 210, max: 0, wait: 1.5, say: ['CAREFUL WITH THAT! IT IS FROM 1987!'] },
+      { id: 'p1', enc: 'p1', x: 1110, first: 2, every: 3.5, max: 3, say: ['LABEL EVERYTHING!', 'NOT THAT BOX!', 'WHO PACKED THE CENTRIFUGE?'], bye: 'I WILL TAKE THE STAIRS!' },
+      { id: 'g2', trig: 2440, x: 2500, first: 0.8, every: 2.4, max: 2, say: ['WET PAINT! I SAID WET PAINT!', 'MY OFFICE HAS NO DOOR!'] },
+      { id: 's1', enc: 's1', x: 3270, first: 2, every: 3.5, max: 4, say: ['WHERE IS MY -80?', 'IT IS THAWING!', 'PLUG IT IN!'], bye: 'MY FREEZER!' },
+    ],
+    items: [
+      { type: 'p20', x: 230, on: 196 }, { type: 'bleach', x: 600, on: 180 }, { type: 'gtc', x: 910, on: 196 }, { type: 'p200', x: 1110, on: 182 },
+      { type: 'dryice', x: 2365, on: 140 }, { type: 'dryice', x: 2570, on: FLOOR }, { type: 'gtc', x: 2700, on: FLOOR },
+      { type: 'dryice', x: 2805, on: 180 }, { type: 'bleach', x: 3070, on: 184 }, { type: 'dryice', x: 3190, on: 144 }, { type: 'dryice', x: 3610, on: FLOOR },
+    ],
+    hints: [{ id: 'p10', x: 70 }, { id: 'boxes', x: 250 }, { id: 'loot', x: 420 }],
+    arena: { x0: 3760, trig: 3830, homeX: 4190, dropX: 3850 } },
 ];
 // The campaigns share LEVELS. camp is the active one; its levels array is absolute indices into LEVELS.
 // skin picks the kit art and names ('lab' or 'office'), card the word on the between-level card, final the campaign report head,
@@ -1484,6 +1600,10 @@ const CAMPAIGNS = [
     pdLines: PD_LINES_SWAG, grades: CONF_GRADES, fullLab: 'WHOLE LAB AT THE BAR',
     skin: 'swag', card: 'SESSION', final: 'FINAL SESSION REPORT', over: 'ABSTRACT WITHDRAWN', tag: 'CONF', cleared: 'PAPER RETRACTED',
     bands: [[8, 'AUDITORIUM', '#3a2440'], [7, 'CONVENTION CENTER', '#5a4a3a'], [6, 'AIRPORT', '#3a4a5a']] },
+  { id: 'move', title: 'THE LAB MOVE', levels: [9], save: 'cb-move', ranks: MOVE_RANKS, sub: 'LAB: MOVED',
+    report: 'MOVE REPORT', best: 'cb-move-best', fast: 'cb-move-fast', doneKey: 'cb-move-done',
+    skin: 'lab', card: 'MOVE', final: 'FINAL MOVE REPORT', over: 'SAMPLES THAWED', tag: 'MOVE', cleared: 'LAB MOVED',
+    bands: [[9, 'OLD LAB  >  FREIGHT LIFT  >  FLOOR 9', '#4a4038']] },
 ];
 let camp = CAMPAIGNS[0];
 const campOf = n => CAMPAIGNS.find(c => c.levels.includes(n)) || CAMPAIGNS[0];
@@ -1511,7 +1631,7 @@ function withDrawers(plats) {
   }
   return out;
 }
-const solid = pl => (!pl.drawer || pl.open >= 0.8) && laneLive(pl);
+const solid = pl => (!pl.drawer || pl.open >= 0.8) && !pl.broken && laneLive(pl);
 // Points the table globals at level n. Touches no runtime state.
 function loadLevel(n) {
   L = LEVELS[n]; levelN = n;
@@ -1755,6 +1875,17 @@ function buildTxt() {
     mic:     'FEEDBACK: THE MIC SENDS A SQUEAL ALONG THE FLOOR BOTH WAYS. JUMP IT.',
     qa:      'Q&A: HE DUCKS. RIDE A COMMENT BUBBLE AND ASK FROM UP THERE.',
     spot:    'SPOTLIGHT: ON CAMERA, THE AUDIENCE FILMS AND TWEETS AT YOU. STAY IN THE DARK.',
+    boxes:   'TOO TALL? SHOOT A BOX STACK. EACH HIT KNOCKS A BOX OUT TO STAND ON.',
+    loot:    'LOOT BOX: SHOOT THE ? BOXES OPEN. MOSTLY SUPPLIES. MOSTLY.',
+    tapegun: 'TAPE GUN: IT ZIPS TAPE ALONG THE FLOOR. JUMP IT, OR JUMP TWICE TO GET FREE.',
+    mover:   'MOVER: WHEN HE SHOUTS, HE CHARGES. GET OFF THE FLOOR.',
+    peanut:  'PACKING PEANUTS: ONE HIT EACH. THEY DRIFT IN ON YOU.',
+    lift:    'FREIGHT ELEVATOR: HOLD THE CAR TO FLOOR 9. WATCH THE ROOF HATCH.',
+    paint:   'WET PAINT SLOWS YOU DOWN. GO OVER IT ON THE SCAFFOLDING.',
+    cooler:  'DRY-ICE COOLER: IT MELTS. GRAB DRY ICE BEFORE THE SAMPLES THAW.',
+    frost:   'FROST BREATH: IT AIMS AT YOUR HEIGHT. CHANGE LEVEL WHEN THE DOOR CRACKS OPEN. THE OPEN DOOR TAKES DOUBLE DAMAGE.',
+    tubes:   'MYSTERY TUBES: GREEN ONES HEAL. SHOOT THE RED ONES BEFORE THEY LAND.',
+    flood:   'THE COMPRESSOR GURGLES, THEN THE FLOOR FLOODS. GET UP HIGH.',
   };
 }
 // After any change to binds. Whatever is physically held is let go, so no key sticks to an action it has left.
@@ -1943,7 +2074,7 @@ let wantPause = false;           // a pause asked for in the death beat, served 
 let hint = { str: '', t: 0, q: [] };   // the hint pill on screen and the ones waiting behind it
 let hud = { shake: null };       // shake: { id, t } jitters a weapon slot after a refused select
 let results = null;              // tally shown on the results screen, see finishLevel
-let menuSel = 0;                // highlighted title row: 0 new, 1 continue, 2 resubmission, 3 controls, 4 scooped
+let menuSel = 0;                // highlighted title row: 0 new, 1 continue, 2 resubmission, 3 controls, 4 scooped, 5 the lab move
 let pauseSel = 0;                // highlighted pause button, an index into PAUSE_BTN
 // The controls screen: sel is the row (actions, then reset, then back), col the key or its alternate,
 // wait is true while the next key pressed becomes the binding, from is the state to go back to.
@@ -2073,6 +2204,7 @@ function initLevel(n) {
   ITEMS.forEach((it, i) => pickups.push({ type: it.type, x: it.x, y: (it.on ?? FLOOR) - 7, landed: true, life: Infinity, item: i }));
   for (const pl of PLATS) if (pl.drawer) { pl.open = 0; pl.opening = false; }
   initScooped();
+  initMove();
 }
 function initGame() { camp = CAMPAIGNS[0]; initRun(0); initLevel(0); }
 function newGame() { camp = CAMPAIGNS[0]; initRun(0); startLevel(0); }
@@ -2272,9 +2404,9 @@ function press(code, x, y, m = 0) {
 }
 // Q is the quit shortcut of the pause screen as long as no other action took the key.
 const quitKeyFree = () => !KEYMAP.KeyQ && (!KEYACT.KeyQ || KEYACT.KeyQ === 'prev');
-// The title menu: new game, continue (breach save), resubmission (always), controls.
-const titleRows = () => CAMPAIGNS[0].rec.prog >= 2 ? [0, 1, 2, 4, 3] : [0, 2, 4, 3];
-const MENU_CAMP = { 2: 1, 4: 2 };   // title row -> CAMPAIGNS index
+// The title menu: new game, continue (breach save), the other stages (always), controls.
+const titleRows = () => CAMPAIGNS[0].rec.prog >= 2 ? [0, 1, 2, 4, 5, 3] : [0, 2, 4, 5, 3];
+const MENU_CAMP = { 2: 1, 4: 2, 5: 3 };   // title row -> CAMPAIGNS index
 // row i of n on the title: a gap opens before CONTROLS, and before stage 2 when stage 1 has its new game and continue pair.
 // The block sits centred on MENU.mid.
 function menuRow(i, n) {
@@ -2395,6 +2527,7 @@ function respawn() {
   lvl.pd = lvl.pd.map(s => s === 1 ? 2 : s);
   for (const ic of icicles) if (ic.st === 1 || ic.st === 2) { ic.st = 0; ic.y = 14; ic.vy = 0; }
   if (c.supplies) placeSupplies(c);
+  respawnMove();
   // the rig parks again with the health of the phase it had reached, and skips its entrance next time
   const seen = boss.seen;
   const hp0 = boss.dead ? Infinity : boss.hp;
@@ -2514,6 +2647,15 @@ function spawnEnemy(type, x, o = {}) {
   } else if (type === 'hoarder') {
     e = { type, x, y: FLOOR, vy: 0, r: HOARDER.r, hp: HOARDER.hp, dir: o.dir || -1, loot: null, target: null, flash: 0 };
     enemies.push(e);
+  } else if (type === 'tapegun') {
+    e = { type, x, y: FLOOR, vy: 0, r: TAPEGUN.r, hp: TAPEGUN.hp, mode: 'walk', t: rand(0.6, 1.4), dir: o.dir || -1, strips: [], sq: 0, step: 0, flash: 0 };
+    enemies.push(e);
+  } else if (type === 'mover') {
+    e = { type, x, y: FLOOR, vy: 0, r: MOVER.r, hp: MOVER.hp, mode: 'walk', t: rand(0.8, 1.6), dir: o.dir || -1, step: 0, say: '', sayT: 0, flash: 0 };
+    enemies.push(e);
+  } else if (type === 'peanut') {
+    e = { type, x, y: o.y ?? o.base ?? rand(60, 120), r: PEANUT.r, hp: PEANUT.hp, t: 0, seed: rand(0, 6), rot: 0, flash: 0 };
+    enemies.push(e);
   } else if (type === 'flapper') {
     const base = o.base ?? rand(55, 85);
     e = { type, x, y: base, base, vx: (o.dir || -1) * FLAPPER.cruise, home: o.enc ? null : o.home ?? x, r: FLAPPER.r, hp: FLAPPER.hp,
@@ -2584,7 +2726,8 @@ const centre = e => e.type === 'blob' ? { x: e.x, y: e.y - e.r } : e.type === 'r
   : e.type === 'passenger' ? { x: e.x, y: e.y - 14 } : e.type === 'vendor' ? { x: e.x, y: e.y - 20 }
   : e.type === 'hoarder' ? { x: e.x, y: e.y - 14 } : e.type === 'waiter' ? { x: e.x, y: e.y - 20 }
   : e.type === 'cable' ? { x: e.x, y: e.y - 5 } : e.type === 'mic' ? { x: e.x, y: e.y - 24 }
-  : e.type === 'tweeter' ? { x: e.x, y: e.y - 16 } : { x: e.x, y: e.y };
+  : e.type === 'tweeter' ? { x: e.x, y: e.y - 16 } : e.type === 'tapegun' ? { x: e.x, y: e.y - 12 }
+  : e.type === 'mover' ? { x: e.x + (e.dir || 1) * 4, y: e.y - 16 } : { x: e.x, y: e.y };
 // true when a thing spanning [x, x + w] is on or near the screen
 const vis = (x, w = 0) => x + w > camX - 40 && x < camX + W + 40;
 
@@ -2651,6 +2794,9 @@ const ENEMY = {
   cable: { col: '#2a2a34', n: 10, score: 'cable', upd: updateCable, col2: '#ffe066', say: 'UNPLUGGED', sayCol: '#ffe066' },
   mic: { col: '#8a90a0', n: 12, score: 'mic', upd: updateMic, col2: '#ffe066', say: 'MIC DROP', sayCol: '#ffe066' },
   tweeter: { col: '#5ae6ff', n: 10, score: 'tweeter', upd: updateTweeter, col2: '#ffffff', say: 'LOGGED OFF', sayCol: '#5ae6ff' },
+  tapegun: { col: '#e0283c', n: 12, score: 'tapegun', upd: updateTapegun, col2: '#c9954a', say: 'TAPED OUT', sayCol: '#c9954a' },
+  mover: { col: '#3a5a8a', n: 14, score: 'mover', upd: updateMover, col2: '#c9a06a', say: 'ON BREAK', sayCol: '#ffe066' },
+  peanut: { col: '#fff6e8', n: 5, score: 'peanut', upd: updatePeanut },
 };
 // split is false when the kill is a clean up (a pit, a boss phase break): no children, no loot.
 function killEnemy(e, split = true) {
@@ -2798,7 +2944,7 @@ function updatePlayer(dt) {
   const move = live ? (keys.right ? 1 : 0) - (keys.left ? 1 : 0) : 0;
   p.slowT = Math.max(0, p.slowT - dt);
   const crowd = p.onGround && !p.onPlat && inCrowd(p.x);
-  const speed = (p.slowT > 0 ? RUN * 0.5 : RUN) * (crowd ? CROWD.slow : 1);
+  const speed = (p.slowT > 0 ? RUN * 0.5 : RUN) * (crowd ? CROWD.slow : 1) * (wetPaint() ? PAINT.slow : 1);
   if (crowd && move && Math.random() < dt * 0.6) floater(p.x, p.y - 36, ['EXCUSE ME', 'SORRY', 'PARDON', 'COMING THROUGH'][Math.floor(rand(0, 4))], '#c9d4f5');
   if (crowd) hintFire('crowd');
   p.vx = move * speed;
@@ -2943,6 +3089,7 @@ function updateLevel(dt) {
   updateEncounter(dt);
   updateHazards(dt);
   updateScooped(dt);
+  updateMove(dt);
 
   POSTDOCS.forEach((d, i) => {
     const st = lvl.pd[i], r = lvl.pdr[i];
@@ -3031,7 +3178,7 @@ const entryX = left => left ? camX - ENC.side : camX + W + ENC.side;
 // The side a lock spawn comes in from. A floor walker whose entry is over a pit would drop out of the fight unseen,
 // so it comes in from the other side instead.
 function entryLeft(sp) {
-  const left = sp.from === 'L', flier = sp.type === 'puff' || sp.type === 'pigeon' || sp.type === 'redtape' || sp.type === 'comment' || sp.type === 'pointer' || sp.type === 'footnote' || sp.type === 'pvalue';
+  const left = sp.from === 'L', flier = sp.type === 'puff' || sp.type === 'pigeon' || sp.type === 'redtape' || sp.type === 'comment' || sp.type === 'pointer' || sp.type === 'footnote' || sp.type === 'pvalue' || sp.type === 'peanut';
   const pit = x => PITS.some(q => x > q.x - 2 && x < q.x + q.w + 2);
   return !flier && pit(entryX(left)) && !pit(entryX(!left)) ? !left : left;
 }
@@ -5566,6 +5713,650 @@ const RETRACTED = {
   done: finishLevel,
 };
 
+// ---------- THE LAB MOVE: shared systems ----------
+// Box stacks are cabinets with look 'boxes': each hit knocks the next box out on its side to stand on (see withDrawers).
+// Loot boxes are small plats (look 'loot') that break when shot and roll the LOOT table: supplies, junk, or a surprise.
+// The freight elevator is a scroll lock on the car (an encounter with ride: true). While it runs the shaft scrolls past
+// behind the cage, boxes fall through the roof hatch and Jabroni talks on the intercom.
+// In the new building wet paint slows her on the floor, and the dry-ice cooler drains until the boss gate shower.
+const LOOT_H = 14;                       // loot box height: its plat y is the lid
+const LOOT = [['p20', 14], ['p200', 9], ['ethanol', 8], ['multi', 6], ['ppe', 9], ['bleach', 7], ['gtc', 7], ['p1000', 3],
+  ['dryice', 18], ['peanuts', 14], ['misc', 9]];   // dry ice only rolls in the new building, peanuts only from a real box
+const MISC_STRS = ['MISC', 'OLD CABLES', '27 EMPTY TIP BOXES', 'A 1987 THESIS', 'ONE GLOVE', 'MORE TAPE', 'A STAPLER FROM 1994', 'A BROKEN PIPETTE'];
+const BOX_LABELS = ['MISC', 'FRAGILE', 'LAB 4', '-80 RACK 2', 'DO NOT OPEN', 'MISC (2)', 'GLASSWARE?', '1987'];
+const RIDE = { len: 40, floors: 9, gap: 240, drop: 3.4, dropTel: 0.9, dropGrav: 520, sayEvery: 9 };
+const INTERCOM = ['THIS IS JABRONI. MIND MY -80.', 'WHO PRESSED EVERY BUTTON?', 'NO DRY ICE IN THE LIFT. IT IS A SAFETY THING.',
+  'FLOOR 9. MY OFFICE IS THE BIG ONE.', 'IS THAT TAPE ON MY CENTRIFUGE?'];
+const PAINT = { slow: 0.55 };
+const COOLER = { life: 45, ice: 0.4, tick: 2.5, grace: 1.0 };   // life: seconds from full to empty
+const TAPEGUN = { hp: 4, r: 8, walk: 34, telT: 0.6, cd: 2.6, range: 170, len: 56, stripT: 4.0, zip: 0.3 };
+const MOVER = { hp: 7, r: 11, walk: 26, telT: 0.75, dash: 175, dashT: 0.9, cd: 2.6, range: 200 };
+const PEANUT = { hp: 1, r: 4, home: 40, cap: 9 };
+const MOVER_SAYS = ['LIFT WITH YOUR KNEES!', 'COMING THROUGH!', 'BEEP BEEP!', 'MIND YOUR TOES!'];
+// cool: the cooler, 1 full. prints: wet paint footprints. drops: boxes falling in the lift. ride: { on, t, arrived }.
+let mv = { cool: 1, thawT: 0, prints: [], printT: 0, drops: [], dropT: 0, ride: null, sayT: 0, sayShow: 0, say: '', k: 0, done: false, doorL: 1, doorR: 0 };
+const isMove = () => L.id === 'move';
+const wetAt = x => (L.paint || []).some(z => x > z.x && x < z.x + z.w);
+const wetPaint = () => { const p = player; return isMove() && p.onGround && !p.onPlat && wetAt(p.x); };
+const rideCar = () => ENCOUNTERS.find(e => e.ride);
+const rideU = () => mv.ride ? clamp(mv.ride.t / RIDE.len, 0, 1) : 0;
+const rideFloor = () => 1 + Math.floor(rideU() * (RIDE.floors - 1) + 1e-4);
+const coolerOn = () => isMove() && player.x > (L.coolerX ?? Infinity) && !mv.done;
+function freshRide() {
+  const en = rideCar(), done = !!en && lvl.enc[en.id] === 2;
+  return { on: false, t: done ? RIDE.len : 0, arrived: done };
+}
+function initMove() {
+  for (const pl of PLATS) if (pl.look === 'loot') pl.broken = false;
+  mv = { cool: 1, thawT: COOLER.grace, prints: [], printT: 0, drops: [], dropT: RIDE.drop, ride: freshRide(), sayT: 1.5, sayShow: 0, say: '', k: 0, done: false, doorL: 1, doorR: 0 };
+}
+// A respawn refills the cooler and puts the lift back at the dock unless the ride was finished.
+function respawnMove() {
+  if (!isMove()) return;
+  mv.cool = 1; mv.thawT = COOLER.grace; mv.drops = []; mv.sayShow = 0; mv.sayT = 1.5;
+  mv.ride = freshRide();
+}
+const boxBurst = (x, y) => { burst(x, y, '#c9a06a', 10, 90); burst(x, y, '#fff6e8', 4, 60); tone(200, 90, 0.12, 'square', 0.04); };
+// What comes out of a box. surprise false: no peanuts (a box that fell in the lift). fall: the pickup drops to the floor.
+function lootRoll(x, y, surprise = true, fall = false) {
+  const site = sectionAt(x).id === 'site';
+  const rows = LOOT.map(([t, w]) => [t, t === 'dryice' ? (site ? w : 0) : t === 'peanuts' && !surprise ? 0 : w]);
+  let r = rand(0, rows.reduce((s, q) => s + q[1], 0)), t = rows[rows.length - 1][0];
+  for (const [id, w] of rows) if ((r -= w) < 0) { t = id; break; }
+  score += SCORE.loot;
+  if (t === 'misc') { floater(x, y - 14, MISC_STRS[Math.floor(rand(0, MISC_STRS.length))], '#c9d4f5'); return; }
+  if (t === 'peanuts') {
+    const n = Math.min(3, PEANUT.cap - enemies.filter(e => e.type === 'peanut').length);
+    floater(x, y - 14, n > 0 ? 'SURPRISE!' : 'PACKING PEANUTS', '#ff6b78');
+    tone(600, 200, 0.2, 'sawtooth', 0.04);
+    for (let i = 0; i < n; i++) spawnEnemy('peanut', x + rand(-6, 6), { y: y - 6 - i * 5, enc: !!lock });
+    return;
+  }
+  pickups.push({ type: t, x, y, landed: !fall, life: 12 });
+}
+function updateMove(dt) {
+  if (!isMove()) return;
+  const p = player, live = state === 'play';
+  // wet paint: footprints while she walks in it, and for a moment after
+  if (wetPaint()) { p.wet = 1.6; hintFire('paint'); }
+  else p.wet = Math.max(0, (p.wet || 0) - dt);
+  if (p.wet > 0 && p.onGround && p.vx && (mv.printT -= dt) <= 0) {
+    mv.printT = 0.14;
+    mv.prints.push({ x: p.x - p.facing * 2, y: p.y, k: mv.k++ % 2, life: 7, a: Math.min(1, p.wet) });
+    if (mv.prints.length > 90) mv.prints.shift();
+  }
+  for (const f of mv.prints) f.life -= dt;
+  mv.prints = mv.prints.filter(f => f.life > 0);
+
+  // the dry-ice cooler: drains on a timer through the new building, delivered at the boss gate shower
+  const was = mv.done;
+  mv.done = lvl.cp >= CHECKPOINTS.length - 1;
+  if (mv.done && !was && p.x > L.coolerX) { floater(p.x, p.y - 48, 'COOLER DELIVERED', '#5ae6ff'); sfx.chime(); }
+  if (coolerOn() && live) {
+    hintFire('cooler');
+    const c0 = mv.cool;
+    mv.cool = Math.max(0, mv.cool - dt / COOLER.life);
+    if (c0 > 0.25 && mv.cool <= 0.25) { floater(p.x, p.y - 44, 'DRY ICE LOW', '#ffe066'); tone(900, 600, 0.2, 'square', 0.03); }
+    if (mv.cool > 0) mv.thawT = COOLER.grace;
+    else if ((mv.thawT -= dt) <= 0) {
+      mv.thawT = COOLER.tick;
+      floater(p.x, p.y - 44, 'SAMPLES THAWING!', '#ff6b78');
+      hurtPlayer(p.x);
+    }
+  }
+
+  // the freight elevator
+  const R = mv.ride, en = rideCar(), riding = !!(lock && lock.enc && lock.enc.ride);
+  if (R && en) {
+    if (riding && lock.st === 'fight') {
+      if (!R.on) { R.on = true; floater(p.x, p.y - 48, 'GOING UP', '#ffe066'); tone(120, 240, 1.2, 'sawtooth', 0.04); mv.sayT = 1.5; }
+      R.t = Math.min(RIDE.len, lock.t);
+      hintFire('lift');
+      if ((mv.sayT -= dt) <= 0) { mv.say = INTERCOM[mv.k % INTERCOM.length]; mv.k++; mv.sayT = RIDE.sayEvery; mv.sayShow = SAY_T; sfx.bah(); }
+      // loose boxes fall through the roof hatch
+      if (R.t < RIDE.len - 2 && (mv.dropT -= dt) <= 0) {
+        mv.dropT = RIDE.drop * rand(0.8, 1.2);
+        mv.drops.push({ x: clamp(p.x + rand(-40, 40), en.lockX + 24, en.lockX + W - 24), y: 64, vy: 0, t: RIDE.dropTel });
+        tone(300, 200, 0.2, 'square', 0.02);
+      }
+    } else if (R.on && !riding) {
+      R.on = false;
+      if (lvl.enc[en.id] === 2) { R.arrived = true; R.t = RIDE.len; floater(p.x, p.y - 48, 'DING! FLOOR 9', '#7dff5a'); tone(1320, 1320, 0.35, 'sine', 0.05); }
+      else R.t = 0;
+    }
+    // the car doors: the dock side is open until the ride starts, a side opens while something walks in, floor 9 at the end
+    const warn = left => riding && lock.warns.some(w => w.left === left && w.sp.from !== 'vent');
+    const near = left => riding && enemies.some(e => left ? e.x < en.lockX + 16 : e.x > en.lockX + W - 16);
+    const wantL = !R.on && !R.arrived ? 1 : warn(true) || near(true) ? 1 : 0;
+    const wantR = R.arrived ? 1 : warn(false) || near(false) ? 1 : 0;
+    mv.doorL += clamp(wantL - mv.doorL, -dt * 3, dt * 3);
+    mv.doorR += clamp(wantR - mv.doorR, -dt * 3, dt * 3);
+  }
+  mv.sayShow -= dt;
+  for (const d of mv.drops) {
+    if (d.t > 0) { d.t -= dt; continue; }
+    d.vy += RIDE.dropGrav * dt; d.y += d.vy * dt;
+    if (live && Math.abs(d.x - p.x) < 12 && d.y + 12 > p.y - 24 && d.y < p.y) { hurtPlayer(d.x); d.dead = true; boxBurst(d.x, d.y + 6); }
+    else if (d.y + 12 >= FLOOR) { d.dead = true; boxBurst(d.x, FLOOR - 6); if (Math.random() < 0.35) lootRoll(d.x, FLOOR - 7, false); }
+  }
+  mv.drops = mv.drops.filter(d => !d.dead);
+}
+// A player shot against a loot box or a falling box. True when the shot is used up.
+function bulletVsMove(b) {
+  if (!isMove()) return false;
+  for (const pl of PLATS) {
+    if (pl.look !== 'loot' || pl.broken || b.x < pl.x - 1 || b.x > pl.x + pl.w + 1 || b.y < pl.y - 1 || b.y > pl.y + LOOT_H) continue;
+    pl.broken = true;
+    boxBurst(pl.x + pl.w / 2, pl.y + 6);
+    hintFire('loot');
+    lootRoll(pl.x + pl.w / 2, pl.y + LOOT_H - 7);
+    return true;
+  }
+  for (const d of mv.drops) {
+    if (d.t > 0 || d.dead || Math.abs(b.x - d.x) > 10 || b.y < d.y - 2 || b.y > d.y + 14) continue;
+    d.dead = true; boxBurst(d.x, d.y + 6);
+    if (Math.random() < 0.35) lootRoll(d.x, Math.min(d.y + 6, FLOOR - 7), false, true);
+    return true;
+  }
+  return false;
+}
+function collectDryIce(k) {
+  mv.cool = Math.min(1, mv.cool + COOLER.ice);
+  floater(k.x, k.y - 12, coolerOn() ? 'DRY ICE +' + Math.round(COOLER.ice * 100) + '%' : 'DRY ICE', '#dff1ff');
+}
+
+// ---------- THE LAB MOVE enemies ----------
+// Tape gun: walks up, whirrs, and zips a strip of packing tape along the floor. Standing on it tapes her feet.
+function updateTapegun(e, dt) {
+  const p = player;
+  e.sq *= Math.pow(0.001, dt);
+  for (const s of e.strips) {
+    s.life -= dt; s.grow = Math.min(1, s.grow + dt / TAPEGUN.zip);
+    const len = TAPEGUN.len * s.grow, x0 = s.dir > 0 ? s.x : s.x - len;
+    if (s.life > 0 && state === 'play' && p.onGround && !p.onPlat && p.x > x0 - 3 && p.x < x0 + len + 3) {
+      tanglePlayer('TAPED!'); hintFire('tapegun'); s.life = 0;
+    }
+  }
+  e.strips = e.strips.filter(s => s.life > 0);
+  if (walkerFall(e, dt)) return;
+  e.t -= dt;
+  if (e.mode === 'walk') {
+    faceTo(e, p.x);
+    if (Math.abs(p.x - e.x) > 40 && (!pitAhead(e.x, e.dir) || e.enc)) { e.x += e.dir * TAPEGUN.walk * dt; e.step += dt * 10; }
+    if (e.t <= 0 && Math.abs(p.x - e.x) < TAPEGUN.range && onScreen(e, 6)) { e.mode = 'tel'; e.t = TAPEGUN.telT; tone(500, 1400, TAPEGUN.telT, 'sawtooth', 0.02); }
+  } else if (e.t <= 0) {
+    e.strips.push({ x: e.x + e.dir * 10, dir: e.dir, life: TAPEGUN.stripT, grow: 0 });
+    tone(1800, 300, 0.3, 'sawtooth', 0.03);
+    e.mode = 'walk'; e.t = TAPEGUN.cd; e.sq = 0.3;
+  }
+  if (e.enc) e.x = clamp(e.x, camX + e.r, camX + W - e.r);
+}
+// Mover: a man with a hand truck stacked with boxes. Shouts, then charges.
+function updateMover(e, dt) {
+  const p = player;
+  e.step += dt * (e.mode === 'dash' ? 26 : 8);
+  e.sayT = Math.max(0, (e.sayT || 0) - dt);
+  if (walkerFall(e, dt)) return;
+  e.t -= dt;
+  if (e.mode === 'walk') {
+    faceTo(e, p.x);
+    if (Math.abs(p.x - e.x) > 8 && (!pitAhead(e.x, e.dir) || e.enc)) e.x += e.dir * MOVER.walk * dt;
+    if (e.t <= 0 && Math.abs(p.x - e.x) < MOVER.range && onScreen(e, 6)) {
+      e.mode = 'tel'; e.t = MOVER.telT; e.say = MOVER_SAYS[Math.floor(rand(0, MOVER_SAYS.length))]; e.sayT = 1.2;
+      tone(200, 120, MOVER.telT, 'square', 0.03); hintFire('mover');
+    }
+  } else if (e.mode === 'tel') {
+    if (e.t <= 0) { e.mode = 'dash'; e.t = MOVER.dashT; sfx.toss(); }
+  } else {
+    if (!pitAhead(e.x, e.dir) || e.enc) e.x += e.dir * MOVER.dash * dt;
+    if (Math.random() < 0.5) particles.push({ x: e.x - e.dir * 10, y: FLOOR - 2, vx: -e.dir * rand(20, 50), vy: rand(-20, -5), life: 0.3, max: 0.3, r: 1.3, color: '#8a8ea0' });
+    const edge = e.enc && ((e.dir < 0 && e.x < camX + 16) || (e.dir > 0 && e.x > camX + W - 16));
+    if (e.t <= 0 || edge) { e.mode = 'walk'; e.t = MOVER.cd; }
+  }
+  if (e.enc) e.x = clamp(e.x, camX + e.r, camX + W - e.r);
+}
+// Packing peanut: one hit, drifts in on her in a loose swarm.
+function updatePeanut(e, dt) {
+  const p = player, dx = p.x - e.x, dy = p.y - 14 - e.y, d = Math.hypot(dx, dy) || 1;
+  e.t += dt;
+  e.x += (dx / d * PEANUT.home + Math.sin(e.t * 3 + e.seed) * 16) * dt;
+  e.y += (dy / d * PEANUT.home + Math.cos(e.t * 4 + e.seed) * 14) * dt;
+  e.y = clamp(e.y, 36, FLOOR - 6);
+  e.rot = Math.sin(e.t * 5 + e.seed) * 0.7;
+  if (onScreen(e, 10)) hintFire('peanut');
+}
+function drawTapegun(e) {
+  for (const s of e.strips) {
+    const len = TAPEGUN.len * s.grow, x0 = s.dir > 0 ? s.x : s.x - len;
+    ctx.globalAlpha = clamp(s.life / 0.5, 0, 1);
+    rr(x0, FLOOR - 3, len, 4, 1); paint('#c9954a', INK, 0.8);
+    ctx.beginPath(); for (let x = x0 + 4; x < x0 + len - 3; x += 7) { ctx.moveTo(x, FLOOR - 2.2); ctx.lineTo(x + 3, FLOOR - 0.2); } paint(null, 'rgba(255,255,255,.4)', 0.8);
+    ctx.globalAlpha = 1;
+  }
+  const x = e.x, y = e.y, d = e.dir || 1, sq = e.sq || 0, tel = e.mode === 'tel', bob = Math.abs(Math.sin(e.step)) * 1.5;
+  ctx.save(); ctx.translate(x, y - bob); ctx.scale(d * (1 + sq * 0.3), 1 - sq * 0.3);
+  // pistol grip, frame, the tape roll and the serrated nose
+  ctx.beginPath(); ctx.moveTo(-6, bob); ctx.lineTo(-3, -9); ctx.lineTo(2, -9); ctx.lineTo(-1, bob); ctx.closePath(); paint(hotCol(e, '#e0283c'), INK, 1.2);
+  rr(-9, -14, 22, 6, 2); paint(hotCol(e, '#e0283c'), INK, 1.2);
+  circ(-1, -20, 7.5); paint(hotCol(e, '#c9954a'), INK, 1.3);
+  circ(-1, -20, 3); paint('#3a2a20', INK, 0.9);
+  ctx.beginPath(); ctx.moveTo(13, -14); ctx.lineTo(15, -12.5); ctx.lineTo(13, -11); ctx.lineTo(15, -9.5); paint(null, '#c9d4f5', 1.2);
+  if (tel) { ctx.beginPath(); ctx.moveTo(6, -20); ctx.lineTo(13, -13); paint(null, 'rgba(201,149,74,.9)', 2.4); }
+  ctx.restore();
+  const [lx, ly] = lookAt(x, y - 20);
+  eye(x - 3, y - 21 - bob, 2, lx, ly); eye(x + 1.5, y - 21 - bob, 2, lx, ly);
+  if (tel) text('!', x, y - 34, 9, '#ffe066', 'center', INK);
+}
+function drawMover(e) {
+  const x = e.x, y = e.y, d = e.dir || 1, hit = e.flash > 0, leg = Math.sin(e.step) * 3, tel = e.mode === 'tel';
+  ctx.save(); ctx.translate(x, y); ctx.scale(d, 1);
+  // the hand truck in front, two boxes on its nose plate
+  ctx.beginPath(); ctx.moveTo(2, -30); ctx.lineTo(9, -2); ctx.lineTo(24, -2); paint(null, INK, 2.8); paint(null, '#8a90a0', 1.3);
+  circ(9, -3, 3); paint('#1c1c24', INK, 0.9);
+  rr(10, -15, 14, 13, 1.5); paint(hit ? '#ffffff' : '#c9a06a', INK, 1.1);
+  rr(11, -27, 12, 12, 1.5); paint(hit ? '#ffffff' : '#b98a4a', INK, 1.1);
+  ctx.beginPath(); ctx.moveTo(17, -27); ctx.lineTo(17, -15); paint(null, 'rgba(201,149,74,.9)', 2);
+  text('FRAGILE', 17, -8, 2.6, '#e0283c');
+  // legs, overalls, arms on the handles, a cap
+  rr(-6 + leg * 0.5, -10, 4, 10, 1.4); paint('#2a3a5a', INK, 1);
+  rr(-1 - leg * 0.5, -10, 4, 10, 1.4); paint('#2a3a5a', INK, 1);
+  rr(-8, -26, 13, 17, 3); paint(hit ? '#ffffff' : '#3a5a8a', INK, 1.3);
+  rr(-6, -24, 9, 6, 1); paint('#ffe066', INK, 0.7);
+  ctx.beginPath(); ctx.moveTo(-1, -22); ctx.lineTo(4, -27); paint(null, INK, 2.6); paint(null, '#f0c8a6', 1.4);
+  circ(-2, -32, 6); paint(hit ? '#ffffff' : '#e8b890', INK, 1.2);
+  ctx.beginPath(); ctx.arc(-2, -33, 6.2, Math.PI, 0); ctx.lineTo(6, -33); paint('#e0283c', INK, 1);
+  ctx.restore();
+  const [lx, ly] = lookAt(x, y - 32);
+  eye(x + d * 0.5, y - 32, 1.8, lx, ly);
+  if (tel) { text('!', x, y - 46, 9, '#ffe066', 'center', INK); }
+  if (e.sayT > 0) bubble(e.say, x, y - 50);
+}
+function drawPeanut(e) {
+  ctx.save(); ctx.translate(e.x, e.y); ctx.rotate(e.rot || 0);
+  ctx.beginPath(); ctx.ellipse(-2.4, 0, 3.4, 2.9, 0.3, 0, TAU); paint(hotCol(e, '#fff6e8'), INK, 1.1);
+  ctx.beginPath(); ctx.ellipse(2.4, 0.4, 3.2, 2.7, -0.3, 0, TAU); paint(hotCol(e, '#fff6e8'), INK, 1.1);
+  ctx.beginPath(); ctx.ellipse(0, 0.2, 2.2, 2.2, 0, 0, TAU); paint(hotCol(e, '#fff6e8'), null);
+  ctx.restore();
+  circ(e.x - 1.5, e.y - 0.5, 0.8); paint(INK, null); circ(e.x + 1.5, e.y - 0.5, 0.8); paint(INK, null);
+}
+
+// ---------- THE LAB MOVE drawing ----------
+// Wet paint, footprints, the lift car and the boxes falling into it. Drawn over the platforms, behind the cast.
+function drawMoveBits() {
+  if (!isMove()) return;
+  for (const z of L.paint || []) {
+    if (!vis(z.x, z.w)) continue;
+    rr(z.x, FLOOR - 1.5, z.w, 5, 2); paint(vgrad(FLOOR - 1.5, FLOOR + 3.5, '#bfeccc', '#7fc8a0'), INK, 0.8);
+    ctx.beginPath(); for (let x = z.x + 10; x < z.x + z.w - 10; x += 22) { ctx.moveTo(x, FLOOR - 0.2); ctx.lineTo(x + 9, FLOOR - 0.2); } paint(null, 'rgba(255,255,255,.7)', 0.8);
+    // an A-frame sign at the near end
+    const sx = z.x - 12;
+    ctx.beginPath(); ctx.moveTo(sx - 7, FLOOR); ctx.lineTo(sx, FLOOR - 20); ctx.lineTo(sx + 7, FLOOR); ctx.closePath(); paint('#ffe066', INK, 1.1);
+    text('WET', sx, FLOOR - 10, 3.6, INK); text('PAINT', sx, FLOOR - 5.5, 3, INK);
+  }
+  for (const f of mv.prints) {
+    ctx.globalAlpha = clamp(f.life / 2, 0, 1) * f.a * 0.85;
+    rr(f.x - 2.2, f.y - 1.2 + f.k, 4.4, 2, 1); paint('#9fdcb8', null);
+  }
+  ctx.globalAlpha = 1;
+  drawCar();
+  for (const d of mv.drops) {
+    if (d.t > 0) { drawReticle(d.x, FLOOR); continue; }
+    rr(d.x - 9, d.y, 18, 12, 1.5); paint(vgrad(d.y, d.y + 12, '#d8aa6a', '#9a6a3a'), INK, 1.2);
+    ctx.beginPath(); ctx.moveTo(d.x, d.y); ctx.lineTo(d.x, d.y + 12); paint(null, 'rgba(201,149,74,.9)', 2.4);
+  }
+}
+// The freight car: a cage of posts and mesh you see the shaft through, a ceiling with the roof hatch,
+// a floor indicator and the intercom, and a bi-parting door at each end (top half up, bottom half down).
+function drawCar() {
+  const en = rideCar();
+  if (!en || !vis(en.lockX, W)) return;
+  const x0 = en.lockX, x1 = x0 + W, R = mv.ride || { on: false, arrived: false };
+  // posts and a top rail
+  for (const px of [x0 + 6, x0 + W / 3, x0 + 2 * W / 3, x1 - 6]) { rr(px - 2, 72, 4, FLOOR - 72, 1); paint('#4a4e5a', INK, 1); }
+  rr(x0, 60, W, 12, 2); paint(vgrad(60, 72, '#6a6e7c', '#2e3240'), INK, 1.4);
+  rr(x0 + W / 2 - 34, 62, 68, 8, 1); paint('#1c1e28', INK, 1);
+  ctx.beginPath(); for (let i = 0; i < 6; i++) { ctx.moveTo(x0 + W / 2 - 30 + i * 12, 63); ctx.lineTo(x0 + W / 2 - 24 + i * 12, 69); } paint(null, 'rgba(255,224,102,.6)', 1);
+  // the floor indicator and the intercom
+  rr(x0 + W / 2 - 28, 76, 56, 15, 3); paint('#14141c', INK, 1.2);
+  const fl = R.on || R.arrived ? rideFloor() : 1;
+  text('FLOOR ' + fl, x0 + W / 2 - 4, 84, 6.5, '#ff9d2e');
+  if (R.on && Math.floor(time * 3) % 2 === 0) { ctx.beginPath(); ctx.moveTo(x0 + W / 2 + 17, 87); ctx.lineTo(x0 + W / 2 + 21, 81); ctx.lineTo(x0 + W / 2 + 25, 87); ctx.closePath(); paint('#ff9d2e', null); }
+  rr(x0 + 70, 78, 16, 12, 2); paint('#3a3e4c', INK, 1);
+  for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(x0 + 73, 81 + i * 3); ctx.lineTo(x0 + 83, 81 + i * 3); paint(null, '#14141c', 1); }
+  if (mv.sayShow > 0) bubble(mv.say, x0 + 120, 108, '#7a1420');
+  text('FREIGHT  ·  2000 KG  ·  NO PASSENGERS WITH DRY ICE', x0 + W / 2, 98, 4, 'rgba(201,212,245,.7)');
+  // the doors at each end
+  const door = (x, o) => {
+    const gap = (FLOOR - 74) * o / 2, mid = (74 + FLOOR) / 2;
+    rr(x - 5, 72, 10, mid - gap - 72, 1); paint(vgrad(72, mid, '#c9a040', '#8a6a2a'), INK, 1.2);
+    rr(x - 5, mid + gap, 10, FLOOR - mid - gap, 1); paint(vgrad(mid, FLOOR, '#8a6a2a', '#5a4418'), INK, 1.2);
+    ctx.beginPath(); for (let y = 78; y < mid - gap - 4; y += 10) { ctx.moveTo(x - 4, y); ctx.lineTo(x + 4, y + 5); } paint(null, 'rgba(16,20,43,.5)', 1.6);
+  };
+  door(x0 + 4, mv.doorL); door(x1 - 4, mv.doorR);
+}
+// Under the shaft scrolling past, the car's back is open mesh. u is the ride progress.
+function drawShaft(x0, x1) {
+  const R = mv.ride, s = rideU() * (RIDE.floors - 1) * RIDE.gap;
+  ctx.fillStyle = '#1a1c24'; ctx.fillRect(x0, -20, x1 - x0, FLOOR + 20);
+  // concrete joints and conduit boxes, scrolling down as the car goes up
+  ctx.beginPath();
+  for (let k = Math.floor((s - 40) / 60); k * 60 - s < FLOOR + 40; k++) {
+    const y = FLOOR - (k * 60 - s);
+    ctx.moveTo(x0, y); ctx.lineTo(x1, y);
+  }
+  paint(null, 'rgba(255,255,255,.05)', 1);
+  for (let k = 0; k < RIDE.floors; k++) {
+    const y = FLOOR + s - k * RIDE.gap;
+    if (y < -40 || y > H + 150) continue;
+    // a landing: the slab and the shut landing doors with their number
+    ctx.fillStyle = '#3a3a40'; ctx.fillRect(x0, y, x1 - x0, 14);
+    ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(x0, y + 14, x1 - x0, 4);
+    rr(x0 + 140, y - 120, 200, 120, 2); paint('#2a2c36', INK, 1.2);
+    ctx.beginPath(); ctx.moveTo(x0 + 240, y - 120); ctx.lineTo(x0 + 240, y); paint(null, INK, 1.2);
+    rr(x0 + 214, y - 142, 52, 16, 2); paint('#ffe066', INK, 1);
+    text('FLOOR ' + (k + 1), x0 + 240, y - 134, 6.5, INK);
+  }
+  // the cables
+  ctx.beginPath(); for (const cx of [x0 + 190, x0 + 196, x0 + 284, x0 + 290]) { ctx.moveTo(cx, -20); ctx.lineTo(cx, 62); } paint(null, '#5a5f70', 1.2);
+  // the cage mesh
+  ctx.save(); ctx.beginPath(); ctx.rect(x0 + 8, 72, x1 - x0 - 16, FLOOR - 72); ctx.clip();
+  ctx.beginPath();
+  for (let x = x0 - FLOOR; x < x1 + FLOOR; x += 12) { ctx.moveTo(x, 72); ctx.lineTo(x + FLOOR, 72 + FLOOR); ctx.moveTo(x, 72 + FLOOR); ctx.lineTo(x + FLOOR, 72); }
+  paint(null, 'rgba(160,166,184,.16)', 1);
+  ctx.restore();
+  if (R && R.on) { ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(x0, -20, x1 - x0, 4 + Math.sin(time * 40) * 2); }
+}
+function drawMoveHud() {
+  if (!isMove() || !coolerOn() || state === 'over') return;
+  const x = 8, y = 36, low = mv.cool < 0.25, blink = low && Math.floor(time * 4) % 2 === 0;
+  rr(x, y, 104, 13, 4); paint('rgba(16,20,43,.75)', INK, 1.1);
+  // the cooler, a little white box with fog coming off it
+  rr(x + 4, y + 3, 11, 7, 1.5); paint('#e8ecf4', INK, 0.8);
+  rr(x + 3, y + 2, 13, 2.5, 1); paint('#4aa3ff', INK, 0.6);
+  text('DRY ICE', x + 32, y + 6.8, 5, blink ? '#ff6b78' : '#dff1ff');
+  rr(x + 48, y + 3.5, 52, 6, 2); paint('rgba(0,0,0,.4)', null);
+  if (mv.cool > 0) { rr(x + 48, y + 3.5, Math.max(2, 52 * mv.cool), 6, 2); paint(low ? '#ff6b78' : vgrad(y + 3, y + 10, '#dff1ff', '#5ae6ff'), null); }
+  rr(x + 48, y + 3.5, 52, 6, 2); paint(null, INK, 0.8);
+}
+
+// ---------- Boss: THE -80 (THAWING) ----------
+// Jabroni's -80 on a pallet jack, with Jabroni riding on top. The open door is the weak spot.
+// Phase 1 frost breath down her row. Phase 2 adds boxes of mystery tubes: green ones land as PPE, red ones hatch cells.
+// Phase 3 the compressor fails and the floor floods in surges.
+const BOSS10 = { hp: 330, p2: 220, p3: 110, breakT: 2.0, introT: 4.2, blobCap: 3,
+  breath: { tel: [0.85, 0.75, 0.7], on: 0.7, rows: [218, 175, 130], hh: 15 },
+  lob: { n: [1, 2, 2] },
+  tubes: { n: [4, 5, 5], good: [2, 2, 1], grav: 520, cap: 4 },
+  flood: { period: 6.4, warn: 1.3, rise: 0.5, hold: 2.3, fall: 0.8, h: 30, low: 4 } };
+const BOSS10_LOOPS = [
+  [['idle', 0.9], ['breath', 1, true], ['lob', 1], ['idle', 0.6], ['breath', 1], ['lob', 1, true]],
+  [['idle', 0.6], ['tubes', 1, true], ['breath', 1], ['tubes', 1], ['lob', 1, true], ['breath', 1]],
+  [['idle', 0.7, true], ['breath', 1], ['tubes', 1], ['idle', 0.5], ['breath', 1, true], ['tubes', 1]],
+];
+const BOSS10_TAUNTS = [
+  ['CLOSE THE DOOR, YOU ANIMAL!', 'DO NOT DEFROST IT!', 'THAT RACK IS LABELED. IN PENCIL.'],
+  ['WHAT IS IN THAT TUBE? NOBODY KNOWS.', 'THAT ONE IS FROM 1987!', 'UNLABELED? THEY ARE ALL UNLABELED!'],
+  ['WHO UNPLUGGED IT?!', 'MY SAMPLES ARE MELTING!', 'SOMEBODY FIND A BUCKET!'],
+];
+const FREEZER_W = 60, FREEZER_H = 118;
+const freezerTop = () => FLOOR - FREEZER_H;
+function makeFreezer(phase = 1) {
+  const hp = [BOSS10.hp, BOSS10.p2, BOSS10.p3][phase - 1];
+  return {
+    active: false, seen: false, dead: false, wreck: false, x: ARENA.homeX, dir: -1,
+    hp, lag: hp, lagT: 0, hitT: 0, phase, mode: 'wait', t: 0, step: -1, n: 0, sub: 0,
+    flash: 0, say: '', sayT: 0, taunt: 0, open: 0, row: 0, tubes: [], fl: 0, water: 0, plinkT: 0,
+    om: { arm: 0, flinch: 0 }, prof: null, vial: null,
+  };
+}
+function freezerNext() {
+  const b = boss, loop = BOSS10_LOOPS[b.phase - 1];
+  b.step = (b.step + 1) % loop.length;
+  const st = loop[b.step];
+  b.mode = st[0]; b.n = st[1] || 1; b.t = 0; b.sub = 0;
+  if (st[2]) { const T = BOSS10_TAUNTS[b.phase - 1]; bossSay(T[b.taunt++ % T.length]); }
+  if (b.mode === 'breath') { b.row = player.tier; tone(160, 90, BOSS10.breath.tel[b.phase - 1], 'sawtooth', 0.03); hintFire('frost'); }
+  if (b.mode === 'tubes') hintFire('tubes');
+}
+function freezerBreak() {
+  const last = boss.phase === 2;
+  boss.tubes = [];
+  bossBreak(last ? 'THE COMPRESSOR! NO, NO, NO!' : 'THE RACKS ARE SLIDING!', last && player.ppe < ppeMax ? 'ppe' : 'ethanol');
+}
+function freezerDown() { boss.tubes = []; bossDown('FINE. THROW IT ALL OUT. KEEP THE 1987 BOX.'); }
+// the cabinet, and Jabroni standing on its lid
+const inFreezer = (x, y, r = 0) => x > boss.x - FREEZER_W / 2 - r && x < boss.x + FREEZER_W / 2 + r && y > freezerTop() - r && y < FLOOR;
+const inJabroni = (x, y, r = 0) => Math.abs(x - boss.x) < 12 + r && y > freezerTop() - 48 - r && y <= freezerTop();
+const inFreezerBox = (x, y, r = 0) => inFreezer(x, y, r) || inJabroni(x, y, r);
+// the open door: the left third of the cabinet face while it is swung out
+const inDoor = (x, y) => boss.open > 0.5 && x < boss.x - FREEZER_W / 2 + 22 && y > freezerTop() + 24 && y < FLOOR - 12;
+function blastFreezer(x, y, r) {
+  const b = boss;
+  if (!b.active || !inFreezerBox(x, y, r) || b.mode === 'intro' || b.mode === 'break' || b.mode === 'dead') return false;
+  bossDamage(BOMB.bossDmg); b.flash = 0.06; return true;
+}
+function bulletVsFreezer(s) {
+  const b = boss;
+  if (!b.active) return false;
+  // mystery tubes in the air can be shot: a red one never lands, a green one is wasted
+  for (const t of b.tubes) {
+    if (t.dead || Math.hypot(s.x - t.x, s.y - t.y) > 7) continue;
+    t.dead = true;
+    burst(t.x, t.y, t.good ? '#7dff5a' : '#ff6b78', 8, 80); sfx.glass();
+    if (t.good) floater(t.x, t.y - 10, 'WASTED', '#ffe066');
+    else { score += SCORE.loot; floater(t.x, t.y - 10, 'DISPOSED', '#7dff5a'); }
+    return true;
+  }
+  if (!inFreezerBox(s.x, s.y)) return false;
+  if (b.mode === 'intro' || b.mode === 'break' || b.mode === 'dead') return true;
+  const crit = inDoor(s.x, s.y);
+  bossDamage(s.dmg * (crit ? 2 : 1));
+  if (inJabroni(s.x, s.y)) { b.om.flinch = 0.3; if (b.sayT <= 0 && Math.random() < 1 / 5) bossSay(['BAH!', 'MY HIP!', 'NOT THE COAT!'][Math.floor(rand(0, 3))], 0.6); }
+  bossHitFx(s, crit, ['SHUT THAT DOOR!', 'MY SAMPLES!', 'YOU ARE LETTING THE COLD OUT!']);
+  return true;
+}
+function launchTubes() {
+  const b = boss, C = BOSS10.tubes, ph = b.phase - 1, n = C.n[ph];
+  const sx = b.x - 6, sy = freezerTop() - 6;
+  const kinds = shuffle(Array.from({ length: n }, (_, i) => i < C.good[ph]));
+  kinds.forEach((good, i) => {
+    const tx = clamp(player.x + (i - (n - 1) / 2) * 34 + rand(-10, 10), ARENA.x0 + 16, b.x - 50), T = rand(0.9, 1.25);
+    b.tubes.push({ x: sx, y: sy, vx: (tx - sx) / T, vy: (FLOOR - 6 - sy - 0.5 * C.grav * T * T) / T, good, rot: rand(0, 6), dead: false });
+  });
+  boxBurst(sx, sy); floater(sx, sy - 14, 'MYSTERY TUBES', '#ffe066');
+}
+function updateTubes(dt) {
+  const b = boss, p = player, C = BOSS10.tubes, px = p.x, py = p.y - 11;
+  for (const t of b.tubes) {
+    if (t.dead) continue;
+    const y0 = t.y;
+    t.vy += C.grav * dt; t.x += t.vx * dt; t.y += t.vy * dt; t.rot += dt * 9;
+    if (state === 'play' && Math.abs(t.x - px) < 7 && Math.abs(t.y - py) < 12) {
+      t.dead = true;
+      if (t.good) { collect({ type: 'ppe', x: t.x, y: t.y, life: 1 }); floater(t.x, t.y - 22, 'CAUGHT IT', '#7dff5a'); }
+      else { hurtPlayer(t.x); burst(t.x, t.y, '#ff6b78', 8, 80); sfx.glass(); }
+      continue;
+    }
+    // lands on the first platform top it falls through, or the floor
+    let land = t.y >= FLOOR - 4 ? FLOOR : null;
+    if (land == null && t.vy > 0) for (const pl of PLATS) if (solid(pl) && y0 <= pl.y && t.y >= pl.y && t.x > pl.x && t.x < pl.x + pl.w) { land = pl.y; break; }
+    if (land == null) continue;
+    t.dead = true;
+    sfx.glass(); burst(t.x, land - 3, t.good ? '#7dff5a' : '#ff6b78', 6, 60);
+    if (t.good) { pickups.push({ type: 'ppe', x: t.x, y: land - 7, landed: true, life: 7 }); floater(t.x, land - 18, 'GREEN: PPE', '#7dff5a'); }
+    else if (enemies.length < C.cap) { spawnBlob(t.x, land - 4, 1, 0, -120).enc = true; floater(t.x, land - 18, 'RED: ALIVE', '#ff6b78'); }
+  }
+  b.tubes = b.tubes.filter(t => !t.dead);
+}
+// The compressor surges: a gurgle, then ice water over the arena floor for a while. Only phase 3.
+function floodLevel(b) {
+  const F = BOSS10.flood, c = b.fl % F.period, up = F.warn + F.rise, hold = up + F.hold, down = hold + F.fall;
+  if (c < F.warn) return F.low;
+  if (c < up) return F.low + (F.h - F.low) * (c - F.warn) / F.rise;
+  if (c < hold) return F.h;
+  if (c < down) return F.h - (F.h - F.low) * (c - hold) / F.fall;
+  return F.low;
+}
+function updateFlood(dt) {
+  const b = boss, p = player, F = BOSS10.flood;
+  if (b.phase < 3 || b.mode === 'break') { b.water = Math.max(0, b.water - dt * 20); return; }
+  if (b.mode === 'dead') { b.water = Math.max(0, b.water - dt * 12); return; }
+  const c0 = b.fl % F.period;
+  b.fl += dt;
+  if (b.fl % F.period < c0) { tone(80, 160, F.warn, 'sawtooth', 0.04); floater(b.x - 60, FLOOR - 40, 'GURGLE', '#5ae6ff'); hintFire('flood'); }
+  b.water = floodLevel(b);
+  if (b.water > 10 && state === 'play' && p.y > FLOOR - b.water + 2 && p.inv <= 0) { floater(p.x, p.y - 36, 'ICE WATER!', '#5ae6ff'); hurtPlayer(p.x); }
+}
+function updateFreezer(dt, at) {
+  const b = boss, p = player, C = BOSS10;
+  b.plinkT -= dt;
+  updateTubes(dt);
+  updateFlood(dt);
+  b.open = clamp(b.open + (b.mode === 'breath' ? dt * 4 : -dt * 3), 0, 1);
+  if (b.mode === 'dead') {
+    p.inv = Math.max(p.inv, 0.1);
+    if (at(1.4)) { b.wreck = true; floater(b.x, FLOOR - 140, 'UNPLUGGED', '#7dff5a'); sfx.chime(); }
+    p.x = clamp(p.x, ARENA.x0 + 8, b.x - 40);
+    if (b.t >= 2.8 && state === 'play') startOutro();
+    return;
+  }
+  if (b.mode !== 'intro' && b.mode !== 'break' && bossPhaseCheck()) return;
+  const m = b.mode;
+  if (m === 'intro') {
+    if (at(0.5)) bossSay('THAT IS MY -80. 1987 TO PRESENT.', 1.6);
+    if (at(2.2)) bossSay('NOBODY MOVES IT BUT ME!', 1.4);
+    if (b.t >= C.introT) freezerNext();
+  } else if (m === 'idle') {
+    if (b.t >= b.n) freezerNext();
+  } else if (m === 'breath') {
+    const B = C.breath, tel = B.tel[b.phase - 1];
+    if (at(tel)) { shake = Math.max(shake, 0.12); tone(1200, 300, B.on, 'sawtooth', 0.03); }
+    if (b.t >= tel && b.t < tel + B.on) {
+      const y = B.rows[b.row];
+      if (Math.random() < 0.8) particles.push({ x: rand(ARENA.x0, b.x - 30), y: y + rand(-B.hh, B.hh), vx: -rand(60, 160), vy: rand(-10, 10), life: 0.4, max: 0.4, r: rand(1, 2.2), color: '#dff1ff' });
+      if (state === 'play' && p.inv <= 0 && Math.abs(p.y - 11 - y) < B.hh + 6 && p.x < b.x - 30) { hurtPlayer(b.x); tanglePlayer('FROSTBITE!'); }
+    }
+    if (b.t >= tel + B.on + 0.35) freezerNext();
+  } else if (m === 'lob') {
+    const n = C.lob.n[b.phase - 1];
+    while (b.sub < n && b.t >= 0.4 + b.sub * 0.45) {
+      throwFlask(b.x - 4, freezerTop() - 40, clamp(p.x + rand(-24, 24), ARENA.x0 + 12, b.x - 50), FLOOR);
+      b.om.arm = 1; b.sub++; sfx.toss();
+    }
+    if (b.t >= 0.4 + n * 0.45 + 0.5) freezerNext();
+  } else if (m === 'tubes') {
+    if (at(0.5)) launchTubes();
+    if (b.t >= 1.9) freezerNext();
+  } else if (m === 'break') {
+    if (b.t >= C.breakT) {
+      b.phase++; b.step = -1;
+      if (b.phase === 3) { b.fl = 0; floater(b.x - 40, FLOOR - 150, 'COMPRESSOR FAILURE', '#ff6b78'); tone(400, 60, 0.8, 'sawtooth', 0.06); }
+      freezerNext();
+    }
+  }
+  p.x = clamp(p.x, ARENA.x0 + 8, b.x - 40);
+}
+function drawFreezer(b) {
+  const x = b.x, top = freezerTop(), L0 = x - FREEZER_W / 2, hot = b.flash > 0;
+  // the pallet jack under it, its handle sticking out behind
+  rr(L0 - 6, FLOOR - 9, FREEZER_W + 12, 6, 1.5); paint('#e0283c', INK, 1.2);
+  for (const wx of [L0, L0 + FREEZER_W]) { circ(wx, FLOOR - 2.5, 2.6); paint('#1c1c24', INK, 0.9); }
+  ctx.beginPath(); ctx.moveTo(L0 + FREEZER_W + 4, FLOOR - 8); ctx.lineTo(L0 + FREEZER_W + 18, FLOOR - 50); paint(null, INK, 3); paint(null, '#e0283c', 1.6);
+  // the cabinet
+  rr(L0, top, FREEZER_W, FLOOR - 9 - top, 3); paint(vgrad(top, FLOOR, hot ? '#ffffff' : '#e9eef8', '#aab4d4'), INK, 1.6);
+  frost(L0, top, FREEZER_W);
+  // control panel: the temperature climbs as it takes damage
+  const temp = Math.round(-80 + (1 - b.hp / b.hpMax) * 76);
+  rr(L0 + 8, top + 6, FREEZER_W - 16, 13, 2); paint('#14141c', INK, 1);
+  const warm = temp > -60, blink = warm && Math.floor(time * 4) % 2 === 0;
+  text(temp + '°C', x, top + 12.8, 7, blink ? '#ff6b78' : warm ? '#ffe066' : '#5ae6ff');
+  if (b.phase === 3 && !b.dead) {
+    text('COMPRESSOR FAULT', x, top + 24, 3.6, Math.floor(time * 6) % 2 ? '#ff6b78' : '#7a1420');
+    if (Math.random() < 0.3) particles.push({ x: L0 + FREEZER_W - 8 + rand(-3, 3), y: FLOOR - 16, vx: rand(-40, 40), vy: -rand(40, 90), life: 0.3, max: 0.3, r: 1, color: '#ffe066' });
+  }
+  // compressor grille
+  ctx.beginPath(); for (let i = 0; i < 4; i++) { ctx.moveTo(L0 + FREEZER_W - 18, FLOOR - 26 + i * 4); ctx.lineTo(L0 + FREEZER_W - 4, FLOOR - 26 + i * 4); } paint(null, 'rgba(16,20,43,.5)', 1);
+  // the door, swinging out to the left, with the racks and fog behind it
+  const o = b.open, dy0 = top + 22, dy1 = FLOOR - 12;
+  if (o > 0.02) {
+    rr(L0 + 3, dy0, FREEZER_W - 6, dy1 - dy0, 2); paint('#1c2a44', INK, 1.1);
+    for (let y = dy0 + 10; y < dy1 - 4; y += 16) {
+      rr(L0 + 6, y, FREEZER_W - 12, 3, 1); paint('#8494bd', INK, 0.6);
+      for (let k = 0; k < 4; k++) { rr(L0 + 8 + k * 12, y - 9, 10, 9, 1); paint(['#ff6b78', '#ffe066', '#5ae6ff', '#7dff5a'][(k + y) % 4], INK, 0.6); }
+    }
+    ctx.globalAlpha = 0.5 * o; ctx.fillStyle = '#dff1ff';
+    for (let i = 0; i < 5; i++) { circ(L0 + 6 + i * 11 + Math.sin(time * 3 + i) * 3, dy1 - 6 - (time * 18 + i * 13) % 40, 6); ctx.fill(); }
+    ctx.globalAlpha = 1;
+    const dw = (FREEZER_W - 4) * (1 - o * 0.85);
+    ctx.beginPath(); ctx.moveTo(L0 + 2, dy0 - 2); ctx.lineTo(L0 + 2 - dw * 0.15 * o, dy0 + 4); ctx.lineTo(L0 + 2 - dw * 0.15 * o, dy1 - 4); ctx.lineTo(L0 + 2, dy1 + 2);
+    ctx.lineTo(L0 + 2 - dw, dy1 + 2); ctx.lineTo(L0 + 2 - dw, dy0 - 2); ctx.closePath();
+    paint(vgrad(dy0, dy1, hot ? '#ffffff' : '#f4f7fc', '#c9d4f5'), INK, 1.4);
+  } else {
+    ctx.beginPath(); ctx.moveTo(L0 + 3, dy0); ctx.lineTo(L0 + FREEZER_W - 3, dy0); paint(null, 'rgba(16,20,43,.5)', 1);
+    rr(L0 + FREEZER_W - 9, dy0 + 16, 3.5, 20, 1.2); paint('#6f7ba6', INK, 0.9);
+    rr(L0 + 10, dy0 + 30, 34, 16, 1); paint('#fff6e8', INK, 0.8);
+    text('JABRONI', L0 + 27, dy0 + 35, 4, INK); text('DO NOT TOUCH', L0 + 27, dy0 + 41, 3, '#e0283c');
+  }
+  // Jabroni rides on the lid
+  drawOldMan({ x: x + 4, y: top, scale: 1.6, face: -1, arm: b.om.arm, flinch: b.om.flinch > 0 ? 0.3 : 0, noBubble: true, dazed: b.dead, alpha: 1 });
+  if (b.sayT > 0) bubble(b.say, x - 70, top - 62, '#7a1420');
+}
+function drawFreezerFx(b) {
+  const B = BOSS10.breath, tel = B.tel[b.phase - 1], y = B.rows[b.row], x1 = b.x - FREEZER_W / 2;
+  if (b.mode === 'breath' && b.t < tel && Math.floor(time * 12) % 2) {
+    ctx.setLineDash([4, 5]);
+    ctx.beginPath(); ctx.moveTo(ARENA.x0, y); ctx.lineTo(x1, y); paint(null, 'rgba(191,233,255,.8)', 1.4);
+    ctx.setLineDash([]);
+  } else if (b.mode === 'breath' && b.t < tel + B.on) {
+    ctx.globalAlpha = 0.55 + 0.2 * Math.sin(time * 30);
+    rr(ARENA.x0, y - B.hh, x1 - ARENA.x0, B.hh * 2, B.hh); paint(vgrad(y - B.hh, y + B.hh, '#ffffff', '#7fd0ff'), null);
+    ctx.globalAlpha = 1;
+  }
+  for (const t of b.tubes) {
+    ctx.save(); ctx.translate(t.x, t.y); ctx.rotate(t.rot);
+    rr(-2, -5, 4, 9, 2); paint(t.good ? '#7dff5a' : '#ff6b78', INK, 1);
+    rr(-2.6, -6.5, 5.2, 2.4, 1); paint('#fff6e8', INK, 0.7);
+    ctx.restore();
+  }
+  if (b.water > 0.5) {
+    const top = FLOOR - b.water;
+    ctx.fillStyle = 'rgba(90,170,230,.42)'; ctx.fillRect(ARENA.x0, top, W, b.water);
+    ctx.beginPath(); for (let x = ARENA.x0; x <= ARENA.x0 + W; x += 6) ctx.lineTo(x, top + Math.sin(time * 4 + x * 0.08) * 1.2);
+    paint(null, 'rgba(223,241,255,.8)', 1.2);
+  }
+}
+
+// Level 10 closing: the last box.
+const MOVED = {
+  id: 'MOVED', len: 11.5, skipTo: 10.4,
+  tracks: {
+    nin: [[0, 0], [0.4, 0, 'step'], [2.0, 0.6, 'io'], [11, 0.6]],
+    stamp: [[0, 0], [6.6, 0], [7.3, 1, 'out']],
+    dim: [[0, 0], [10.2, 0], [11.4, 1, 'lin']],
+  },
+  caps: [
+    [0.6, 3.2, null, 'The -80 gives one last shudder and goes quiet.', 'Jabroni sits down on a box marked MISC.'],
+    [3.6, 6.4, null, '"Who labeled these? Nobody labeled any of these."', 'Every box in the building says MISC.'],
+    [7.0, 9.9, null, 'LAB: MOVED.', 'The vial goes into the new -80. Labeled. In pen.'],
+  ],
+  cues: [[0.5, () => sfx.chime()], [3.8, () => sfx.bah()], [7.0, () => { sfx.chime(); shake = 0.3; }]],
+  world(v) {
+    if (v.stamp > 0) {
+      ctx.save();
+      ctx.translate(ARENA.x0 + 190, 84); ctx.rotate(-0.18); ctx.scale(v.stamp, v.stamp);
+      rr(-70, -20, 140, 40, 4); paint('rgba(255,255,255,.2)', '#e0283c', 4);
+      text('MOVED', 0, 1, 24, '#e0283c');
+      ctx.restore();
+    }
+  },
+  pose(v) {
+    const p = player, u = v.nin;
+    p.x = Math.min(cs.x0 + u * 60, ARENA.homeX - 46); p.y = FLOOR; p.facing = 1; p.onGround = true; p.vx = u > 0 && u < 0.6 && p.x < ARENA.homeX - 46 ? RUN : 0;
+    if (p.vx) p.run += STEP * 14;
+  },
+  done: finishLevel,
+};
+
 // ---------- Bosses ----------
 // One row per boss, picked by the level's boss key. bar is the health bar label, name and title the entrance banner,
 // C the tunables (hp, introT, breakT, volley, rows, lunge), marks the health at which phases 2 and 3 start.
@@ -5612,6 +6403,10 @@ const BOSSES = {
              make: makeKeynote, start: null, update: updateKeynote, hit: bulletVsKeynote, blast: blastKeynote, box: (x, y) => inKeynoteBox(x, y) || inLectern(x, y),
              break: keynoteBreak, down: keynoteDown,
              draw: drawKeynote, fx: drawKeynoteFx },
+  freezer: { bar: 'THE -80', name: BOSS_NAME + "'S -80", title: 'THE -80 (THAWING)', C: BOSS10, marks: [BOSS10.p2, BOSS10.p3],
+             make: makeFreezer, start: null, update: updateFreezer, hit: bulletVsFreezer, blast: blastFreezer, box: (x, y) => inFreezerBox(x, y),
+             break: freezerBreak, down: freezerDown,
+             draw: drawFreezer, fx: drawFreezerFx },
 };
 function bossSay(str, t = SAY_T) { boss.say = str; boss.sayT = Math.max(t * 2.2, SAY_T); sfx.bah(); }
 function startBoss() {
@@ -6664,7 +7459,7 @@ const ESCAPE = {
   done: finishLevel,
 };
 // The closing cutscene of each level, by the level's outro key.
-const CUTS = { ESCAPE, CLIMB, ENDING, SUBMITTED, CONCERNS, FUNDED, BOARDED, POSTERED, RETRACTED };
+const CUTS = { ESCAPE, CLIMB, ENDING, SUBMITTED, CONCERNS, FUNDED, BOARDED, POSTERED, RETRACTED, MOVED };
 // Runs the level's closing cutscene. x0, y0, vx0 and px0 are where the ninja, the vial and the professor were.
 function startOutro() {
   const p = player, b = boss;
@@ -6950,7 +7745,7 @@ function bulletVsCabinet(b) {
     d.opening = true;
     tone(330, 140, 0.12, 'square', 0.05); tone(1200, 900, 0.05, 'square', 0.02);
     burst(d.side < 0 ? pl.x - 4 : pl.x + pl.w + 4, d.y + 6, '#c9b88a', 6, 60);
-    if (!pl.dr.some(d => !d.opening)) floater(pl.x + pl.w / 2, pl.y - 12, 'ALL DRAWERS OPEN', '#ffe066');
+    if (!pl.dr.some(d => !d.opening)) floater(pl.x + pl.w / 2, pl.y - 12, pl.look === 'boxes' ? 'ALL BOXES OUT' : 'ALL DRAWERS OPEN', '#ffe066');
     return true;
   }
   return false;
@@ -7045,6 +7840,8 @@ function collect(k) {
     kit[t] = Math.min(INGREDIENT_MAX, kit[t] + 1);
     floater(k.x, k.y - 12, sk()[t], sk().col || PICK_COL[t]);
     if (kit.bleach && kit.gtc) mixBombs(); else hintFire('half');
+  } else if (t === 'dryice') {
+    collectDryIce(k);
   } else if (t === 'bomb') {
     if (kit.bombs < BOMB.max) { kit.bombs++; floater(k.x, k.y - 12, sk().bomb, sk().col || PICK_COL[t]); }
     else full();
@@ -7183,6 +7980,7 @@ function updateWorld(dt) {
       break;
     }
     if (b.life > 0 && !b.gnd && b.y > CROWD.top && inCrowd(b.x)) { b.life = 0; burst(b.x, b.y, '#c9d4f5', 2, 40); if (mis) explode(b.x, b.y); continue; }
+    if (b.life > 0 && bulletVsMove(b)) { b.life = 0; if (mis) explode(b.x, b.y); continue; }
     if (b.life > 0 && bulletVsCabinet(b)) { b.life = 0; if (mis) explode(b.x, b.y); continue; }
     if (b.life > 0 && (BOSSES[boss.kind].hit(b) || bulletVsProps(b))) {
       b.life = 0;
@@ -7302,7 +8100,7 @@ function updateWorld(dt) {
       if (hitPlayer) hurtPlayer(f.x);
       else if (f.ty >= FLOOR && !inPit(f.x) && enemies.length < (boss.active ? BOSSES[boss.kind].C.blobCap ?? BOSS.blobCap : FLASK_BLOB_CAP) && state === 'play') {
         // a grant level's memo unfolds into that level's paperwork instead of a blob
-        if (L.hatch) spawnEnemy(L.hatch, f.x, { enc: !!lock, dir: f.vx > 0 ? 1 : -1, y: L.hatch === 'footnote' ? FLOOR - 40 : undefined, base: rand(60, 90) });
+        if (L.hatch) spawnEnemy(L.hatch, f.x, { enc: !!lock, dir: f.vx > 0 ? 1 : -1, y: L.hatch === 'footnote' ? FLOOR - 40 : L.hatch === 'peanut' ? FLOOR - 12 : undefined, base: rand(60, 90) });
         else spawnBlob(f.x, FLOOR - 4, 1, 0, -120).enc = !!lock;
       }
       if (isGrant() || isSwag()) { burst(f.x, f.y, isSwag() ? '#bfe0ff' : '#fff6e8', 12, 100); tone(900, 300, 0.08, 'sawtooth', 0.03); }
@@ -8214,6 +9012,40 @@ function drawPlat(pl) {
       circ(dx + 7, y + 13, 1.4); paint('#5ae6ff', INK, 0.6);
     }
     frost(x, y, w);
+  } else if (look === 'boxes') {
+    // a stack of moving boxes, too tall to climb. Each hit knocks the next box out on its side as a step.
+    const n = pl.dr ? pl.dr.length + 1 : Math.max(2, Math.round((FLOOR - y) / 26)), bh = (FLOOR - y) / n;
+    for (let i = 0; i < n; i++) {
+      const by = y + i * bh, jx = ((i * 7 + Math.round(x)) % 5) - 2;
+      rr(x + jx, by, w, bh, 1.5); paint(vgrad(by, by + bh, i % 2 ? '#c9955a' : '#b98a4a', '#8a6a3a'), INK, 1.2);
+      ctx.beginPath(); ctx.moveTo(x + jx + w / 2, by); ctx.lineTo(x + jx + w / 2, by + 5); paint(null, 'rgba(201,149,74,.95)', 3);
+      text(BOX_LABELS[(i + Math.round(x / 7)) % BOX_LABELS.length], x + jx + w / 2, by + bh / 2 + 2, 3.6, '#3a2410');
+    }
+    if (pl.dr) {
+      for (const d of pl.dr) {
+        if (d.open <= 0) continue;
+        const ext = DRAWER.w * d.open, h = Math.min(bh - 4, 20), ox = d.side < 0 ? x - ext : x + w;
+        rr(ox, d.y, ext, h, 1.5); paint(vgrad(d.y, d.y + h, '#d8aa6a', '#9a6a3a'), INK, 1.1);
+        ctx.beginPath(); ctx.moveTo(ox + ext / 2, d.y); ctx.lineTo(ox + ext / 2, d.y + h); paint(null, 'rgba(201,149,74,.95)', 2);
+      }
+      // a nudge: the next box to knock out glows on its edge
+      const next = pl.dr.find(d => !d.opening);
+      if (next && Math.sin(time * 5) > 0) { rr(next.side < 0 ? x - 2 : x + w - 6, next.y - 1, 8, Math.min(bh - 2, 22), 2); paint(null, 'rgba(255,224,102,.75)', 1.4); }
+    }
+  } else if (look === 'loot') {
+    // a taped box with a ? sticker: shoot it open
+    if (pl.broken) return;
+    const h = LOOT_H, glow = 0.5 + 0.5 * Math.sin(time * 4 + x);
+    rr(x, y, w, h, 1.5); paint(vgrad(y, y + h, '#d8aa6a', '#9a6a3a'), INK, 1.2);
+    ctx.beginPath(); ctx.moveTo(x + w / 2, y); ctx.lineTo(x + w / 2, y + h); paint(null, 'rgba(201,149,74,.95)', 3);
+    circ(x + w / 2, y + h / 2, 4.2); paint(`rgba(255,224,102,${0.7 + 0.3 * glow})`, INK, 0.9);
+    text('?', x + w / 2, y + h / 2 + 0.5, 6, INK);
+  } else if (look === 'scaffold') {
+    // bare scaffolding: two poles to the floor, cross braces, planks on top
+    for (const bx of [x + 4, x + w - 4]) { ctx.beginPath(); ctx.moveTo(bx, y + 4); ctx.lineTo(bx, FLOOR); paint(null, INK, 3.4); paint(null, '#c9a040', 1.6); }
+    ctx.beginPath(); ctx.moveTo(x + 4, y + 8); ctx.lineTo(x + w - 4, FLOOR - 4); ctx.moveTo(x + w - 4, y + 8); ctx.lineTo(x + 4, FLOOR - 4); paint(null, 'rgba(201,160,64,.55)', 1.2);
+    rr(x, y, w, 6, 1); paint(vgrad(y, y + 6, '#d8b070', '#9a7040'), INK, 1.2);
+    ctx.beginPath(); for (let px = x + 12; px < x + w - 4; px += 12) { ctx.moveTo(px, y + 0.5); ctx.lineTo(px, y + 5.5); } paint(null, 'rgba(16,20,43,.4)', 0.8);
   } else if (look === 'drawer') {
     return;                                  // drawn with its cabinet
   } else if (look === 'cabinet' || look === 'archive') {
@@ -9041,6 +9873,54 @@ const SCENERY = {
     ctx.globalAlpha = 1;
     signPlate('YOUR POSTER TUBE HAS BEEN SENT TO LISBON', Math.max(x0 + 130, 3100), 44, 4.5);
   },
+  pack(x0, x1) {
+    // the old lab half packed: pale ghosts where posters hung, empty shelves, boxes stacked against the wall
+    ctx.globalAlpha = 0.6;
+    farProps(130, 20, (x, k) => {
+      rr(x, 60 + (k % 3) * 8, 34, 44, 1); paint('rgba(255,246,232,.06)', 'rgba(255,246,232,.16)', 1);
+      if (k % 2 === 0) {
+        for (let i = 0; i < 3; i++) {
+          const bx = x + 50 + (i % 2) * 6, by = 190 - i * 20;
+          rr(bx, by, 34, 20, 1.5); paint('#8a6a3a', INK, 1);
+          text(BOX_LABELS[(k + i) % BOX_LABELS.length], bx + 17, by + 10, 3.6, '#fff6e8');
+        }
+      } else { rr(x + 50, 150, 50, 4, 1); paint('#5a5048', INK, 1); rr(x + 50, 120, 50, 4, 1); paint('#5a5048', INK, 1); }
+    });
+    ctx.globalAlpha = 1;
+    signPlate('MOVING DAY  ·  EVERYTHING MUST GO  ·  LABEL YOUR BOXES', 460, 40, 4.5);
+    signPlate('FREIGHT ELEVATOR  ->', 1480, 40, 4.5);
+  },
+  lift(x0, x1) { drawShaft(x0, x1); },
+  site(x0, x1) {
+    // floor 9 of the new building: bare studs, plastic sheeting, work lights on cords, half a wall painted
+    ctx.fillStyle = 'rgba(255,255,255,.16)'; ctx.fillRect(x0, 130, x1 - x0, FLOOR - 130);
+    ctx.beginPath();
+    for (let x = Math.floor(x0 / 40) * 40; x < x1; x += 40) { ctx.moveTo(x, 14); ctx.lineTo(x, 130); }
+    paint(null, 'rgba(150,130,90,.35)', 4);
+    ctx.globalAlpha = 0.7;
+    farProps(170, 30, (x, k) => {
+      ctx.beginPath(); ctx.moveTo(x, 12); ctx.quadraticCurveTo(x + 28 + Math.sin(time + k) * 4, 110, x + 10, 196);
+      ctx.lineTo(x + 70, 196); ctx.quadraticCurveTo(x + 82 + Math.sin(time * 1.3 + k) * 3, 100, x + 64, 12); ctx.closePath();
+      paint('rgba(220,235,245,.12)', 'rgba(220,235,245,.3)', 1);
+      ctx.beginPath(); ctx.moveTo(x + 112, 0); ctx.lineTo(x + 112, 44); paint(null, INK, 1);
+      ctx.fillStyle = 'rgba(255,246,192,.12)'; circ(x + 112, 48, 16); ctx.fill();
+      circ(x + 112, 48, 4); paint('#fff6c0', INK, 1);
+    });
+    ctx.globalAlpha = 1;
+    signPlate('FLOOR 9  ·  NEW LAB  ·  PAINT STILL WET', 2320, 40, 4.5);
+    signPlate('-80 GOES HERE  ->', 3580, 40, 4.5);
+  },
+  boss10(x0, x1) {
+    // the cold room: steel panels, a taped square on the floor where the -80 should stand, an empty socket
+    ctx.fillStyle = 'rgba(220,240,255,.05)';
+    for (let x = Math.floor(x0 / 60) * 60; x < x1; x += 60) ctx.fillRect(x + 2, 20, 56, 190);
+    ctx.setLineDash([5, 4]);
+    rr(ARENA.homeX - 40, FLOOR - 3, 80, 6, 1); paint(null, '#ffe066', 1.4);
+    ctx.setLineDash([]);
+    rr(ARENA.homeX - 74, 170, 12, 16, 2); paint('#e8ecf4', INK, 1);
+    for (const dx of [-71, -66]) { rr(ARENA.homeX + dx, 175, 2, 5, 0.5); paint(INK, null); }
+    signPlate('COLD ROOM 9-04  ·  -80 PARKING ONLY', ARENA.x0 + 150, 40, 4.5);
+  },
   boss7(x0, x1) {
     ctx.fillStyle = 'rgba(200,230,255,.05)';
     for (let x = Math.floor(x0 / 90) * 90; x < x1; x += 90) ctx.fillRect(x, 20, 80, 100);
@@ -9531,6 +10411,7 @@ function drawBackground() {
   drawLaneBelts(); drawSpots();
   for (const pl of PLATS) if (vis(pl.x, pl.w) && laneLive(pl)) drawPlat(pl);
   drawLaneEnds(); drawArches(); drawCrowds(); drawKeynoteBits();
+  drawMoveBits();
   drawHazards();
 }
 
@@ -9636,6 +10517,11 @@ function drawPickup(k) {
       rr(-3.5, -1.2, 7, 4.6, 0.6); paint('#ffe066', INK, 0.7);
       text('GTC', 0, 1.3, 3.5, INK);
     }
+  } else if (k.type === 'dryice') {
+    // a slab of dry ice, smoking
+    ctx.globalAlpha = 0.5; circ(Math.sin(time * 3) * 2, -7 - (time * 6) % 4, 3.5); paint('#ffffff', null); ctx.globalAlpha = 1;
+    rr(-6, -3, 12, 8, 1.5); paint(vgrad(-3, 5, '#ffffff', '#bfe9ff'), INK, 1.2);
+    text('CO2', 0, 1.3, 3.6, '#4aa3ff');
   } else if (k.type === 'bomb') {
     drawTube(0, 0.5, 1.15, 0.25);
   }
@@ -10647,7 +11533,8 @@ const DRAW_ENEMY = { blob: drawBlob, puff: drawPuffer, rod: drawRod, phage: draw
   scorecard: drawScorecard, typo: drawTypo, footnote: drawFootnote, pvalue: drawPvalue,
   carryon: drawCarryon, passenger: drawPassenger, flapper: drawFlapper,
   lanyard: drawLanyard, vendor: drawVendor, hoarder: drawHoarder,
-  waiter: drawWaiter, cable: drawCable, mic: drawMic, tweeter: drawTweeter };
+  waiter: drawWaiter, cable: drawCable, mic: drawMic, tweeter: drawTweeter,
+  tapegun: drawTapegun, mover: drawMover, peanut: drawPeanut };
 
 function render() {
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -10754,6 +11641,7 @@ function render() {
     paint(null, gust === 2 ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.1)', gust === 2 ? 1.5 : 1);
   }
   drawHud();
+  drawMoveHud();
   if (player.confT > 0 && state === 'play') text('KIT CONFISCATED  ' + Math.ceil(player.confT), W / 2, 78, 7, '#ff6b78', 'center', INK);
   if (state === 'pause') {
     const armed = pauseArm > 0;
@@ -11085,7 +11973,7 @@ window.__cb = {
   get done() { return CAMPAIGNS[0].rec.done; },
   get grantDone() { return CAMPAIGNS[1].rec.done; },
   get inter() { return inter; },
-  menu(i) { menuSel = clamp(i | 0, 0, 4); },
+  menu(i) { menuSel = clamp(i | 0, 0, 5); },
   clearSave() {
     menuSel = 0; resetBinds();
     for (const k of [...CAMPAIGNS.flatMap(c => [c.save, c.best, c.fast, c.doneKey]), KEYS_STORE])
@@ -11157,7 +12045,7 @@ window.__cb = {
       // fast forward through the defeat until the level's exit is ready
       BOSSES[boss.kind].down();
       const ready = () => {
-        if (boss.kind === 'review' || boss.kind === 'panel' || boss.kind === 'portal' || boss.kind === 'r2') return boss.wreck;
+        if (boss.kind === 'review' || boss.kind === 'panel' || boss.kind === 'portal' || boss.kind === 'r2' || boss.kind === 'freezer') return boss.wreck;
         return boss.vial && boss.vial.rest;
       };
       for (let i = 0; i < 600 && state === 'play' && !ready(); i++) updateBoss(STEP);

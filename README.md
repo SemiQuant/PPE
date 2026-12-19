@@ -6,11 +6,13 @@ After the breach is contained, **RESUBMISSION** opens a second three-level campa
 
 **SCOOPED** is the third campaign. The grant is funded, the ninja flies to the big meeting, and finds Jabroni giving the keynote on her Cryptobacter data. Three levels: airport security and a gate agent who cancels the flight, a poster session with a man who wants you to walk him through it, and the keynote itself, where the slides fight back and the Q&A comments are solid enough to stand on. The kit is conference swag (free pen, business cards, laser pointer, poster tube, hand sanitizer, tote bag, preprint), and the bomb is hotel coffee plus a danish. New terrain: x-ray arches that confiscate your kit unless you ride a security bin through, baggage carousels, crowds that slow you and soak up low shots, and spotlights that bring out the live-tweeters.
 
+**THE LAB MOVE** is the fourth stage, one level long. Moving day: the ninja packs up the old lab, rides the freight elevator to floor 9 of the new building, and fights Jabroni's -80 freezer, with Jabroni riding on top. Box stacks too tall to climb can be shot into steps, and boxes with a ? sticker are loot boxes: mostly supplies, sometimes packing peanuts. The freight elevator is the game's first vertical ride: the car holds still while the shaft scrolls past, boxes fall through the roof hatch and movers board at every floor. On floor 9 wet paint slows you down and the dry-ice cooler melts on a timer, so grab dry ice before the samples thaw. The boss, THE -80 (THAWING), breathes frost down your row, then flings boxes of mystery tubes (green ones heal, red ones hatch), then the compressor fails and the cold room floods.
+
 ## Play
 
 Open `index.html` in a browser. There is nothing to install and no server needed.
 
-Controls are shown on the title screen and can be remapped under CONTROLS. The title menu lists the campaigns as stages: pick **STAGE 2: RESUBMISSION** or **STAGE 3: SCOOPED** for the other two (always unlocked; each saves its progress separately).
+Controls are shown on the title screen and can be remapped under CONTROLS. The title menu lists the campaigns as stages: pick **STAGE 2: RESUBMISSION**, **STAGE 3: SCOOPED** or **STAGE 4: THE LAB MOVE** for the others (always unlocked; each saves its progress separately).
 
 To save a run, pause and pick **SAVE LINK**. The run (level, last checkpoint, score, lives, ammo) goes into the page URL and the link is copied. Open that link later and the game resumes at that checkpoint, paused.
 
