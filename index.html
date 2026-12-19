@@ -1528,6 +1528,8 @@ const LEVELS = [
       { x: 4060, y: 128, w: 50, look: 'scaffold' },
     ],
     paint: [{ x: 2290, w: 130 }, { x: 2760, w: 150 }, { x: 3300, w: 150 }],
+    // bubble wrap on the floor: it pops
+    wrap: [{ x: 250, w: 72 }, { x: 920, w: 66 }, { x: 1724, w: 72 }, { x: 2186, w: 90 }, { x: 3590, w: 84 }, { x: 3840, w: 60 }],
     // old reagents that spilled while packing: acid on the floor, ether fumes on a timer, LN2 fog from a tipped dewar
     spills: [
       { kind: 'acid', x: 596, w: 38 }, { kind: 'ether', x: 1150, w: 34 }, { kind: 'ln2', x: 1500, dir: -1, ph: 1.5 },
@@ -1899,6 +1901,7 @@ function buildTxt() {
     ether:   'OLD ETHER: WHEN IT BUBBLES, A COLUMN OF FUMES GOES UP. WAIT, OR GO OVER THE TOP.',
     ln2:     'TIPPED LN2 DEWAR: WHEN IT HISSES, FOG ROLLS ALONG THE FLOOR. GET OFF THE FLOOR.',
     scissor: 'SCISSOR LIFT: STAND ON IT AND RIDE IT UP.',
+    wrap:    'BUBBLE WRAP. YOU KNOW WHAT TO DO. LAND ON IT HARD FOR A BIG POP.',
     stall:   'THE LIFT IS STALLED. HOLD ON UNTIL SOMEBODY KICKS IT.',
   };
 }
@@ -5740,7 +5743,7 @@ const MISC_STRS = ['MISC', 'OLD CABLES', '27 EMPTY TIP BOXES', 'A 1987 THESIS', 
 const BOX_LABELS = ['MISC', 'FRAGILE', 'LAB 4', '-80 RACK 2', 'DO NOT OPEN', 'MISC (2)', 'GLASSWARE?', '1987'];
 const RIDE = { len: 40, floors: 9, gap: 240, drop: 3.4, dropTel: 0.9, dropGrav: 520, sayEvery: 9 };
 const INTERCOM = ['THIS IS JABRONI. MIND MY -80.', 'WHO PRESSED EVERY BUTTON?', 'NO DRY ICE IN THE LIFT. IT IS A SAFETY THING.',
-  'FLOOR 9. MY OFFICE IS THE BIG ONE.', 'IS THAT TAPE ON MY CENTRIFUGE?'];
+  'FLOOR 9. MY OFFICE IS THE BIG ONE.', 'IS THAT TAPE ON MY CENTRIFUGE?', 'STOP POPPING THE BUBBLE WRAP. WE REUSE IT.'];
 const PAINT = { slow: 0.55 };
 const COOLER = { life: 45, ice: 0.4, tick: 2.5, grace: 1.0 };   // life: seconds from full to empty
 const TAPEGUN = { hp: 4, r: 8, walk: 34, telT: 0.6, cd: 2.6, range: 170, len: 56, stripT: 4.0, zip: 0.3 };
@@ -5763,6 +5766,7 @@ function freshRide() {
 function initMove() {
   for (const pl of PLATS) if (pl.look === 'loot') pl.broken = false;
   mv = { cool: 1, thawT: COOLER.grace, prints: [], printT: 0, drops: [], dropT: RIDE.drop, ride: freshRide(), sayT: 1.5, sayShow: 0, say: '', k: 0, done: false, doorL: 1, doorR: 0, spills: [] };
+  initWrap();
 }
 // A respawn refills the cooler and puts the lift back at the dock unless the ride was finished.
 function respawnMove() {
@@ -5852,6 +5856,7 @@ function updateMove(dt) {
   mv.sayShow -= dt;
   updateSpills(dt);
   updateLifts();
+  updateWrap();
   for (const d of mv.drops) {
     if (d.t > 0) { d.t -= dt; continue; }
     d.vy += RIDE.dropGrav * dt; d.y += d.vy * dt;
@@ -5868,6 +5873,7 @@ function updateMove(dt) {
 // A player shot against a loot box or a falling box. True when the shot is used up.
 function bulletVsMove(b) {
   if (!isMove()) return false;
+  if (b.y > FLOOR - 7 && popWrap(b.x, 4, true)) return true;
   for (const pl of PLATS) {
     if (pl.look !== 'loot' || pl.broken || b.x < pl.x - 1 || b.x > pl.x + pl.w + 1 || b.y < pl.y - 1 || b.y > pl.y + LOOT_H) continue;
     pl.broken = true;
@@ -6387,6 +6393,52 @@ const MOVED = {
   },
   done: finishLevel,
 };
+
+// ---------- THE LAB MOVE: bubble wrap ----------
+// Sheets of it on the floor. Every bubble pops once: under her feet, under enemies, or under a bullet. A hard landing
+// pops a patch. Pop a whole sheet for a bonus. Nothing else; it is just very satisfying.
+const WRAP = { gap: 6, foot: 5, land: 15, hard: 220, pt: 2, sheet: 150 };
+function initWrap() { mv.wrap = (L.wrap || []).map(z => ({ ...z, b: new Array(Math.floor(z.w / WRAP.gap)).fill(1), left: Math.floor(z.w / WRAP.gap) })); mv.airVy = 0; }
+function popWrap(x, r, mine) {
+  let n = 0;
+  for (const z of mv.wrap || []) {
+    if (x + r < z.x || x - r > z.x + z.w || !z.left) continue;
+    z.b.forEach((on, i) => {
+      const bx = z.x + WRAP.gap * (i + 0.5);
+      if (!on || Math.abs(bx - x) > r) return;
+      z.b[i] = 0; z.left--; n++;
+      burst(bx, FLOOR - 3, '#e8f6ff', 2, 30);
+      if (n < 5) tone(rand(1400, 2400), rand(500, 900), 0.035, 'square', 0.025);
+    });
+    if (n && !z.left && mine) { score += WRAP.sheet; floater(z.x + z.w / 2, FLOOR - 30, 'SHEET POPPED +' + WRAP.sheet, '#7dff5a'); tone(880, 1760, 0.25, 'triangle', 0.05); }
+  }
+  if (mine && n) { score += n * WRAP.pt; hintFire('wrap'); }
+  return n;
+}
+function updateWrap() {
+  if (!mv.wrap || !mv.wrap.length) return;
+  const p = player;
+  if (state === 'play') {
+    if (!p.onGround) mv.airVy = Math.max(mv.airVy, p.vy);
+    else if (!p.onPlat) {
+      if (mv.airVy > WRAP.hard) { const n = popWrap(p.x, WRAP.land, true); if (n > 3) floater(p.x, p.y - 40, 'POP POP POP', '#e8f6ff'); }
+      else popWrap(p.x, WRAP.foot, true);
+    }
+    if (p.onGround) mv.airVy = 0;
+  }
+  for (const e of enemies) if (e.hp > 0 && e.type !== 'peanut' && e.y >= FLOOR - 1) popWrap(e.x, 4, false);
+}
+function drawWrap() {
+  for (const z of mv.wrap || []) {
+    if (!vis(z.x, z.w)) continue;
+    rr(z.x, FLOOR - 5, z.w, 5, 1.5); paint('rgba(220,240,255,.28)', 'rgba(180,210,235,.7)', 0.8);
+    z.b.forEach((on, i) => {
+      const bx = z.x + WRAP.gap * (i + 0.5);
+      if (on) { circ(bx, FLOOR - 3, 2.3); paint('rgba(235,248,255,.55)', 'rgba(150,190,220,.9)', 0.6); circ(bx - 0.8, FLOOR - 3.8, 0.6); paint('#ffffff', null); }
+      else { ctx.beginPath(); ctx.moveTo(bx - 2, FLOOR - 2); ctx.lineTo(bx + 2, FLOOR - 2); paint(null, 'rgba(150,190,220,.7)', 0.8); }
+    });
+  }
+}
 
 // ---------- THE LAB MOVE: spills, lifts and the ride's set pieces ----------
 // Old reagents spilled during the packing. acid eats feet (hers and the movers'), ether puddles send up a column of
@@ -10673,7 +10725,7 @@ function drawBackground() {
   for (const pl of PLATS) if (vis(pl.x, pl.w) && laneLive(pl)) drawPlat(pl);
   drawLaneEnds(); drawArches(); drawCrowds(); drawKeynoteBits();
   drawMoveBits();
-  if (isMove()) drawSpills();
+  if (isMove()) { drawWrap(); drawSpills(); }
   drawHazards();
 }
 
