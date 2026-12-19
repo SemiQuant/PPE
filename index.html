@@ -171,7 +171,7 @@ const LEVEL_KIT = [
 const PICK_COL = { ppe: '#4aa3ff', p20: '#ffe066', p200: '#5ae6ff', p1000: '#4aa3ff', ethanol: '#ffb347', multi: '#a9b4ff',
   abx: '#ff3df0', abxgun: '#ff3df0', bleach: '#f4f7fc', gtc: '#b8742a', bomb: '#d8f24a', dryice: '#dff1ff' };
 const HINT_T = 6.5;              // seconds a hint pill stays up
-const HINT_URGENT = { decon: 1, flush: 1, steam: 1, gust: 1, shield: 1, arch: 1, flood: 1, frost: 1 };   // hints about the spot she is in: these jump the queue
+const HINT_URGENT = { decon: 1, flush: 1, steam: 1, gust: 1, shield: 1, arch: 1, flood: 1, frost: 1, acid: 1, ether: 1, ln2: 1, stall: 1 };   // hints about the spot she is in: these jump the queue
 const INTER_T = 9;               // seconds the card between levels waits before it starts the level by itself
 const HUD_SLOT = { x: 266, y: 4, w: 19, h: 22, step: 20 };   // weapon slots, one per WEAPON_ORDER entry
 const HUD_CLEAR = 33;            // lowest y the top HUD row reaches. Speech bubbles and the hint pill stay below it.
@@ -1518,6 +1518,9 @@ const LEVELS = [
       { x: 3400, y: 216, w: 18, look: 'loot' },                           // arena s1
       { x: 3540, y: 120, w: 46, look: 'boxes', drawers: 3, side: -1 },   // postdoc 3 on top
       { x: 3640, y: 216, w: 18, look: 'loot' },
+      // scissor lifts: ride one over the paint, one up to the postdoc in the packing room
+      { x: 3360, y: 214, w: 46, look: 'scissor', lift: { y1: 116, period: 6 } },
+      { x: 640, y: 214, w: 46, look: 'scissor', lift: { y1: 108, period: 5.4, ph: 2 } },
       // the cold room: somewhere to stand when it floods
       { x: 3810, y: 184, w: 60, look: 'cart' },
       { x: 3910, y: 144, w: 70, look: 'scaffold' },
@@ -1525,6 +1528,12 @@ const LEVELS = [
       { x: 4060, y: 128, w: 50, look: 'scaffold' },
     ],
     paint: [{ x: 2290, w: 130 }, { x: 2760, w: 150 }, { x: 3300, w: 150 }],
+    // old reagents that spilled while packing: acid on the floor, ether fumes on a timer, LN2 fog from a tipped dewar
+    spills: [
+      { kind: 'acid', x: 596, w: 38 }, { kind: 'ether', x: 1150, w: 34 }, { kind: 'ln2', x: 1500, dir: -1, ph: 1.5 },
+      { kind: 'acid', x: 2560, w: 44 }, { kind: 'ln2', x: 2700, dir: 1 }, { kind: 'ether', x: 3104, w: 34, ph: 2 },
+      { kind: 'acid', x: 3460, w: 40 },
+    ],
     pits: [],
     gantries: [
       { x: 120, w: 160, door: 200, label: 'OLD LAB' }, { x: 1040, w: 150, door: 1110 },
@@ -1886,6 +1895,11 @@ function buildTxt() {
     frost:   'FROST BREATH: IT AIMS AT YOUR HEIGHT. CHANGE LEVEL WHEN THE DOOR CRACKS OPEN. THE OPEN DOOR TAKES DOUBLE DAMAGE.',
     tubes:   'MYSTERY TUBES: GREEN ONES HEAL. SHOOT THE RED ONES BEFORE THEY LAND.',
     flood:   'THE COMPRESSOR GURGLES, THEN THE FLOOR FLOODS. GET UP HIGH.',
+    acid:    'SPILLED ACID FROM 1987: IT BURNS FEET. JUMP IT. ENEMIES WALK RIGHT THROUGH IT.',
+    ether:   'OLD ETHER: WHEN IT BUBBLES, A COLUMN OF FUMES GOES UP. WAIT, OR GO OVER THE TOP.',
+    ln2:     'TIPPED LN2 DEWAR: WHEN IT HISSES, FOG ROLLS ALONG THE FLOOR. GET OFF THE FLOOR.',
+    scissor: 'SCISSOR LIFT: STAND ON IT AND RIDE IT UP.',
+    stall:   'THE LIFT IS STALLED. HOLD ON UNTIL SOMEBODY KICKS IT.',
   };
 }
 // After any change to binds. Whatever is physically held is let go, so no key sticks to an action it has left.
@@ -2710,7 +2724,7 @@ function moveBody(b, dt) {
   else if (b.vy > 0 && !(b.drop > 0)) {
     for (const pl of PLATS) {
       if (pl.x > b.x + 40 || pl.x + pl.w < b.x - 40) continue;
-      if (solid(pl) && prev <= pl.y && b.y >= pl.y && b.x > pl.x - 3 && b.x < pl.x + pl.w + 3) {
+      if (solid(pl) && prev <= pl.y + (pl.lift ? 6 : 0) && b.y >= pl.y && b.x > pl.x - 3 && b.x < pl.x + pl.w + 3) {
         b.y = pl.y; b.onPlat = true; b.plat = pl; hit = true; break;
       }
     }
@@ -5740,7 +5754,7 @@ const wetAt = x => (L.paint || []).some(z => x > z.x && x < z.x + z.w);
 const wetPaint = () => { const p = player; return isMove() && p.onGround && !p.onPlat && wetAt(p.x); };
 const rideCar = () => ENCOUNTERS.find(e => e.ride);
 const rideU = () => mv.ride ? clamp(mv.ride.t / RIDE.len, 0, 1) : 0;
-const rideFloor = () => 1 + Math.floor(rideU() * (RIDE.floors - 1) + 1e-4);
+const rideFloor = () => 1 + Math.floor(rideS(mv.ride ? mv.ride.t : 0) + 1e-4);
 const coolerOn = () => isMove() && player.x > (L.coolerX ?? Infinity) && !mv.done;
 function freshRide() {
   const en = rideCar(), done = !!en && lvl.enc[en.id] === 2;
@@ -5748,12 +5762,12 @@ function freshRide() {
 }
 function initMove() {
   for (const pl of PLATS) if (pl.look === 'loot') pl.broken = false;
-  mv = { cool: 1, thawT: COOLER.grace, prints: [], printT: 0, drops: [], dropT: RIDE.drop, ride: freshRide(), sayT: 1.5, sayShow: 0, say: '', k: 0, done: false, doorL: 1, doorR: 0 };
+  mv = { cool: 1, thawT: COOLER.grace, prints: [], printT: 0, drops: [], dropT: RIDE.drop, ride: freshRide(), sayT: 1.5, sayShow: 0, say: '', k: 0, done: false, doorL: 1, doorR: 0, spills: [] };
 }
 // A respawn refills the cooler and puts the lift back at the dock unless the ride was finished.
 function respawnMove() {
   if (!isMove()) return;
-  mv.cool = 1; mv.thawT = COOLER.grace; mv.drops = []; mv.sayShow = 0; mv.sayT = 1.5;
+  mv.cool = 1; mv.thawT = COOLER.grace; mv.drops = []; mv.sayShow = 0; mv.sayT = 1.5; mv.spills = [];
   mv.ride = freshRide();
 }
 const boxBurst = (x, y) => { burst(x, y, '#c9a06a', 10, 90); burst(x, y, '#fff6e8', 4, 60); tone(200, 90, 0.12, 'square', 0.04); };
@@ -5810,11 +5824,14 @@ function updateMove(dt) {
   if (R && en) {
     if (riding && lock.st === 'fight') {
       if (!R.on) { R.on = true; floater(p.x, p.y - 48, 'GOING UP', '#ffe066'); tone(120, 240, 1.2, 'sawtooth', 0.04); mv.sayT = 1.5; }
+      const t0 = R.t;
       R.t = Math.min(RIDE.len, lock.t);
+      rideEvents(t0, R.t);
+      if (rideExpress()) shake = Math.max(shake, 0.06);
       hintFire('lift');
-      if ((mv.sayT -= dt) <= 0) { mv.say = INTERCOM[mv.k % INTERCOM.length]; mv.k++; mv.sayT = RIDE.sayEvery; mv.sayShow = SAY_T; sfx.bah(); }
+      if (!rideStalled() && !rideExpress() && (mv.sayT -= dt) <= 0) { mv.say = INTERCOM[mv.k % INTERCOM.length]; mv.k++; mv.sayT = RIDE.sayEvery; mv.sayShow = SAY_T; sfx.bah(); }
       // loose boxes fall through the roof hatch
-      if (R.t < RIDE.len - 2 && (mv.dropT -= dt) <= 0) {
+      if (R.t < RIDE.len - 2 && !rideDark() && (mv.dropT -= dt) <= 0) {
         mv.dropT = RIDE.drop * rand(0.8, 1.2);
         mv.drops.push({ x: clamp(p.x + rand(-40, 40), en.lockX + 24, en.lockX + W - 24), y: 64, vy: 0, t: RIDE.dropTel });
         tone(300, 200, 0.2, 'square', 0.02);
@@ -5833,11 +5850,18 @@ function updateMove(dt) {
     mv.doorR += clamp(wantR - mv.doorR, -dt * 3, dt * 3);
   }
   mv.sayShow -= dt;
+  updateSpills(dt);
+  updateLifts();
   for (const d of mv.drops) {
     if (d.t > 0) { d.t -= dt; continue; }
     d.vy += RIDE.dropGrav * dt; d.y += d.vy * dt;
     if (live && Math.abs(d.x - p.x) < 12 && d.y + 12 > p.y - 24 && d.y < p.y) { hurtPlayer(d.x); d.dead = true; boxBurst(d.x, d.y + 6); }
-    else if (d.y + 12 >= FLOOR) { d.dead = true; boxBurst(d.x, FLOOR - 6); if (Math.random() < 0.35) lootRoll(d.x, FLOOR - 7, false); }
+    else if (d.y + 12 >= FLOOR) {
+      d.dead = true; boxBurst(d.x, FLOOR - 6);
+      const r = Math.random();
+      if (r < 0.35) lootRoll(d.x, FLOOR - 7, false);
+      else if (r < 0.6) { (mv.spills = mv.spills || []).push({ kind: 'acid', x: d.x - 14, w: 28, tmp: true, life: 6 }); floater(d.x, FLOOR - 20, 'SPILL!', '#d8f24a'); }
+    }
   }
   mv.drops = mv.drops.filter(d => !d.dead);
 }
@@ -6036,7 +6060,7 @@ function drawCar() {
 }
 // Under the shaft scrolling past, the car's back is open mesh. u is the ride progress.
 function drawShaft(x0, x1) {
-  const R = mv.ride, s = rideU() * (RIDE.floors - 1) * RIDE.gap;
+  const R = mv.ride, s = rideS(R ? R.t : 0) * RIDE.gap;
   ctx.fillStyle = '#1a1c24'; ctx.fillRect(x0, -20, x1 - x0, FLOOR + 20);
   // concrete joints and conduit boxes, scrolling down as the car goes up
   ctx.beginPath();
@@ -6051,10 +6075,12 @@ function drawShaft(x0, x1) {
     // a landing: the slab and the shut landing doors with their number
     ctx.fillStyle = '#3a3a40'; ctx.fillRect(x0, y, x1 - x0, 14);
     ctx.fillStyle = 'rgba(0,0,0,.3)'; ctx.fillRect(x0, y + 14, x1 - x0, 4);
-    rr(x0 + 140, y - 120, 200, 120, 2); paint('#2a2c36', INK, 1.2);
-    ctx.beginPath(); ctx.moveTo(x0 + 240, y - 120); ctx.lineTo(x0 + 240, y); paint(null, INK, 1.2);
-    rr(x0 + 214, y - 142, 52, 16, 2); paint('#ffe066', INK, 1);
-    text('FLOOR ' + (k + 1), x0 + 240, y - 134, 6.5, INK);
+    drawFloorScene(k, x0 + 140, y);
+    rr(x0 + 140, y - 120, 200, 120, 2); paint(null, INK, 1.6);
+    ctx.beginPath(); for (let gx = x0 + 150; gx < x0 + 340; gx += 14) { ctx.moveTo(gx, y - 120); ctx.lineTo(gx, y); } paint(null, 'rgba(120,124,140,.35)', 1);
+    text(FLOOR_NAMES[k], x0 + 240, y - 110, 5, '#dfe6f7', 'center', INK);
+    rr(x0 + 214, y + 1, 52, 12, 2); paint('#ffe066', INK, 1);
+    text('FLOOR ' + (k + 1), x0 + 240, y + 7, 6.5, INK);
   }
   // the cables
   ctx.beginPath(); for (const cx of [x0 + 190, x0 + 196, x0 + 284, x0 + 290]) { ctx.moveTo(cx, -20); ctx.lineTo(cx, 62); } paint(null, '#5a5f70', 1.2);
@@ -6065,6 +6091,11 @@ function drawShaft(x0, x1) {
   paint(null, 'rgba(160,166,184,.16)', 1);
   ctx.restore();
   if (R && R.on) { ctx.fillStyle = 'rgba(0,0,0,.12)'; ctx.fillRect(x0, -20, x1 - x0, 4 + Math.sin(time * 40) * 2); }
+  if (rideExpress()) {
+    ctx.beginPath();
+    for (let i = 0; i < 16; i++) { const x = x0 + 14 + (i * 61) % (x1 - x0 - 28), y = (time * 900 + i * 97) % (FLOOR + 80) - 40; ctx.moveTo(x, y); ctx.lineTo(x, y + 30 + (i * 7) % 20); }
+    paint(null, 'rgba(255,255,255,.22)', 1.4);
+  }
 }
 function drawMoveHud() {
   if (!isMove() || !coolerOn() || state === 'over') return;
@@ -6356,6 +6387,226 @@ const MOVED = {
   },
   done: finishLevel,
 };
+
+// ---------- THE LAB MOVE: spills, lifts and the ride's set pieces ----------
+// Old reagents spilled during the packing. acid eats feet (hers and the movers'), ether puddles send up a column of
+// fumes on a timer, a tipped LN2 dewar rolls fog along the floor. Boxes that fall in the lift can spill too (tmp).
+const SPILL = {
+  acid:  { dmg: 1.2, tick: 0.4 },
+  ether: { period: 4.4, warn: 1.1, on: 1.1, top: 140 },   // top: fumes reach up to here, so the scaffold tops are safe
+  ln2:   { period: 5.2, warn: 1.0, on: 1.5, reach: 96, h: 24 },
+};
+const SPILL_LABEL = { acid: 'HCl  1987', ether: 'ETHER  EXP. 1979', ln2: 'LN2' };
+const spillZone = z => z.kind === 'ln2' ? (z.dir > 0 ? [z.x, z.x + SPILL.ln2.reach] : [z.x - SPILL.ln2.reach, z.x]) : [z.x, z.x + z.w];
+function spillPhase(z) {
+  const S = SPILL[z.kind];
+  if (!S.period) return 2;
+  const c = (time + (z.ph || 0)) % S.period;
+  return c >= S.period - S.on ? 2 : c >= S.period - S.on - S.warn ? 1 : 0;
+}
+const allSpills = () => (L.spills || []).concat(mv.spills || []);
+function updateSpills(dt) {
+  const p = player, live = state === 'play';
+  for (const z of allSpills()) {
+    if (z.tmp) z.life -= dt;
+    const [a, b] = spillZone(z);
+    if (b < camX - 60 || a > camX + W + 60) continue;
+    if (Math.abs(p.x - (a + b) / 2) < 150 && !z.tmp) hintFire(z.kind);
+    const inside = p.x > a - 2 && p.x < b + 2, ph = spillPhase(z), S = SPILL[z.kind];
+    if (z.kind !== 'acid') {
+      const prev = z.last ?? ph;
+      if (ph === 1 && prev === 0) tone(z.kind === 'ln2' ? 2400 : 300, z.kind === 'ln2' ? 1800 : 500, S.warn, z.kind === 'ln2' ? 'sawtooth' : 'sine', 0.015);
+      z.last = ph;
+    }
+    if (!live || p.inv > 0) continue;
+    if (z.kind === 'acid' && inside && p.onGround && !p.onPlat) { floater(p.x, p.y - 36, 'CORROSIVE!', '#d8f24a'); hurtPlayer(p.x); }
+    if (z.kind === 'ether' && ph === 2 && inside && p.y - 14 > S.top) { floater(p.x, p.y - 36, 'FUMES!', '#bfe0b0'); hurtPlayer(p.x); }
+    if (z.kind === 'ln2' && ph === 2 && inside && p.y > FLOOR - S.h) { hurtPlayer(p.x); tanglePlayer('FROSTBITE!'); }
+  }
+  // acid eats whatever walks through it
+  for (const z of allSpills()) {
+    if (z.kind !== 'acid') continue;
+    z.t = (z.t || 0) + dt;
+    if (z.t < SPILL.acid.tick) continue;
+    z.t = 0;
+    for (const e of enemies) if (e.hp > 0 && e.type !== 'peanut' && e.y >= FLOOR - 1 && e.x > z.x && e.x < z.x + z.w) {
+      hitEnemy(e, SPILL.acid.dmg, 'hazard');
+      burst(e.x, FLOOR - 2, '#d8f24a', 3, 40);
+    }
+  }
+  mv.spills = (mv.spills || []).filter(z => z.life > 0);
+}
+// Platforms with a lift row ride up and down: the truck's tail lift, scissor lifts. She rides along.
+function updateLifts() {
+  const p = player;
+  for (const pl of PLATS) {
+    if (!pl.lift) continue;
+    if (pl.y0 == null) pl.y0 = pl.y;
+    const c = ((time + (pl.lift.ph || 0)) % pl.lift.period) / pl.lift.period;
+    const u = clamp(0.5 - 0.62 * Math.cos(TAU * c), 0, 1);   // a pause at each end
+    pl.y = pl.y0 + (pl.lift.y1 - pl.y0) * u;
+    if (p.onPlat && p.plat === pl && state === 'play') { p.y = pl.y; hintFire('scissor'); }
+  }
+}
+// The ride, as floors climbed for a time on the lock clock: up to between 4 and 5, a stall with the lights out and a
+// lurch, on to 7, then an express run to 9.
+const RIDE_AT = { stall: 16, dark: 17, lurch: 20.5, light: 23.4, go: 24, express: 32, top: 36 };
+function rideS(t) {
+  const A = RIDE_AT;
+  if (t < A.stall) return 3.5 * t / A.stall;
+  if (t < A.go) { const k = t < A.lurch ? 0 : t < A.lurch + 0.3 ? (t - A.lurch) / 0.3 : t < A.lurch + 2 ? 1 - (t - A.lurch - 0.3) / 1.7 : 0; return 3.5 - 0.22 * k; }
+  if (t < A.express) return 3.5 + 2.5 * (t - A.go) / (A.express - A.go);
+  return 6 + 2 * EASE.io(clamp((t - A.express) / (A.top - A.express), 0, 1));
+}
+const rideNow = () => mv.ride && mv.ride.on ? mv.ride.t : -1;
+const rideStalled = () => { const t = rideNow(); return t >= RIDE_AT.stall && t < RIDE_AT.go; };
+const rideDark = () => { const t = rideNow(); return t >= RIDE_AT.dark && t < RIDE_AT.light; };
+const rideExpress = () => { const t = rideNow(); return t >= RIDE_AT.express && t < RIDE_AT.top; };
+function intercom(str) { mv.say = str; mv.sayShow = SAY_T; mv.sayT = RIDE.sayEvery; sfx.bah(); }
+// The ride's events, fired as the lock clock crosses them.
+function rideEvents(t0, t1) {
+  const A = RIDE_AT, p = player, x = (T) => t0 < T && t1 >= T;
+  if (x(A.stall)) {
+    floater(p.x, p.y - 48, 'STALLED!', '#ff6b78'); shake = Math.max(shake, 0.3);
+    for (let i = 0; i < 6; i++) tone(1400, 1400, 0.06, 'square', 0.03);
+    intercom('WHO PRESSED STOP?!'); hintFire('stall');
+  }
+  if (x(A.dark)) { tone(200, 40, 0.5, 'sawtooth', 0.05); floater(p.x, p.y - 48, 'LIGHTS OUT', '#ffe066'); }
+  if (x(A.lurch)) { shake = 0.5; tone(90, 40, 0.6, 'sawtooth', 0.08); floater(p.x, p.y - 48, 'CLUNK!', '#ffffff'); }
+  if (x(A.light)) { tone(400, 900, 0.3, 'triangle', 0.04); }
+  if (x(A.go)) intercom('THERE. I KICKED IT.');
+  if (x(A.express)) { intercom('EXPRESS TO 9. HOLD ON TO SOMETHING.'); tone(200, 1200, 1.5, 'sawtooth', 0.04); floater(p.x, p.y - 48, 'EXPRESS', '#ff9d2e'); }
+}
+// What you see through each landing as the car goes by.
+const FLOOR_NAMES = ['LOADING DOCK', 'ANIMAL FACILITY', 'SEQUENCING CORE', 'GRANTS OFFICE', 'UNDER CONSTRUCTION', 'SEMINAR ROOM', 'PI OFFICES', 'COLD ROOMS', 'NEW LAB'];
+function drawFloorScene(k, x, y) {
+  const t = y - 120, cx = x + 100;
+  ctx.save(); ctx.beginPath(); ctx.rect(x, t, 200, 120); ctx.clip();
+  ctx.fillStyle = vgrad(t, y, ['#5a4a38', '#4a5a4a', '#3a3a5a', '#5a5448', '#4a4a44', '#4a3a3a', '#4a4038', '#5a6a7a', '#a8a498'][k], '#1c1a20'); ctx.fillRect(x, t, 200, 120);
+  ctx.fillStyle = 'rgba(255,246,200,.08)'; ctx.fillRect(x, t, 200, 12);
+  if (k === 0) {
+    rr(x + 20, t + 20, 100, 40, 2); paint('#3a3a40', INK, 1);
+    for (let i = 0; i < 5; i++) { ctx.beginPath(); ctx.moveTo(x + 20, t + 26 + i * 7); ctx.lineTo(x + 120, t + 26 + i * 7); paint(null, 'rgba(255,255,255,.1)', 1); }
+    for (let i = 0; i < 4; i++) { rr(x + 130 + (i % 2) * 22, y - 20 - Math.floor(i / 2) * 20, 22, 20, 1.5); paint('#b98a4a', INK, 1); }
+  } else if (k === 1) {
+    // racks of mouse cages, and one mouse at the glass
+    for (let r = 0; r < 3; r++) for (let c = 0; c < 5; c++) {
+      rr(x + 14 + c * 36, t + 24 + r * 28, 30, 20, 2); paint('rgba(220,235,245,.5)', INK, 0.8);
+      circ(x + 22 + c * 36 + ((r + c) * 7) % 14, t + 40 + r * 28, 2.4); paint('#f1ede4', INK, 0.5);
+    }
+    text('AUTHORIZED STAFF ONLY', cx, y - 6, 4.5, '#ffe066');
+  } else if (k === 2) {
+    rr(x + 40, t + 30, 120, 70, 4); paint('#e8ecf4', INK, 1.2);
+    rr(x + 52, t + 40, 60, 28, 2); paint('#14243a', INK, 1);
+    text('RUN 99%', x + 82, t + 54, 6, '#7dff5a');
+    circ(x + 140, t + 50, 4); paint(Math.floor(time * 3) % 2 ? '#7dff5a' : '#1f5a2a', INK, 0.8);
+    text('CLOSED FRIDAYS', cx, t + 22, 5, '#ffe066');
+  } else if (k === 3) {
+    rr(x + 30, y - 40, 90, 8, 1); paint('#7a5a40', INK, 1);
+    rr(x + 54, y - 62, 30, 20, 2); paint('#1c2240', INK, 1);
+    circ(x + 100, y - 56, 8); paint('#e8b890', INK, 1);
+    rr(x + 90, y - 48, 20, 16, 3); paint('#3a5a8a', INK, 1);
+    for (let i = 0; i < 6; i++) { rr(x + 140, y - 40 - i * 6, 30, 5, 0.5); paint('#fff6e8', INK, 0.6); }
+    text('FORMS', x + 155, y - 82, 5, '#ffe066');
+    circ(x + 40, t + 24, 8); paint('#fff6e8', INK, 1); ctx.beginPath(); ctx.moveTo(x + 40, t + 24); ctx.lineTo(x + 40, t + 19); ctx.moveTo(x + 40, t + 24); ctx.lineTo(x + 44, t + 24); paint(null, INK, 1);
+  } else if (k === 4) {
+    ctx.beginPath(); ctx.moveTo(x + 30, y); ctx.lineTo(x + 50, t + 20); ctx.moveTo(x + 50, y); ctx.lineTo(x + 70, t + 20);
+    for (let i = 1; i < 6; i++) { ctx.moveTo(x + 30 + i * 3.3, y - i * 16.6); ctx.lineTo(x + 50 + i * 3.3, y - i * 16.6); }
+    paint(null, '#c9a040', 2);
+    for (const yy of [t + 50, t + 70]) { rr(x, yy, 200, 6, 0); paint('#ffe066', null); ctx.beginPath(); for (let i = 0; i < 200; i += 12) { ctx.moveTo(x + i, yy + 6); ctx.lineTo(x + i + 6, yy); } paint(null, INK, 2.5); }
+    text('DO NOT ENTER', cx + 30, t + 94, 6, '#ff6b78');
+  } else if (k === 5) {
+    rr(x + 50, t + 16, 100, 52, 2); paint('#f4f0e4', INK, 1);
+    text('LUNCH PROVIDED', cx, t + 38, 7, '#3a2a28'); text('(seminar to follow)', cx, t + 50, 4.5, '#8a90a0');
+    for (let r = 0; r < 2; r++) for (let c = 0; c < 6; c++) { rr(x + 14 + c * 30, y - 26 + r * 12, 18, 10, 2); paint('#5a3a3a', INK, 0.8); }
+    rr(x + 160, y - 34, 30, 6, 1); paint('#e8b060', INK, 0.8);
+  } else if (k === 6) {
+    for (let i = 0; i < 3; i++) {
+      rr(x + 16 + i * 62, t + 30, 40, 90, 2); paint('#7a5a40', INK, 1);
+      rr(x + 20 + i * 62, t + 36, 32, 9, 1); paint('#fff6e8', INK, 0.7);
+      text(['A. CHEN', 'JABRONI', 'R. NWOSU'][i], x + 36 + i * 62, t + 41, 3.6, INK);
+    }
+    text('(EMERITUS)', x + 98, t + 52, 3.4, '#ffe066');
+    ctx.beginPath(); ctx.ellipse(x + 190, y - 30, 8, 18, 0, 0, TAU); paint('#3a7a3a', INK, 1);
+  } else if (k === 7) {
+    for (let i = 0; i < 2; i++) {
+      rr(x + 20 + i * 90, t + 24, 70, 96, 3); paint(vgrad(t + 24, y, '#c9d4f5', '#8494bd'), INK, 1.2);
+      rr(x + 70 + i * 90, t + 64, 6, 22, 2); paint('#5a5f70', INK, 0.8);
+      text(['4°C', '-20°C'][i], x + 45 + i * 90, t + 40, 7, '#14243a');
+    }
+    frost(x, t, 200);
+  } else {
+    rr(x + 20, y - 34, 160, 8, 1); paint('#e8ecf4', INK, 1);
+    rr(x + 40, t + 18, 120, 18, 2); paint('#7dff5a', INK, 1);
+    text('WELCOME TO FLOOR 9', cx, t + 27.5, 6, INK);
+  }
+  ctx.restore();
+}
+function drawSpills() {
+  for (const z of allSpills()) {
+    const [a, b] = spillZone(z);
+    if (!vis(a - 20, b - a + 40)) continue;
+    const ph = spillPhase(z), S = SPILL[z.kind];
+    ctx.globalAlpha = z.tmp ? clamp(z.life, 0, 1) : 1;
+    if (z.kind === 'ln2') {
+      // the dewar on its side, mouth at z.x, and the fog it pours along the floor
+      const d = z.dir, bx = z.x - d * 36;
+      rr(Math.min(bx, z.x - d * 4), FLOOR - 22, 32, 20, 8); paint(vgrad(FLOOR - 22, FLOOR - 2, '#c9d4f5', '#6f7ba6'), INK, 1.3);
+      rr(z.x - (d > 0 ? 6 : 0), FLOOR - 16, 6, 9, 2); paint('#4a567f', INK, 1);
+      text('LN2', bx + d * 14 + (d > 0 ? 2 : -2), FLOOR - 11, 5, '#14243a');
+      const reach = ph === 2 ? S.reach : ph === 1 ? 14 : 8, h = ph === 2 ? S.h : 8;
+      ctx.globalAlpha *= ph === 2 ? 0.75 : 0.45;
+      for (let i = 0; i < 10; i++) {
+        const u = i / 9, fx = z.x + d * reach * u, fy = FLOOR - 4 - Math.sin(time * 3 + i) * 2;
+        circ(fx, fy, (h * 0.5) * (1 - u * 0.4) + 2); paint('#eef6ff', null);
+      }
+    } else {
+      const acid = z.kind === 'acid', w = z.w;
+      rr(a, FLOOR - 2, w, 5, 2.5); paint(acid ? vgrad(FLOOR - 2, FLOOR + 3, '#d8f24a', '#7a9a1a') : vgrad(FLOOR - 2, FLOOR + 3, '#e8f4ff', '#9ab8d0'), INK, 0.8);
+      for (let i = 0; i < 3; i++) { const u = (time * (acid ? 1.6 : 0.8) + i * 0.37) % 1; circ(a + w * (i + 0.5) / 3, FLOOR - 1 - u * 6, 1.2 + u); paint(acid ? '#e8ff7a' : '#ffffff', INK, 0.5); }
+      if (!z.tmp) {
+        // the tipped bottle it came from
+        ctx.save(); ctx.translate(a - 4, FLOOR - 5); ctx.rotate(-1.35);
+        rr(-5, -6, 10, 13, 2); paint(acid ? '#7a4a1a' : '#c9e0f0', INK, 1.1);
+        rr(-2, -10, 4, 5, 1); paint('#3a2a20', INK, 0.8);
+        rr(-4, -2, 8, 5, 0.6); paint('#fff6e8', INK, 0.5);
+        ctx.restore();
+      }
+      if (z.kind === 'ether' && ph) {
+        // a column of fumes: wisps in the warning, a shimmer from the floor up when it goes
+        if (ph === 1) for (let i = 0; i < 3; i++) { const u = (time * 1.5 + i * 0.33) % 1; circ(a + w * (i + 0.5) / 3, FLOOR - 4 - u * 30, 2 + u * 3); paint('rgba(200,230,200,.35)', null); }
+        else {
+          ctx.globalAlpha *= 0.4 + 0.1 * Math.sin(time * 20);
+          ctx.beginPath(); ctx.moveTo(a - 4, FLOOR);
+          for (let y = FLOOR; y >= S.top; y -= 8) ctx.lineTo(a - 4 + Math.sin(time * 6 + y * 0.1) * 4, y);
+          for (let y = S.top; y <= FLOOR; y += 8) ctx.lineTo(b + 4 + Math.sin(time * 6 + y * 0.1 + 1) * 4, y);
+          ctx.closePath(); paint('#c8e6c8', null);
+        }
+      }
+    }
+    ctx.globalAlpha = 1;
+    if (!z.tmp) text(SPILL_LABEL[z.kind], (a + b) / 2, FLOOR + 12, 4, 'rgba(255,255,255,.6)');
+  }
+}
+// Lights out in the stalled lift: dark but for a pool around her, the emergency lamp, and the eyes of what came in.
+function drawMoveDark() {
+  if (!isMove() || !rideDark()) return;
+  const t = rideNow(), edge = t < RIDE_AT.dark + 0.6 || t > RIDE_AT.light - 0.6;
+  const a = edge ? (Math.random() < 0.5 ? 0.88 : 0.25) : 0.9;
+  const px = player.x - camX, py = player.y - 14;
+  const g = ctx.createRadialGradient(px, py, 26, px, py, 100);
+  g.addColorStop(0, 'rgba(4,6,16,0)'); g.addColorStop(1, `rgba(4,6,16,${a})`);
+  ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
+  const on = Math.floor(time * 2) % 2 === 0;
+  if (on) { ctx.fillStyle = 'rgba(255,40,60,.12)'; ctx.fillRect(0, 0, W, H); }
+  circ(W / 2 + 60, 68, 4); paint(on ? '#ff4d5e' : '#5a1420', INK, 1);
+  for (const e of enemies) {
+    const c = centre(e), ex = c.x - camX, ey = c.y - 3;
+    if (Math.hypot(ex - px, ey - py) < 60) continue;
+    circ(ex - 2.5, ey, 1.4); paint('#ffe066', null); circ(ex + 2.5, ey, 1.4); paint('#ffe066', null);
+  }
+  if (rideStalled()) text('STALLED BETWEEN 4 AND 5', W / 2, 108, 8, '#ff6b78', 'center', INK);
+}
 
 // ---------- Bosses ----------
 // One row per boss, picked by the level's boss key. bar is the health bar label, name and title the entrance banner,
@@ -9040,6 +9291,16 @@ function drawPlat(pl) {
     ctx.beginPath(); ctx.moveTo(x + w / 2, y); ctx.lineTo(x + w / 2, y + h); paint(null, 'rgba(201,149,74,.95)', 3);
     circ(x + w / 2, y + h / 2, 4.2); paint(`rgba(255,224,102,${0.7 + 0.3 * glow})`, INK, 0.9);
     text('?', x + w / 2, y + h / 2 + 0.5, 6, INK);
+  } else if (look === 'scissor') {
+    // a scissor lift: crossed arms from a wheeled base up to the deck, a yellow rail
+    const n = 3, hh = (FLOOR - 8 - (y + 6)) / n;
+    rr(x - 2, FLOOR - 9, w + 4, 7, 2); paint('#3a3e4c', INK, 1.2);
+    circ(x + 6, FLOOR - 2, 2.6); paint('#14161e', INK, 0.8); circ(x + w - 6, FLOOR - 2, 2.6); paint('#14161e', INK, 0.8);
+    ctx.beginPath();
+    for (let i = 0; i < n; i++) { const a = y + 6 + i * hh; ctx.moveTo(x + 6, a); ctx.lineTo(x + w - 6, a + hh); ctx.moveTo(x + w - 6, a); ctx.lineTo(x + 6, a + hh); }
+    paint(null, INK, 3.2); paint(null, '#ffb02e', 1.6);
+    rr(x, y, w, 6, 1); paint(vgrad(y, y + 6, '#ffcf4a', '#c98a10'), INK, 1.2);
+    ctx.beginPath(); ctx.moveTo(x + 2, y); ctx.lineTo(x + 2, y - 10); ctx.lineTo(x + w - 2, y - 10); ctx.lineTo(x + w - 2, y); paint(null, '#c98a10', 1.4);
   } else if (look === 'scaffold') {
     // bare scaffolding: two poles to the floor, cross braces, planks on top
     for (const bx of [x + 4, x + w - 4]) { ctx.beginPath(); ctx.moveTo(bx, y + 4); ctx.lineTo(bx, FLOOR); paint(null, INK, 3.4); paint(null, '#c9a040', 1.6); }
@@ -10412,6 +10673,7 @@ function drawBackground() {
   for (const pl of PLATS) if (vis(pl.x, pl.w) && laneLive(pl)) drawPlat(pl);
   drawLaneEnds(); drawArches(); drawCrowds(); drawKeynoteBits();
   drawMoveBits();
+  if (isMove()) drawSpills();
   drawHazards();
 }
 
@@ -11640,6 +11902,7 @@ function render() {
     }
     paint(null, gust === 2 ? 'rgba(255,255,255,.18)' : 'rgba(255,255,255,.1)', gust === 2 ? 1.5 : 1);
   }
+  drawMoveDark();
   drawHud();
   drawMoveHud();
   if (player.confT > 0 && state === 'play') text('KIT CONFISCATED  ' + Math.ceil(player.confT), W / 2, 78, 7, '#ff6b78', 'center', INK);
