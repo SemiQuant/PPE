@@ -80,7 +80,10 @@ const INK_COL = ['#2a4aa8', '#e0283c', '#10142b'];   // grant shot colour by tie
 // SCOOPED reskins it as conference swag. Same stats again.
 const WEAPON_NAME_SWAG = { p10: 'FREE PEN', p20: 'BUSINESS CARDS', p200: 'LASER POINTER', p1000: 'POSTER TUBE', ethanol: 'HAND SANITIZER',
   multi: 'TOTE BAG', abx: 'PREPRINT' };
-const SKIN_NAMES = { office: WEAPON_NAME_GRANT, swag: WEAPON_NAME_SWAG };
+// CORE FACILITY reskins it as what a sequencing core has lying around. Same stats once more.
+const WEAPON_NAME_CORE = { p10: 'BARCODE LABELS', p20: 'INDEX PRIMERS', p200: 'MAG BEADS', p1000: 'HARD DRIVE', ethanol: 'CANNED AIR',
+  multi: 'POOLED LIBRARY', abx: 'SUPPORT TICKET' };
+const SKIN_NAMES = { office: WEAPON_NAME_GRANT, swag: WEAPON_NAME_SWAG, core: WEAPON_NAME_CORE };
 const wName = id => (SKIN_NAMES[camp.skin] || {})[id] || WEAPONS[id].name;
 const FLASK_GRAV = 500;
 const FLASK_T = 1.1;             // flight time of a thrown flask, also its reticle warning
@@ -112,6 +115,7 @@ const SCORE = {
   spinner: 50, stapler: 55, redtape: 60, comment: 45, pointer: 65, scorecard: 70, typo: 40, footnote: 15, pvalue: 80,
   carryon: 55, passenger: 25, flapper: 55, lanyard: 40, vendor: 70, hoarder: 45, waiter: 60, cable: 40, mic: 65, tweeter: 50,
   tapegun: 55, mover: 70, peanut: 10, loot: 15,
+  twin: 45, booker: 60, rotor: 65, handler: 70, dimer: 10, phasing: 80, invoice: 10, bubble: 10,
   staple: 5, modal: 10, cite: 15, fact: 10,
   postdoc: 500, ppeFull: 300, bossPhase: 1000,
   lifeLeft: 1000, ppeLeft: 300, allPostdocs: 2000, timePerSec: 5,
@@ -121,6 +125,8 @@ const SCORE = {
 const GRADES = ['REJECTED', 'MAJOR REVISIONS', 'MINOR REVISIONS', 'ACCEPTED', 'ACCEPTED WITHOUT REVISIONS'];
 const RANKS = [[0, 'UNDERGRAD'], [15000, 'GRAD STUDENT'], [24000, 'POSTDOC'], [33000, 'PRINCIPAL INVESTIGATOR'], [42000, 'NOBEL LAUREATE']];
 const MOVE_RANKS = [[0, 'BOX CARRIER'], [7000, 'TAPE GUNNER'], [10000, 'LAB MANAGER'], [13000, 'FACILITIES'], [16000, 'MOVED IN']];
+const CORE_RANKS = [[0, 'UNTRAINED USER'], [9000, 'TRAINED USER'], [13000, 'SUPER USER'], [17000, 'KEY HOLDER'], [21000, 'CORE DIRECTOR']];
+const CORE_GRADES = ['RUN FAILED', 'LOW YIELD', 'USABLE DATA', 'Q30 ABOVE 90', 'PERFECT RUN'];
 const CONF_RANKS = [[0, 'NO-SHOW'], [12000, 'POSTER'], [20000, 'CONTRIBUTED TALK'], [28000, 'PLENARY'], [36000, 'KEYNOTE']];
 const GRANT_RANKS = [[0, 'NOT DISCUSSED'], [12000, 'SCORED'], [20000, 'FUNDABLE'], [28000, 'FUNDED'], [36000, 'MERIT AWARD']];
 const BOSS_NAME = 'Professor Emeritus Jabroni';
@@ -131,20 +137,24 @@ const BOMB_LINES = ['DO NOT MIX THESE.', 'SDS? NEVER READ IT.', 'FUME HOOD RECOM
 const WHITEOUT_LINES = ['CORRECTED.', 'NEVER HAPPENED.', 'MARGIN NOTES ERASED.', 'TRACK CHANGES: ACCEPT ALL.'];
 const isGrant = () => camp.skin === 'office';   // the office supplies kit art and names
 const isSwag = () => camp.skin === 'swag';       // the conference swag kit art and names
+const isCoreKit = () => camp.skin === 'core';    // the sequencing core kit art and names
 // Per skin wording for the two bomb halves, the bomb, and the mist it leaves. col is their floater colour (null: the pickup's own).
 const SKIN = {
   lab:    { bleach: 'BLEACH', gtc: 'GTC', bomb: 'BLEACH BOMB', mix: 'BLEACH + GTC = BOMB', col: null, spark: '#d8f24a', mist: 'rgba(216,242,74,.35)', spray: '#ffc56e' },
   office: { bleach: 'WHITE-OUT', gtc: 'ERASER', bomb: 'WHITE-OUT', mix: 'WHITE-OUT + ERASER', col: '#fff6e8', spark: '#fff6e8', mist: 'rgba(245,248,255,.5)', spray: 'rgba(230,255,60,.85)' },
   swag:   { bleach: 'HOTEL COFFEE', gtc: 'DANISH', bomb: 'SUGAR CRASH', mix: 'COFFEE + DANISH = SUGAR CRASH', col: '#ffd08a', spark: '#ffd08a', mist: 'rgba(240,200,140,.42)', spray: 'rgba(170,230,255,.9)' },
 };
+SKIN.core = { bleach: 'SERVICE CONTRACT', gtc: 'DESK PHONE', bomb: 'SERVICE CALL', mix: 'CONTRACT + PHONE = SERVICE CALL', col: '#bfe9ff', spark: '#bfe9ff', mist: 'rgba(150,200,255,.4)', spray: 'rgba(235,245,255,.9)' };
 const sk = () => SKIN[camp.skin] || SKIN.lab;
+const CALL_LINES = ['YOUR CALL IS IMPORTANT TO US.', 'PLEASE HOLD.', 'HAVE YOU TRIED A MAINTENANCE WASH?', 'AN ENGINEER WILL VISIT. IN MARCH.'];
 const SUGAR_LINES = ['NOW I CANNOT SLEEP.', 'COMPLIMENTARY.', 'SECOND DANISH, OBVIOUSLY.', 'CONTINENTAL BREAKFAST!'];
 const INGREDIENT_MAX = 3;        // spare bleach jugs or GTC bottles carried while the other half is missing
 // Resistant cells: grey body, magenta halo. Only the antibiotic gun, a bleach bomb or its gas hurts them.
 const RES = { body: ['#7a83a6', '#2b3050'], lid: '#4a5278', ol: '#1a0d2e', glow: '#ff3df0', ok: { blob: 1, puff: 1, rod: 1, rat: 1 } };
 const DROP = { blobL: 0.08, puff: 0.08, phage: 0.15, rod: 0.2, rat: 0.05, biofilm: 0.15, taq: 0.15, pigeon: 0.1,
   spinner: 0.12, stapler: 0.15, redtape: 0.12, comment: 0.1, pointer: 0.15, scorecard: 0.18, typo: 0.08, footnote: 0.04, pvalue: 0.2,
-  carryon: 0.15, passenger: 0.05, flapper: 0.12, lanyard: 0.1, vendor: 0.2, hoarder: 0.1, waiter: 0.15, cable: 0.08, mic: 0.2, tweeter: 0.1 };
+  carryon: 0.15, passenger: 0.05, flapper: 0.12, lanyard: 0.1, vendor: 0.2, hoarder: 0.1, waiter: 0.15, cable: 0.08, mic: 0.2, tweeter: 0.1,
+  twin: 0.1, booker: 0.15, rotor: 0.15, handler: 0.2, phasing: 0.2 };
 // New enemy tunables (RESUBMISSION)
 const SPINNER = { hp: 4, r: 11, roll: 100, bufferT: 1.6, rollT: 2.0 };
 const STAPLER = { hp: 5, r: 11, walk: 30, telT: 0.75, cd: 2.2, spread: 0.32, speed: 190 };
@@ -167,11 +177,12 @@ const LEVEL_KIT = [
   { abxGun: true, abx: 12, p20: 40, p200: 20, ethanol: 90, bombs: 2 },                     // L8 like L5
   { abxGun: true, abx: 12, p20: 40, p200: 20, p1000: 4, ethanol: 90, bombs: 2 },            // L9 like L6
   { abxGun: true, abx: 12, p20: 40, p200: 20, ethanol: 90, bombs: 2 },                     // L10 like L5
+  { abxGun: true, abx: 12, p20: 40, p200: 20, ethanol: 90, bombs: 2 },                     // L11 like L5
 ];
 const PICK_COL = { ppe: '#4aa3ff', p20: '#ffe066', p200: '#5ae6ff', p1000: '#4aa3ff', ethanol: '#ffb347', multi: '#a9b4ff',
   abx: '#ff3df0', abxgun: '#ff3df0', bleach: '#f4f7fc', gtc: '#b8742a', bomb: '#d8f24a', dryice: '#dff1ff' };
 const HINT_T = 6.5;              // seconds a hint pill stays up
-const HINT_URGENT = { decon: 1, flush: 1, steam: 1, gust: 1, shield: 1, arch: 1, flood: 1, frost: 1, acid: 1, ether: 1, ln2: 1, stall: 1 };   // hints about the spot she is in: these jump the queue
+const HINT_URGENT = { decon: 1, flush: 1, steam: 1, gust: 1, shield: 1, arch: 1, flood: 1, frost: 1, acid: 1, ether: 1, ln2: 1, stall: 1, queue: 1, cluster: 1, read: 1 };   // hints about the spot she is in: these jump the queue
 const INTER_T = 9;               // seconds the card between levels waits before it starts the level by itself
 const HUD_SLOT = { x: 266, y: 4, w: 19, h: 22, step: 20 };   // weapon slots, one per WEAPON_ORDER entry
 const HUD_CLEAR = 33;            // lowest y the top HUD row reaches. Speech bubbles and the hint pill stay below it.
@@ -180,7 +191,7 @@ const DECON = { reach: 12, prompt: 60, hint: 150, inv: 1.0, back: 140, skip: 40 
 const PAUSE_ICON = { x: 226, y: 2, w: 28, h: 20 };
 const PAUSE_BTN = [{ x: 170, y: 124, w: 140, h: 20 }, { x: 170, y: 168, w: 140, h: 20 }, { x: 170, y: 147, w: 140, h: 18 }, { x: 170, y: 224, w: 140, h: 18 }, { x: 170, y: 246, w: 140, h: 18 }];   // resume, quit, controls, music, save link
 const PAUSE_ORDER = [0, 2, 1, 3, 4];   // PAUSE_BTN indices from top to bottom
-const MENU = { x: 110, w: 260, h: 12, gap: 5, mid: 182 };   // title rows: the stages, then controls after a gap (see menuRow)
+const MENU = { x: 110, w: 260, h: 11, gap: 4, mid: 182 };   // title rows: the stages, then controls after a gap (see menuRow)
 // The controls screen: one row per action with a key cell and an alternate cell, then two buttons.
 const KEYS_UI = { y: 37, step: 15, reset: { x: 96, y: 207, w: 150, h: 16 }, back: { x: 254, y: 207, w: 130, h: 16 } };
 const keyCell = (i, c) => ({ x: c ? 314 : 224, y: KEYS_UI.y + KEYS_UI.step * i, w: 86, h: 13 });
@@ -205,6 +216,11 @@ const OVER_GIFTS_GRANT = [
   { name: 'NO-COST EXTENSION', why: '+3 PPE layers this retry.' },
   { name: '3-HOLE PUNCH', why: 'Borrowed from the department office.' },
   { name: 'SHARPIE BOX', why: 'Red pens, Sharpies, staples. Supply closet.' },
+];
+const OVER_GIFTS_CORE = [
+  { name: 'PRIORITY ACCESS', why: '+3 PPE layers this retry.' },
+  { name: 'POOLED LIBRARY', why: 'Left in the fridge. Unlabeled. Yours now.' },
+  { name: 'STARTER KIT', why: 'Primers and beads. Expired last week.' },
 ];
 const BOSS = { hp: 300, p2: 200, p3: 100, breakT: 1.8, introT: 3.6, blobCap: 3,
   rows: [218, 164, 138],                                   // tip row y for player tier floor, A, B
@@ -322,6 +338,23 @@ const PD_LINES_SWAG = [
   'THEY SPELLED MY NAME WRONG IN THE PROGRAMME.',
   'FREE PENS! I CAN FINALLY WRITE MY THESIS.',
 ];
+// CORE FACILITY: users who fell asleep waiting for their slot.
+const PD_LINES_CORE = [
+  'I WAS NEXT. THEN THEY RESTARTED THE NUMBERS.',
+  'MY SAMPLES WERE ON ICE. NOW THEY ARE ON WATER.',
+  'I BOOKED 3 AM ON PURPOSE. IT WAS STILL TAKEN.',
+  'IS IT MY SLOT? WHAT YEAR IS IT?',
+  'THE TRAINING VIDEO IS FOUR HOURS. THERE IS A QUIZ.',
+  'I ONLY NEED IT FOR FIVE MINUTES. HONESTLY.',
+  'WHO IS J. ABRONI AND WHY DOES HE NEED NINE RUNS?',
+  'MY LIBRARY PREP TOOK A WEEK. THE RUN TOOK IT BACK.',
+  'I FELL ASLEEP IN THE SAFETY INDUCTION. TWICE.',
+  'THEY BILLED ME FOR THE RUN THAT FAILED.',
+  'IT SAID 2 NG. I NEEDED 200. I LOADED IT ANYWAY.',
+  'MY TUBES SAY 1 TO 96. THE SAMPLE SHEET SAYS A TO H.',
+  'GOT A SLOT? I WILL TRADE YOU A POSTER PRIZE.',
+  'WAKE ME WHEN THE DEMULTIPLEXING IS DONE.',
+];
 const CONF_GRADES = ['ABSTRACT REJECTED', 'POSTER, BACK CORNER', 'POSTER BY THE COFFEE', 'SHORT TALK', 'PLENARY'];
 const PD_SAY_T = 5.2;            // how long the line shows before the postdoc legs it
 const SAY_T = 4.0;               // default speech-bubble hold (boss / professor)
@@ -331,6 +364,8 @@ const GIFT_NAME_GRANT = { ...GIFT_NAME, bomb: 'WHITE-OUT!', ethanol: 'HIGHLIGHTE
   p1000: 'STAPLES!', multi: '3-HOLE PUNCH!', abx: 'TRACK CHANGES!' };
 const GIFT_NAME_SWAG = { ...GIFT_NAME, bomb: 'SUGAR CRASH!', ethanol: 'SANITIZER!', ppe: 'LANYARD!', p20: 'BUSINESS CARDS!', p200: 'LASER POINTER!',
   p1000: 'POSTER TUBE!', multi: 'TOTE BAG!', abx: 'PREPRINT!' };
+const GIFT_NAME_CORE = { ethanol: 'CANNED AIR!', ppe: 'A CLEAN COAT!', multi: 'POOLED LIBRARY!', p20: 'INDEX PRIMERS!', p200: 'MAG BEADS!',
+  p1000: 'HARD DRIVE!', abx: 'SUPPORT TICKET!', bomb: 'SERVICE CALL!' };
 
 // ---------- Level data ----------
 // One row per level. loadLevel() points the table globals below at a row, the rest of the code reads those.
@@ -1593,6 +1628,163 @@ const LEVELS = [
     ],
     hints: [{ id: 'p10', x: 70 }, { id: 'boxes', x: 250 }, { id: 'loot', x: 420 }],
     arena: { x0: 3760, trig: 3830, homeX: 4190, dropX: 3850 } },
+  // Stage 5: CORE FACILITY. The run failed, the data is due, and every slot on the sequencer is booked by the same man.
+  // Nothing here comes from the earlier stages except the ninja, the showers and the man in the mustache.
+  { id: 'core', name: 'CORE FACILITY', worldW: 6720, par: 700, encCap: 7, boss: 'seq', bossScore: 5000, outro: 'SEQUENCED',
+    grades: [0, 4500, 7500, 10500, 13500],
+    card: ['Sequencing core. The run failed at cycle 149 of 151. The data is due at midnight.',
+           'CORE FACILITY TIP: Book early. Somebody already has.'],
+    sections: [
+      { id: 'book',   x0: 0,    x1: 2300, name: '11-1  THE BOOKING CALENDAR', tier: 1.28, alarm: 0.12, wall: ['#aab6d0', '#6a7696'], floor: ['#5a6478', '#2a3040'] },
+      { id: 'instr',  x0: 2300, x1: 4460, name: '11-2  INSTRUMENT ROOM',      tier: 1.34, alarm: 0.12, wall: ['#3a5a5e', '#1a2c30'], floor: ['#4a5a5c', '#20282a'] },
+      { id: 'cell',   x0: 4460, x1: 6240, name: '11-3  INSIDE THE FLOW CELL', tier: 1.40, alarm: 0, wash: 'rgba(60,120,255,.07)', wall: ['#0c1a3a', '#060a1c'], floor: ['#1a2c5a', '#0a1228'] },
+      { id: 'boss11', x0: 6240, x1: 6720, name: 'SEQTRON 6000', boss: true, tier: 1.40, alarm: 0.3, wall: ['#4a5a6a', '#222c36'], floor: ['#4a5460', '#22282e'] },
+    ],
+    plats: [
+      // the booking calendar: front desks, and time slots that other people book out from under her
+      { x: 170,  y: 196, w: 60, look: 'counter' },
+      { x: 300,  y: 186, w: 46, look: 'slot', ph: 0.0, label: '09:00' },
+      { x: 374,  y: 150, w: 46, look: 'slot', ph: 2.2, label: '10:00' },
+      { x: 448,  y: 118, w: 54, look: 'board' },                          // user 1 on top
+      { x: 566,  y: 186, w: 44, look: 'slot', ph: 1.0, label: '11:00' },  // over the queue
+      { x: 636,  y: 170, w: 44, look: 'slot', ph: 3.4, label: '12:00' },
+      { x: 706,  y: 186, w: 44, look: 'slot', ph: 5.2, label: '13:00' },
+      { x: 820,  y: 196, w: 60, look: 'counter' },
+      { x: 900,  y: 186, w: 46, look: 'slot', ph: 0.6, label: '14:00' },  // arena b1
+      { x: 984,  y: 148, w: 46, look: 'slot', ph: 3.0, label: '15:00' },
+      { x: 1070, y: 186, w: 46, look: 'slot', ph: 4.6, label: '16:00' },
+      { x: 1154, y: 148, w: 46, look: 'slot', ph: 1.6, label: '17:00' },
+      { x: 1238, y: 186, w: 46, look: 'slot', ph: 5.8, label: '18:00' },
+      { x: 1360, y: 186, w: 44, look: 'slot', ph: 2.6, label: '19:00' },  // over the second queue
+      { x: 1426, y: 170, w: 44, look: 'slot', ph: 0.2, label: '20:00' },
+      // the night shift: a long queue, and the only way to the last user is up
+      { x: 1540, y: 196, w: 60, look: 'counter' },
+      { x: 1640, y: 186, w: 44, look: 'slot', ph: 1.2, label: '21:00' },
+      { x: 1716, y: 152, w: 44, look: 'slot', ph: 4.0, label: '22:00' },
+      { x: 1792, y: 186, w: 44, look: 'slot', ph: 2.4, label: '23:00' },
+      { x: 1868, y: 152, w: 44, look: 'slot', ph: 5.6, label: '00:00' },
+      { x: 1944, y: 118, w: 44, look: 'slot', ph: 0.8, label: '01:00' },
+      { x: 2020, y: 86,  w: 54, look: 'board' },                          // user 2 on top
+      { x: 2100, y: 186, w: 46, look: 'slot', ph: 3.2, label: '02:00' },  // arena b2
+      { x: 2184, y: 150, w: 46, look: 'slot', ph: 0.0, label: '04:00' },
+      // the instrument room: benches, boxes that hum, cable trays under the ceiling (a vortexer gets her up there)
+      { x: 2440, y: 192, w: 84, look: 'bench' },
+      { x: 2600, y: 112, w: 76, look: 'ctray' },                          // user 2 on top
+      { x: 2716, y: 184, w: 58, look: 'instr', label: 'THERMOCYCLER', note: 'BROKEN (SINCE MAY)' },
+      { x: 2810, y: 150, w: 60, look: 'instr', label: 'INCUBATOR', note: 'NOT A FRIDGE' },
+      { x: 2970, y: 192, w: 84, look: 'bench' },                          // arena i1
+      { x: 3096, y: 172, w: 60, look: 'instr', label: 'PLATE READER', note: 'WHO HAS THE DONGLE?' },
+      { x: 3230, y: 112, w: 76, look: 'ctray' },
+      { x: 3316, y: 192, w: 84, look: 'bench' },
+      { x: 3460, y: 184, w: 58, look: 'instr', label: 'SONICATOR', note: 'EAR PLUGS: ASK GARY' },
+      { x: 3590, y: 116, w: 70, look: 'ctray' },
+      // the back of the room, by the sequencer
+      { x: 3790, y: 192, w: 84, look: 'bench' },
+      { x: 3920, y: 172, w: 60, look: 'instr', label: 'QPCR', note: 'DO NOT OPEN MID RUN' },
+      { x: 4010, y: 140, w: 60, look: 'instr', label: 'GEL DOC', note: 'LENS CAP IS ON' },
+      { x: 4110, y: 108, w: 76, look: 'ctray' },                          // user 4 on top
+      { x: 4230, y: 192, w: 84, look: 'bench' },                          // arena i2
+      { x: 4340, y: 116, w: 70, look: 'ctray' },
+      // inside the flow cell: clusters over the wash lanes. Only a lit one holds her.
+      { x: 4700, y: 204, w: 34, look: 'cluster', base: 0 },
+      { x: 4756, y: 194, w: 34, look: 'cluster', base: 1 },
+      { x: 4812, y: 204, w: 34, look: 'cluster', base: 2 },
+      { x: 4868, y: 194, w: 34, look: 'cluster', base: 3 },
+      { x: 4952, y: 190, w: 40, look: 'cluster', steady: true },
+      { x: 5012, y: 150, w: 46, look: 'cluster', steady: true },          // user 3 on top
+      { x: 5106, y: 204, w: 34, look: 'cluster', base: 0 },
+      { x: 5162, y: 194, w: 34, look: 'cluster', base: 1 },
+      { x: 5218, y: 204, w: 34, look: 'cluster', base: 2 },
+      { x: 5274, y: 194, w: 34, look: 'cluster', base: 3 },
+      // the long lane: six clusters and nothing steady underfoot, with one control spot above it
+      { x: 5610, y: 204, w: 34, look: 'cluster', base: 0 },
+      { x: 5666, y: 194, w: 34, look: 'cluster', base: 1 },
+      { x: 5722, y: 204, w: 34, look: 'cluster', base: 2 },
+      { x: 5778, y: 194, w: 34, look: 'cluster', base: 3 },
+      { x: 5834, y: 204, w: 34, look: 'cluster', base: 0 },
+      { x: 5890, y: 194, w: 34, look: 'cluster', base: 1 },
+      { x: 5744, y: 150, w: 40, look: 'cluster', steady: true },
+      // the front room: three slots, and he has admin rights
+      { x: 6286, y: 184, w: 56, look: 'slot', arena: true, label: '01:00' },
+      { x: 6380, y: 146, w: 56, look: 'slot', arena: true, label: '02:00' },
+      { x: 6474, y: 184, w: 56, look: 'slot', arena: true, label: '03:00' },
+    ],
+    queues: [{ x: 552, w: 212 }, { x: 1340, w: 140 }, { x: 1690, w: 300 }],   // stand in one too long and she goes to the back
+    vortexes: [2575, 3205, 3565, 4325],                             // set to touch
+    // automatic email from the booking system, shown once as she passes x
+    mails: [
+      { x: 110,  sub: 'REMINDER: your slot began 3 hours ago.', body: 'It has been released to J. ABRONI.' },
+      { x: 540,  sub: 'You are number 47 in the queue.', body: 'Estimated wait: one funding cycle.' },
+      { x: 1000, sub: 'Booking policy update.', body: 'Cancel 72 hours ahead, or pay in full.' },
+      { x: 1560, sub: 'Your booking request is pending approval.', body: 'The approver has not booked a slot to approve it.' },
+      { x: 2400, sub: 'Training is mandatory for all users.', body: 'The next session was yesterday.' },
+      { x: 3050, sub: 'Who left a rotor running unbalanced?', body: 'We know it was you. We have the logbook.' },
+      { x: 3800, sub: 'The equipment sign-up sheet has been updated.', body: 'Every line now says GARY.' },
+      { x: 4485, sub: 'Your sample is loaded: lane 2.', body: 'You were not supposed to be in it.' },
+      { x: 5000, sub: 'Cluster density: too high.', body: 'Last week it was too low. Good luck.' },
+      { x: 5560, sub: 'Run metrics: 12% passing filter.', body: 'This is within specification. We changed the specification.' },
+      { x: 6150, sub: 'Your invoice is ready.', body: 'Please collect it at the front desk.' },
+    ],
+    pits: [{ x: 4690, w: 224, look: 'lane' }, { x: 5096, w: 224, look: 'lane' }, { x: 5600, w: 336, look: 'lane' }],
+    gantries: [], vents: [], signs: [],
+    placed: [
+      { type: 'twin', x: 520 }, { type: 'booker', x: 690 }, { type: 'booker', x: 1420 },
+      { type: 'rotor', x: 2520 }, { type: 'handler', x: 2760 }, { type: 'dimer', x: 2890 }, { type: 'dimer', x: 2910 },
+      { type: 'rotor', x: 3500 }, { type: 'handler', x: 3630 }, { type: 'dimer', x: 3710 },
+      { type: 'phasing', x: 4630 }, { type: 'dimer', x: 4990 }, { type: 'phasing', x: 5570 }, { type: 'dimer', x: 5980 },
+      { type: 'twin', x: 1250 }, { type: 'twin', x: 1760 }, { type: 'booker', x: 1900 }, { type: 'twin', x: 2150 }, { type: 'booker', x: 2250 },
+      { type: 'handler', x: 3360 }, { type: 'rotor', x: 3850 }, { type: 'handler', x: 3990 }, { type: 'rotor', x: 4180 }, { type: 'dimer', x: 4200 },
+      { type: 'handler', x: 4280 }, { type: 'dimer', x: 4400 },
+    ],
+    encounters: [
+      { id: 'b1', trig: 1080, lockX: 860, prof: null, drop: 'p200', spawns: [
+        { t: 0, type: 'twin', from: 'R' }, { t: 2.5, type: 'booker', from: 'L' },
+        { t: 5, type: 'twin', from: 'L' }, { t: 8, type: 'booker', from: 'R' }, { t: 10.5, type: 'twin', from: 'R' },
+      ] },
+      { id: 'b2', trig: 2080, lockX: 1820, prof: null, drop: 'ethanol', spawns: [
+        { t: 0, type: 'twin', from: 'R' }, { t: 1.5, type: 'booker', from: 'R' }, { t: 4, type: 'twin', from: 'L' },
+        { t: 6.5, type: 'booker', from: 'L' }, { t: 9, type: 'twin', from: 'R' }, { t: 11.5, type: 'booker', from: 'R' }, { t: 13, type: 'twin', from: 'L' },
+      ] },
+      { id: 'i1', trig: 3150, lockX: 2930, prof: null, drop: 'multi', spawns: [
+        { t: 0, type: 'rotor', from: 'R' }, { t: 1.5, type: 'dimer', from: 'L' }, { t: 1.9, type: 'dimer', from: 'L' },
+        { t: 4, type: 'handler', from: 'R' }, { t: 7, type: 'rotor', from: 'L' }, { t: 9, type: 'dimer', from: 'R' },
+        { t: 11, type: 'handler', from: 'L' }, { t: 13, type: 'dimer', from: 'R' }, { t: 13.4, type: 'dimer', from: 'L' },
+      ] },
+      { id: 'i2', trig: 4250, lockX: 3990, prof: null, drop: 'p1000', spawns: [
+        { t: 0, type: 'handler', from: 'R' }, { t: 1, type: 'rotor', from: 'L' }, { t: 3, type: 'dimer', from: 'L' }, { t: 3.4, type: 'dimer', from: 'R' },
+        { t: 6, type: 'rotor', from: 'R' }, { t: 8, type: 'handler', from: 'L' }, { t: 10, type: 'dimer', from: 'R' },
+        { t: 12, type: 'rotor', from: 'L' }, { t: 13, type: 'dimer', from: 'L' }, { t: 13.3, type: 'dimer', from: 'R' },
+      ] },
+      { id: 'c1', trig: 5350, lockX: 5060, prof: null, drop: 'ppe', dropX: 5400, spawns: [
+        { t: 0, type: 'phasing', from: 'L' }, { t: 2, type: 'dimer', from: 'R' }, { t: 2.4, type: 'dimer', from: 'R' },
+        { t: 6, type: 'phasing', from: 'L' }, { t: 8, type: 'dimer', from: 'R' }, { t: 11, type: 'dimer', from: 'R' }, { t: 11.3, type: 'dimer', from: 'R' },
+      ] },
+      { id: 'c2', trig: 6020, lockX: 5760, prof: null, drop: 'abx', dropX: 6040, spawns: [
+        { t: 0, type: 'phasing', from: 'L' }, { t: 1, type: 'dimer', from: 'R' }, { t: 1.4, type: 'dimer', from: 'R' },
+        { t: 5, type: 'phasing', from: 'L' }, { t: 6, type: 'dimer', from: 'R' }, { t: 9, type: 'dimer', from: 'R' },
+        { t: 10, type: 'phasing', from: 'L' }, { t: 12, type: 'dimer', from: 'R' }, { t: 12.3, type: 'dimer', from: 'R' },
+      ] },
+    ],
+    postdocs: [
+      { x: 475, y: 118, gives: 'ethanol', hair: '#5a3a2a' },
+      { x: 2047, y: 86, gives: 'p200', hair: '#8a4a2a' },
+      { x: 2638, y: 112, gives: 'ppe', hair: '#2a2a3a' },
+      { x: 4148, y: 108, gives: 'multi', hair: '#3a5a4a' },
+      { x: 5035, y: 150, gives: 'p1000', hair: '#b8742a' },
+    ],
+    checkpoints: [
+      { x: 60, id: 'book' }, { x: 1510, id: 'book2' }, { x: 2360, id: 'instr' }, { x: 3770, id: 'instr2' }, { x: 4530, id: 'cell' },
+      { x: 6190, id: 'boss11', gate: true, supplies: [{ type: 'ppe', x: 6100 }, { type: 'abx', x: 6130 }, { type: 'bomb', x: 6160 }] },
+    ],
+    profSpots: [],
+    items: [
+      { type: 'p20', x: 200, on: 196 }, { type: 'bleach', x: 850, on: 196 }, { type: 'gtc', x: 1448, on: 170 },
+      { type: 'p200', x: 2482, on: 192 }, { type: 'ethanol', x: 2840, on: 150 }, { type: 'bleach', x: 3268, on: 112 }, { type: 'gtc', x: 3625, on: 116 },
+      { type: 'p20', x: 1570, on: 196 }, { type: 'ethanol', x: 3832, on: 192 }, { type: 'bleach', x: 4375, on: 116 }, { type: 'gtc', x: 5764, on: 150 },
+      { type: 'p20', x: 4600, on: FLOOR }, { type: 'multi', x: 4972, on: 190 },
+    ],
+    hints: [{ id: 'p10', x: 70 }, { id: 'slot', x: 250 }, { id: 'queue', x: 520 }, { id: 'vortex', x: 2500 }, { id: 'cluster', x: 4600 }],
+    arena: { x0: 6240, trig: 6310, homeX: 6664, dropX: 6330 } },
 ];
 // The campaigns share LEVELS. camp is the active one; its levels array is absolute indices into LEVELS.
 // skin picks the kit art and names ('lab' or 'office'), card the word on the between-level card, final the campaign report head,
@@ -1615,6 +1807,11 @@ const CAMPAIGNS = [
     report: 'MOVE REPORT', best: 'cb-move-best', fast: 'cb-move-fast', doneKey: 'cb-move-done',
     skin: 'lab', card: 'MOVE', final: 'FINAL MOVE REPORT', over: 'SAMPLES THAWED', tag: 'MOVE', cleared: 'LAB MOVED',
     bands: [[9, 'OLD LAB  >  FREIGHT LIFT  >  FLOOR 9', '#4a4038']] },
+  { id: 'core', title: 'CORE FACILITY', levels: [10], save: 'cb-core', ranks: CORE_RANKS, sub: 'RUN: COMPLETE',
+    report: 'RUN REPORT', best: 'cb-core-best', fast: 'cb-core-fast', doneKey: 'cb-core-done',
+    pdLines: PD_LINES_CORE, grades: CORE_GRADES, fullLab: 'EVERYBODY GOT A SLOT', who: 'USERS',
+    skin: 'core', card: 'RUN', final: 'FINAL RUN REPORT', over: 'RUN FAILED', tag: 'CORE', cleared: 'RUN COMPLETE',
+    bands: [[10, 'BOOKING  >  INSTRUMENTS  >  FLOW CELL', '#2a4a5a']] },
 ];
 let camp = CAMPAIGNS[0];
 const campOf = n => CAMPAIGNS.find(c => c.levels.includes(n)) || CAMPAIGNS[0];
@@ -1642,7 +1839,7 @@ function withDrawers(plats) {
   }
   return out;
 }
-const solid = pl => (!pl.drawer || pl.open >= 0.8) && !pl.broken && laneLive(pl);
+const solid = pl => (!pl.drawer || pl.open >= 0.8) && !pl.broken && !pl.off && laneLive(pl);
 // Points the table globals at level n. Touches no runtime state.
 function loadLevel(n) {
   L = LEVELS[n]; levelN = n;
@@ -1845,15 +2042,15 @@ function buildTxt() {
        'Bomb: ' + K.bomb + ' (' + K.down + ' + ' + K.bomb + ' drops it)    Swap: ' + K.swap + ' or 1-7    Antibiotic: ' + keyName('abx') + '    Decon shower: ' + K.up + '    Pause: ' + keyNames('pause')];
   // Hint pills, one line each, shown once per run. Level rows fire by position, the rest from events.
   HINT_TXT = {
-    p10:   isGrant() ? 'BALLPOINT: WEAK, BUT IT NEVER RUNS DRY.' : isSwag() ? 'FREE PEN: WEAK, BUT THE EXPO HAS THOUSANDS.' : 'P10 TIPS: WEAK, BUT THEY NEVER RUN OUT.',
-    p20:   (isGrant() ? 'RED PEN HITS HARDER. ' : isSwag() ? 'BUSINESS CARDS HIT HARDER. ' : 'P20 TIPS HIT HARDER. ') + K.swap + ' SWAPS WEAPON.',
+    p10:   isCoreKit() ? 'BARCODE LABELS: WEAK, BUT THIS PRINTER NEVER JAMS.' : isGrant() ? 'BALLPOINT: WEAK, BUT IT NEVER RUNS DRY.' : isSwag() ? 'FREE PEN: WEAK, BUT THE EXPO HAS THOUSANDS.' : 'P10 TIPS: WEAK, BUT THEY NEVER RUN OUT.',
+    p20:   (isCoreKit() ? 'INDEX PRIMERS HIT HARDER. ' : isGrant() ? 'RED PEN HITS HARDER. ' : isSwag() ? 'BUSINESS CARDS HIT HARDER. ' : 'P20 TIPS HIT HARDER. ') + K.swap + ' SWAPS WEAPON.',
     decon: 'DECON SHOWER: STAND IN IT AND PRESS ' + K.up + '. SAVES AND REFILLS PPE.',
     down:  'ON A PLATFORM, HOLD ' + K.down + ' AND SHOOT TO FIRE STRAIGHT DOWN.',
-    half:  isGrant() ? 'HALF A WHITE-OUT. NOW FIND THE ERASER.' : isSwag() ? 'HOTEL COFFEE. NOW FIND A DANISH.' : 'HALF A BLEACH BOMB. NOW FIND THE OTHER BOTTLE.',
-    bomb:  (isGrant() ? 'WHITE-OUT + ERASER = CORRECTION. ' : isSwag() ? 'COFFEE + DANISH = SUGAR CRASH. ' : 'BLEACH + GTC = BOMB. ') + K.bomb + ' THROWS, ' + K.down + ' + ' + K.bomb + ' DROPS. THE MIST HURTS YOU TOO.',
+    half:  isCoreKit() ? 'A SERVICE CONTRACT IS HALF A SERVICE CALL. FIND THE OTHER HALF.' : isGrant() ? 'HALF A WHITE-OUT. NOW FIND THE ERASER.' : isSwag() ? 'HOTEL COFFEE. NOW FIND A DANISH.' : 'HALF A BLEACH BOMB. NOW FIND THE OTHER BOTTLE.',
+    bomb:  (isCoreKit() ? 'CONTRACT + PHONE = SERVICE CALL. ' : isGrant() ? 'WHITE-OUT + ERASER = CORRECTION. ' : isSwag() ? 'COFFEE + DANISH = SUGAR CRASH. ' : 'BLEACH + GTC = BOMB. ') + K.bomb + ' THROWS, ' + K.down + ' + ' + K.bomb + ' DROPS. ' + (isCoreKit() ? 'THE HOLD MUSIC' : 'THE MIST') + ' HURTS YOU TOO.',
     abx:   'ANTIBIOTIC GUN: THE ONLY CURE FOR RESISTANT CELLS. ' + K.abx + '.',
     res:   'RESISTANT CELL! TIPS BOUNCE OFF. ' + K.abx + (isTouch ? '.' : ' FOR THE ANTIBIOTIC GUN.'),
-    p1000: 'P1000 TIPS: BASICALLY MISSILES. SLOW AND LOUD. ' + K.p1000 + '.',
+    p1000: (isCoreKit() ? 'HARD DRIVE: FOUR TERABYTES, THROWN. SLOW AND LOUD. ' : 'P1000 TIPS: BASICALLY MISSILES. SLOW AND LOUD. ') + K.p1000 + '.',
     rat:   'ESCAPED LAB RATS. THEY CANNOT REACH THE GRATES. YOU CAN SHOOT DOWN.',
     film:  'BIOFILM: FLOOR SHOTS PASS OVER IT. SHOOT DOWN OR BOMB IT.',
     flush: 'SEWER FLUSH: GET ON A GRATE WHEN THE LAMP FLASHES.',
@@ -1903,6 +2100,21 @@ function buildTxt() {
     scissor: 'SCISSOR LIFT: STAND ON IT AND RIDE IT UP.',
     wrap:    'BUBBLE WRAP. YOU KNOW WHAT TO DO. LAND ON IT HARD FOR A BIG POP.',
     stall:   'THE LIFT IS STALLED. HOLD ON UNTIL SOMEBODY KICKS IT.',
+    slot:    'TIME SLOTS: SOMEBODY BOOKS THEM AND THEY VANISH. SHOOT AN OPEN ONE TO BOOK IT YOURSELF.',
+    queue:   'THE QUEUE: STAND IN IT TOO LONG AND YOU GO TO THE BACK. KEEP MOVING, OR TAKE THE TIME SLOTS.',
+    twin:    'DOUBLE BOOKING: CANCEL BOTH QUICKLY, OR THE ONE LEFT BOOKS THE OTHER BACK IN.',
+    booker:  'POWER USER: HE BOOKS THE SLOT NEAREST YOU. CANCEL HIM AND HIS BOOKINGS GO TOO.',
+    vortex:  'VORTEXER: STEP ON IT. IT IS SET TO TOUCH.',
+    rotor:   'UNBALANCED ROTOR: IT WINDS UP, THEN BOUNCES OFF EVERYTHING. HIT IT WHILE IT RESTS.',
+    handler: 'LIQUID HANDLER: ONE TIP IS ALWAYS CLOGGED. STAND UNDER THAT ONE.',
+    dimer:   'ADAPTER DIMERS: ONE HIT EACH, BUT THEY AMPLIFY. CLEAN THEM UP EARLY.',
+    cluster: 'CLUSTERS: ONLY A LIT ONE HOLDS YOU. THE LIGHT MOVES A, C, G, T. FOLLOW IT.',
+    bubble:  'AIR BUBBLE IN THE LINE: IT SHOVES YOU BACK. POP IT.',
+    phasing: 'PHASING: IT REPEATS YOUR MOVES A SECOND LATE. KEEP MOVING, OR TURN AND SHOOT IT.',
+    invoice: 'INVOICE: IT FOLLOWS YOU AND BILLS YOUR AMMO. SHOOT IT TO DISPUTE IT.',
+    reassign:'HE REASSIGNS YOUR SLOT. SHOOT A SLOT FIRST AND THE BOOKING IS YOURS.',
+    read:    'BASE CALLS: IT SHOWS THE READ, THEN FIRES IT. A HIGH, C MIDDLE, G FLOOR. T RESTS. N IS A GUESS.',
+    errcode: 'ERROR CODES: THEY BOUNCE. THREE TIMES. LIKE THE SUPPORT EMAILS.',
   };
 }
 // After any change to binds. Whatever is physically held is let go, so no key sticks to an action it has left.
@@ -2091,7 +2303,7 @@ let wantPause = false;           // a pause asked for in the death beat, served 
 let hint = { str: '', t: 0, q: [] };   // the hint pill on screen and the ones waiting behind it
 let hud = { shake: null };       // shake: { id, t } jitters a weapon slot after a refused select
 let results = null;              // tally shown on the results screen, see finishLevel
-let menuSel = 0;                // highlighted title row: 0 new, 1 continue, 2 resubmission, 3 controls, 4 scooped, 5 the lab move
+let menuSel = 0;                // highlighted title row: 0 new, 1 continue, 2 resubmission, 3 controls, 4 scooped, 5 the lab move, 6 core facility
 let pauseSel = 0;                // highlighted pause button, an index into PAUSE_BTN
 // The controls screen: sel is the row (actions, then reset, then back), col the key or its alternate,
 // wait is true while the next key pressed becomes the binding, from is the state to go back to.
@@ -2198,8 +2410,8 @@ function initLevel(n) {
   loadLevel(n);
   player = makePlayer(CHECKPOINTS[0].x);
   // the professor waits on the first gantry until the first cameo takes over
-  const door = GANTRIES[0].door;
-  oldMan = { x: door, y: GANTRY_Y, arm: 0, say: '', sayT: 0, flinch: 0, mode: 'stand', spot: null, timer: 0, thrown: 0, doorX: door, alpha: 1 };
+  const door = GANTRIES[0] ? GANTRIES[0].door : -200;   // a level with no gantries has no professor up there
+  oldMan = { x: door, y: GANTRY_Y, arm: 0, say: '', sayT: 0, flinch: 0, mode: GANTRIES[0] ? 'stand' : 'off', spot: null, timer: 0, thrown: 0, doorX: door, alpha: 1 };
   boss = makeBoss();
   lvl = {
     placed: PLACED.map(() => 0),                    // 0 asleep, 1 awake, 2 dead
@@ -2222,6 +2434,7 @@ function initLevel(n) {
   for (const pl of PLATS) if (pl.drawer) { pl.open = 0; pl.opening = false; }
   initScooped();
   initMove();
+  initCore();
 }
 function initGame() { camp = CAMPAIGNS[0]; initRun(0); initLevel(0); }
 function newGame() { camp = CAMPAIGNS[0]; initRun(0); startLevel(0); }
@@ -2422,8 +2635,8 @@ function press(code, x, y, m = 0) {
 // Q is the quit shortcut of the pause screen as long as no other action took the key.
 const quitKeyFree = () => !KEYMAP.KeyQ && (!KEYACT.KeyQ || KEYACT.KeyQ === 'prev');
 // The title menu: new game, continue (breach save), the other stages (always), controls.
-const titleRows = () => CAMPAIGNS[0].rec.prog >= 2 ? [0, 1, 2, 4, 5, 3] : [0, 2, 4, 5, 3];
-const MENU_CAMP = { 2: 1, 4: 2, 5: 3 };   // title row -> CAMPAIGNS index
+const titleRows = () => CAMPAIGNS[0].rec.prog >= 2 ? [0, 1, 2, 4, 5, 6, 3] : [0, 2, 4, 5, 6, 3];
+const MENU_CAMP = { 2: 1, 4: 2, 5: 3, 6: 4 };   // title row -> CAMPAIGNS index
 // row i of n on the title: a gap opens before CONTROLS, and before stage 2 when stage 1 has its new game and continue pair.
 // The block sits centred on MENU.mid.
 function menuRow(i, n) {
@@ -2545,6 +2758,7 @@ function respawn() {
   for (const ic of icicles) if (ic.st === 1 || ic.st === 2) { ic.st = 0; ic.y = 14; ic.vy = 0; }
   if (c.supplies) placeSupplies(c);
   respawnMove();
+  respawnCore();
   // the rig parks again with the health of the phase it had reached, and skips its entrance next time
   const seen = boss.seen;
   const hp0 = boss.dead ? Infinity : boss.hp;
@@ -2673,6 +2887,9 @@ function spawnEnemy(type, x, o = {}) {
   } else if (type === 'peanut') {
     e = { type, x, y: o.y ?? o.base ?? rand(60, 120), r: PEANUT.r, hp: PEANUT.hp, t: 0, seed: rand(0, 6), rot: 0, flash: 0 };
     enemies.push(e);
+  } else if (CORE_SPAWN[type]) {
+    e = CORE_SPAWN[type](x, o);
+    enemies.push(e);
   } else if (type === 'flapper') {
     const base = o.base ?? rand(55, 85);
     e = { type, x, y: base, base, vx: (o.dir || -1) * FLAPPER.cruise, home: o.enc ? null : o.home ?? x, r: FLAPPER.r, hp: FLAPPER.hp,
@@ -2744,7 +2961,8 @@ const centre = e => e.type === 'blob' ? { x: e.x, y: e.y - e.r } : e.type === 'r
   : e.type === 'hoarder' ? { x: e.x, y: e.y - 14 } : e.type === 'waiter' ? { x: e.x, y: e.y - 20 }
   : e.type === 'cable' ? { x: e.x, y: e.y - 5 } : e.type === 'mic' ? { x: e.x, y: e.y - 24 }
   : e.type === 'tweeter' ? { x: e.x, y: e.y - 16 } : e.type === 'tapegun' ? { x: e.x, y: e.y - 12 }
-  : e.type === 'mover' ? { x: e.x + (e.dir || 1) * 4, y: e.y - 16 } : { x: e.x, y: e.y };
+  : e.type === 'mover' ? { x: e.x + (e.dir || 1) * 4, y: e.y - 16 }
+  : CORE_CY[e.type] != null ? { x: e.x, y: e.y - CORE_CY[e.type] } : { x: e.x, y: e.y };
 // true when a thing spanning [x, x + w] is on or near the screen
 const vis = (x, w = 0) => x + w > camX - 40 && x < camX + W + 40;
 
@@ -2814,6 +3032,12 @@ const ENEMY = {
   tapegun: { col: '#e0283c', n: 12, score: 'tapegun', upd: updateTapegun, col2: '#c9954a', say: 'TAPED OUT', sayCol: '#c9954a' },
   mover: { col: '#3a5a8a', n: 14, score: 'mover', upd: updateMover, col2: '#c9a06a', say: 'ON BREAK', sayCol: '#ffe066' },
   peanut: { col: '#fff6e8', n: 5, score: 'peanut', upd: updatePeanut },
+  twin: { col: '#2fb7a8', n: 12, score: 'twin', upd: updateTwin, col2: '#fff6e8', say: 'CANCELED', sayCol: '#7dff5a' },
+  booker: { col: '#ff9d2e', n: 12, score: 'booker', upd: updateBooker, col2: '#3a3548', say: 'NO-SHOW FEE', sayCol: '#ffe066' },
+  rotor: { col: '#8a90a0', n: 14, score: 'rotor', upd: updateRotor, col2: '#ff6b78', say: 'BALANCED', sayCol: '#7dff5a', sp: 120 },
+  handler: { col: '#e8ecf4', n: 14, score: 'handler', upd: updateHandler, col2: '#5ae6ff', say: 'RUN ABORTED', sayCol: '#ff6b78' },
+  dimer: { col: '#ffb347', n: 5, score: 'dimer', upd: updateDimer, col2: '#5ae6ff' },
+  phasing: { col: '#5ae6ff', n: 12, score: 'phasing', upd: updatePhasing, col2: '#ff3df0', say: 'IN PHASE', sayCol: '#5ae6ff' },
 };
 // split is false when the kill is a clean up (a pit, a boss phase break): no children, no loot.
 function killEnemy(e, split = true) {
@@ -2983,7 +3207,7 @@ function updatePlayer(dt) {
     }
     jumpBuf = 0; p.coyote = 0;
   }
-  if (!keys.jump && p.vy < -JUMP_CUT) p.vy = -JUMP_CUT;
+  if (!keys.jump && p.vy < -JUMP_CUT && !(p.launchT > 0)) p.vy = -JUMP_CUT;   // a vortexer launch is not hers to cut short
 
   const wasGround = p.onGround;
   const impact = moveBody(p, dt);
@@ -3026,7 +3250,7 @@ function fireWeapon() {
     shot(base, Wp.speed, { kind: 'tip', tier: Wp.tier, pierce: Wp.pierce || 0, hit: null, gnd });
   }
   p.fireCd = Wp.cd;
-  if ((isGrant() || isSwag()) && sfx.fireGrant[id]) sfx.fireGrant[id](); else if (sfx.fire[id]) sfx.fire[id]();
+  if ((isGrant() || isSwag() || isCoreKit()) && sfx.fireGrant[id]) sfx.fireGrant[id](); else if (sfx.fire[id]) sfx.fire[id]();
   // the antibiotic gun stays in hand when dry, so a held trigger fires each new dose
   if (id !== 'p10' && --kit.ammo[id] <= 0) { kit.ammo[id] = 0; if (id !== 'abx') ammoOut(id); }
 }
@@ -3107,6 +3331,7 @@ function updateLevel(dt) {
   updateHazards(dt);
   updateScooped(dt);
   updateMove(dt);
+  updateCore(dt);
 
   POSTDOCS.forEach((d, i) => {
     const st = lvl.pd[i], r = lvl.pdr[i];
@@ -3118,7 +3343,7 @@ function updateLevel(dt) {
         r.lob = true;
         pickups.push({ type: d.gives, x: d.x, y: d.y - 14, landed: false, life: Infinity,
                        arc: { x0: d.x + 4, y0: d.y - 14, x1: d.x + 18, y1: d.y - 7, t: 0 } });
-        const gifts = isGrant() ? GIFT_NAME_GRANT : isSwag() ? GIFT_NAME_SWAG : GIFT_NAME;
+        const gifts = isCoreKit() ? GIFT_NAME_CORE : isGrant() ? GIFT_NAME_GRANT : isSwag() ? GIFT_NAME_SWAG : GIFT_NAME;
         if (gifts[d.gives]) floater(d.x, d.y - 52, gifts[d.gives], '#ffe066');
         sfx.toss();
       }
@@ -3183,7 +3408,7 @@ function updateEncounter(dt) {
     floater(p.x, p.y - 34, '+' + ENC.bonus, '#ffe066');
     camMin = lock.x;
     // the gun must not be missed, so its chute never times out
-    if (en.drop) pickups.push({ type: en.drop, x: lock.x + 240, y: -10, landed: false, life: en.drop === 'abxgun' ? Infinity : PICKUP_LIFE, chute: true });
+    if (en.drop) pickups.push({ type: en.drop, x: en.dropX ?? lock.x + 240, y: -10, landed: false, life: en.drop === 'abxgun' ? Infinity : PICKUP_LIFE, chute: true });
     lock = null;
     goT = 2;
     sfx.chime();
@@ -3195,7 +3420,7 @@ const entryX = left => left ? camX - ENC.side : camX + W + ENC.side;
 // The side a lock spawn comes in from. A floor walker whose entry is over a pit would drop out of the fight unseen,
 // so it comes in from the other side instead.
 function entryLeft(sp) {
-  const left = sp.from === 'L', flier = sp.type === 'puff' || sp.type === 'pigeon' || sp.type === 'redtape' || sp.type === 'comment' || sp.type === 'pointer' || sp.type === 'footnote' || sp.type === 'pvalue' || sp.type === 'peanut';
+  const left = sp.from === 'L', flier = sp.type === 'puff' || sp.type === 'pigeon' || sp.type === 'redtape' || sp.type === 'comment' || sp.type === 'pointer' || sp.type === 'footnote' || sp.type === 'pvalue' || sp.type === 'peanut' || sp.type === 'handler' || sp.type === 'phasing';
   const pit = x => PITS.some(q => x > q.x - 2 && x < q.x + q.w + 2);
   return !flier && pit(entryX(left)) && !pit(entryX(!left)) ? !left : left;
 }
@@ -6660,6 +6885,1449 @@ function drawMoveDark() {
   if (rideStalled()) text('STALLED BETWEEN 4 AND 5', W / 2, 108, 8, '#ff6b78', 'center', INK);
 }
 
+// ---------- CORE FACILITY ----------
+// Stage 5, one long level: the booking calendar (time slots that other people book out from under her, and a queue that
+// moves backward), the instrument room (vortexers set to touch), inside the flow cell (clusters that only hold her while
+// lit, air bubbles in the line), then the sequencer and the man who runs it.
+const isCore = () => L.id === 'core';
+const SLOT = { open: 2.6, warn: 0.9, off: 3.0, mine: 5 };
+const SLOT_P = SLOT.open + SLOT.warn + SLOT.off;
+const ALIASES = ['J. ABRONI', 'JAY BRONEY', 'DR. NOT JABRONI', 'A STUDENT (HIS)', 'PROF. J', 'J. A. BRONI', 'JABRONI LAB 2', 'G. ARY', 'J. (MAINTENANCE)'];
+const QUEUE = { wait: 1.0, back: 420 };
+const VORTEX = { kick: 500, t: 0.6 };
+const CYC = { T: 1.0, names: 'ACGT', col: ['#7dff5a', '#5ae6ff', '#ffe066', '#ff6b78'] };
+const BUBBLE = { r: 9, every: 2.3, vx: -46, hp: 2, shove: -150, shoveT: 0.28 };
+const TWIN = { hp: 5, r: 9, walk: 36, reT: 2.2, cap: 2 };
+const BOOKER = { hp: 6, r: 9, walk: 44, telT: 0.6, cd: 1.8, reach: 170, hold: 6 };
+const ROTOR = { hp: 7, r: 9, spinT: 0.8, speed: 175, flyT: 3.0, restT: 1.2, top: 70 };
+const HANDLER = { hp: 8, r: 10, y: 52, cruise: 54, telT: 0.85, cd: 2.2, gap: 16, n: 8, fall: 230 };
+const DIMER = { hp: 1, r: 6.5, run: 52, ampT: 4.5, cap: 10, bossCap: 6 };
+const PHASING = { hp: 6, r: 8, lag: 0.9, fade: 1.0 };
+const CORE_CY = { twin: 11, booker: 14, rotor: 9, handler: 0, dimer: 9, phasing: 12 };   // centre height above e.y
+let co = { t: 0, trail: [], bubbles: [], bubT: 0, mail: null, mailT: 0, qT: 0, qBack: null, num: 47, vx: 0, vxT: 0 };
+
+const isSlot = pl => pl.look === 'slot';
+const inQueue = x => (L.queues || []).some(q => x > q.x && x < q.x + q.w);
+// 0 open, 1 somebody is typing, 2 booked by somebody else (not solid), 3 hers
+function slotState(pl) {
+  if (pl.mine > 0) return 3;
+  if (pl.tk) return pl.tk.t < pl.tk.warn ? 1 : 2;
+  if (pl.arena) return 0;
+  const c = (co.t + (pl.ph || 0)) % SLOT_P;
+  return c < SLOT.open ? 0 : c < SLOT.open + SLOT.warn ? 1 : 2;
+}
+const slotAlias = pl => pl.tk ? pl.tk.name : ALIASES[(Math.floor((co.t + (pl.ph || 0)) / SLOT_P) + Math.round(pl.x)) % ALIASES.length];
+// Somebody takes a slot by name: a short warning, then it is gone for hold seconds. Hers cannot be taken.
+function takeSlot(pl, name, warn, hold, by = null) {
+  if (pl.mine > 0 || pl.tk) return false;
+  pl.tk = { t: 0, warn, hold, name, by };
+  return true;
+}
+// 2 lit, 1 lit and about to go dark, 0 dark. The light runs A, C, G, T; each cluster stays lit for two calls.
+function clusterLit(pl) {
+  if (pl.steady) return 2;
+  const cur = Math.floor(co.t / CYC.T) % 4, d = (cur - pl.base + 4) % 4;
+  return d === 0 ? 2 : d === 1 ? (co.t % CYC.T > CYC.T - 0.45 ? 1 : 2) : 0;
+}
+function resetCorePlats() {
+  for (const pl of PLATS) {
+    if (isSlot(pl)) { pl.mine = 0; pl.tk = null; pl.off = false; pl.st = 0; pl.pl = 0; }
+    else if (pl.look === 'cluster') { pl.off = false; pl.lit = 2; }
+  }
+}
+function initCore() {
+  if (!isCore()) return;
+  co = { t: 0, trail: [], bubbles: [], bubT: 1, mail: null, mailT: 0, qT: 0, qBack: null, num: 47, vx: 0, vxT: 0 };
+  resetCorePlats();
+}
+function respawnCore() {
+  if (!isCore()) return;
+  Object.assign(co, { trail: [], bubbles: [], bubT: 1, vxT: 0, qT: 0, qBack: null });
+  resetCorePlats();
+}
+function updateCore(dt) {
+  if (!isCore()) return;
+  const p = player;
+  co.t += dt;
+  p.launchT = Math.max(0, (p.launchT || 0) - dt);
+  // time slots
+  for (const pl of PLATS) {
+    if (isSlot(pl)) {
+      const was = pl.off;
+      pl.mine = Math.max(0, (pl.mine || 0) - dt);
+      if (pl.tk) { pl.tk.t += dt; if (pl.tk.t >= pl.tk.warn + pl.tk.hold || (pl.tk.by && pl.tk.by.hp <= 0)) pl.tk = null; }
+      pl.st = slotState(pl); pl.off = pl.st === 2;
+      if (pl.off && !was && vis(pl.x, pl.w)) {
+        tone(520, 260, 0.12, 'square', 0.02);
+        if (p.onPlat && p.plat === pl) floater(pl.x + pl.w / 2, pl.y - 14, 'DOUBLE BOOKED', '#ff6b78');
+      }
+    } else if (pl.look === 'cluster') { pl.lit = clusterLit(pl); pl.off = pl.lit === 0; }
+  }
+  // the queue: stand between the ropes too long and she goes to the back of the line
+  const walker = e => (e.type === 'twin' || e.type === 'booker' || e.type === 'dimer') && e.y >= FLOOR - 1;
+  const q = (L.queues || []).find(q => p.x > q.x && p.x < q.x + q.w);
+  if (co.qBack != null) {
+    const to = Math.max(co.qBack, camX + 8);
+    p.x = Math.max(to, p.x - QUEUE.back * dt);
+    if (p.x <= to + 0.5 || state !== 'play') co.qBack = null;
+  } else if (!q) co.qT = 0;
+  else if (p.onGround && !p.onPlat && state === 'play') {
+    hintFire('queue');
+    if ((co.qT += dt) >= QUEUE.wait) {
+      co.qT = 0; co.qBack = q.x - 10; co.num++;
+      floater(p.x, p.y - 36, 'BACK OF THE LINE', '#ff6b78'); floater(p.x, p.y - 48, 'YOU ARE NOW NUMBER ' + co.num, '#ffe066');
+      tone(700, 350, 0.2, 'square', 0.04);
+    }
+  }
+  // vortexers: touch one and up she goes
+  for (const vx of L.vortexes || []) {
+    if (p.onGround && !p.onPlat && Math.abs(p.x - vx) < 11 && state === 'play') {
+      p.vy = -VORTEX.kick; p.y -= 1; p.onGround = false; p.coyote = 0; p.launchT = VORTEX.t; p.sq = 0.3;
+      co.vx = vx; co.vxT = 0.5;
+      tone(120, 900, 0.3, 'sawtooth', 0.04); floater(vx, FLOOR - 30, 'BZZZZT', '#5ae6ff'); hintFire('vortex');
+    }
+    for (const e of enemies) if (e.hp > 0 && walker(e) && Math.abs(e.x - vx) < 9) { e.vy = -300; e.y -= 2; co.vx = vx; co.vxT = 0.5; }
+  }
+  co.vxT -= dt;
+  // air bubbles drift up the wash lanes against her
+  if ((co.bubT -= dt) <= 0) {
+    co.bubT = BUBBLE.every;
+    for (const q of PITS) if (q.look === 'lane' && vis(q.x, q.w) && !boss.active) co.bubbles.push({ x: q.x + q.w + 26, x0: q.x - 30, y: rand(160, 186), hp: BUBBLE.hp, seed: rand(0, 6), flash: 0 });
+  }
+  for (const u of co.bubbles) {
+    u.x += BUBBLE.vx * dt; u.flash -= dt;
+    const by = u.y + Math.sin(co.t * 2 + u.seed) * 8;
+    if (u.x < u.x0) u.hp = 0;
+    else if (state === 'play' && Math.hypot(p.x - u.x, p.y - 11 - by) < BUBBLE.r + 8) {
+      u.hp = 0; p.shoveT = BUBBLE.shoveT; p.vy = Math.min(p.vy, -90);
+      burst(u.x, by, '#dff1ff', 8, 80); tone(900, 300, 0.1, 'sine', 0.05); floater(p.x, p.y - 36, 'BLOOP', '#bfe9ff'); hintFire('bubble');
+    }
+    if (vis(u.x - 10, 20)) hintFire('bubble');
+  }
+  co.bubbles = co.bubbles.filter(u => u.hp > 0);
+  if (p.shoveT > 0) { p.shoveT -= dt; p.x = Math.max(camX + 8, p.x + BUBBLE.shove * dt); }
+  // where she has been, for the thing that follows a second behind
+  co.trail.push({ x: p.x, y: p.y, f: p.facing });
+  if (co.trail.length > 240) co.trail.shift();
+  // mail from the booking system
+  (L.mails || []).forEach((m, i) => {
+    if (p.x < m.x || lvl.seen['mail' + i]) return;
+    lvl.seen['mail' + i] = true;
+    if (p.x < m.x + 300) { co.mail = m; co.mailT = 6; tone(1320, 1320, 0.05, 'sine', 0.04); tone(1760, 1760, 0.08, 'sine', 0.04); }
+  });
+  co.mailT -= dt;
+}
+// Invoices home in, error codes bounce, drips stop at the floor. Runs with the world, so it holds while she is down.
+function coreShots(dt) {
+  if (!isCore()) return;
+  const p = player;
+  for (const s of shots) {
+    if (s.life <= 0) continue;
+    if (s.kind === 'invoice') {
+      const I = BOSS11.invoice, sp = Math.hypot(s.vx, s.vy) || 1;
+      if ((s.age += dt) < I.homeT) {
+        const a = Math.atan2(s.vy, s.vx), want = Math.atan2(p.y - 11 - s.y, p.x - s.x);
+        const na = a + clamp(Math.atan2(Math.sin(want - a), Math.cos(want - a)), -I.turn * dt, I.turn * dt);
+        s.vx = Math.cos(na) * sp; s.vy = Math.sin(na) * sp;
+      }
+      if (s.y > FLOOR - 6) { s.y = FLOOR - 6; s.vy = -Math.abs(s.vy); }
+    } else if (s.kind === 'errcode') {
+      s.rot += dt * 5;
+      if (s.y >= FLOOR - 6 && s.vy > 0) {
+        if (--s.bn < 0) { s.life = 0; burst(s.x, FLOOR - 4, '#ff6b78', 8, 80); floater(s.x, FLOOR - 16, ERR_TAILS[Math.floor(rand(0, ERR_TAILS.length))], '#ff6b78'); }
+        else { s.y = FLOOR - 6; s.vy *= -0.74; tone(300, 200, 0.05, 'square', 0.03); }
+      }
+    } else if (s.kind === 'drip' && s.y >= FLOOR - 3) { s.life = 0; burst(s.x, FLOOR - 2, '#5ae6ff', 3, 40); }
+  }
+}
+// An invoice takes ammunition, not PPE. With nothing left to bill it hurts like anything else.
+function billPlayer(s) {
+  const p = player, T = BOSS11.invoice.take;
+  let took = 0;
+  for (const id in kit.ammo) { if (id === 'abx') continue; const n = Math.ceil(kit.ammo[id] * T); kit.ammo[id] -= n; took += n; }
+  if (!took) { floater(p.x, p.y - 36, 'PAST DUE', '#ff6b78'); hurtPlayer(s.x); return; }
+  if (kit.sel !== 'p10' && kit.sel !== 'abx' && kit.ammo[kit.sel] <= 0) ammoOut(kit.sel);
+  floater(p.x, p.y - 36, 'BILLED: ' + took + ' ROUNDS', '#ffe066'); floater(p.x, p.y - 48, 'PLUS HANDLING FEE', '#ff6b78');
+  burst(s.x, s.y, '#fff6e8', 8, 70); tone(880, 440, 0.2, 'square', 0.04); shake = Math.max(shake, 0.1);
+}
+// A shot books an open slot for her, pops a bubble, disputes an invoice.
+function bulletVsCore(b) {
+  if (!isCore()) return false;
+  for (const pl of PLATS) {
+    if (!isSlot(pl) || b.x < pl.x || b.x > pl.x + pl.w || Math.abs(b.y - pl.y - 4) > 6) continue;
+    const st = pl.st || 0;
+    if (st === 3) return false;
+    if (st === 2 || pl.tk) {
+      if (!(pl.pl > co.t)) { pl.pl = co.t + 1; floater(pl.x + pl.w / 2, pl.y - 10, 'TAKEN', '#ff6b78'); sfx.plink(); }
+      return false;
+    }
+    pl.mine = SLOT.mine;
+    floater(pl.x + pl.w / 2, pl.y - 10, 'BOOKED: YOU', '#5ae6ff'); tone(660, 990, 0.08, 'triangle', 0.04);
+    burst(b.x, b.y, '#5ae6ff', 4, 50);
+    return true;
+  }
+  for (const u of co.bubbles) {
+    const by = u.y + Math.sin(co.t * 2 + u.seed) * 8;
+    if (u.hp <= 0 || Math.hypot(b.x - u.x, b.y - by) > BUBBLE.r + 2) continue;
+    u.flash = 0.08;
+    if (--u.hp <= 0) { score += SCORE.bubble; burst(u.x, by, '#dff1ff', 8, 80); tone(900, 300, 0.1, 'sine', 0.05); floater(u.x, by - 12, 'POP', '#bfe9ff'); }
+    return true;
+  }
+  for (const s of shots) {
+    if (s.life <= 0 || !s.pop || Math.abs(b.x - s.x) > 9 || Math.abs(b.y - s.y) > 8) continue;
+    s.life = 0; score += SCORE.invoice;
+    burst(s.x, s.y, '#fff6e8', 6, 60); floater(s.x, s.y - 10, 'DISPUTED', '#7dff5a'); sfx.plink();
+    return true;
+  }
+  return false;
+}
+
+// ---------- CORE FACILITY enemies ----------
+const CORE_SPAWN = {
+  twin: (x, o) => ({ type: 'twin', x, y: o.y ?? FLOOR, vy: 0, r: TWIN.r, hp: TWIN.hp, dir: o.dir || -1, mate: null, re: 0, solo: !!o.solo, k: o.k || 0, step: rand(0, 6), flash: 0 }),
+  booker: (x, o) => ({ type: 'booker', x, y: FLOOR, vy: 0, r: BOOKER.r, hp: BOOKER.hp, mode: 'walk', t: rand(0.8, 1.6), dir: o.dir || -1, slot: null,
+                       alias: ALIASES[Math.floor(rand(0, ALIASES.length))], step: 0, flash: 0 }),
+  rotor: (x, o) => ({ type: 'rotor', x, y: FLOOR, vx: 0, vy: 0, r: ROTOR.r, hp: ROTOR.hp, mode: 'rest', t: rand(0.4, 1), home: o.enc ? null : o.home ?? x, spin: 0, flash: 0 }),
+  handler: (x, o) => ({ type: 'handler', x, y: HANDLER.y, vx: 0, r: HANDLER.r, hp: HANDLER.hp, mode: 'cruise', t: rand(1, 1.8), home: o.enc ? null : o.home ?? x, clog: 3, bob: 0, flash: 0 }),
+  dimer: (x, o) => ({ type: 'dimer', x, y: o.y ?? FLOOR, vy: 0, r: DIMER.r, hp: DIMER.hp, dir: o.dir || -1, t: rand(0, 2), hop: rand(0, 6), flash: 0 }),
+  phasing: (x, o) => ({ type: 'phasing', x, y: FLOOR, home: o.enc ? null : o.home ?? null, r: PHASING.r, hp: PHASING.hp, dir: 1, t: 0, fade: PHASING.fade, flash: 0 }),
+};
+// Double booking: two bookings for the same hour. Cancel one and the other books it back in (twice at most), unless it goes too.
+function updateTwin(e, dt, mult) {
+  const p = player;
+  if (!e.solo) {
+    e.solo = true;
+    const m = spawnEnemy('twin', e.x + 22, { solo: true, enc: e.enc, dir: e.dir, k: 1 });
+    m.mate = e; e.mate = m;
+  }
+  if (walkerFall(e, dt)) return;
+  e.step += dt * 8;
+  if (onScreen(e, 4)) hintFire('twin');
+  faceTo(e, p.x);
+  if (!pitAhead(e.x, e.dir) && Math.abs(p.x - e.x) > 6) e.x += e.dir * TWIN.walk * mult * dt;
+  if (e.mate && e.mate.hp <= 0 && (e.n || 0) < TWIN.cap) {
+    e.re += dt;
+    if (e.re >= TWIN.reT) {
+      e.re = 0;
+      const m = spawnEnemy('twin', clamp(e.x - e.dir * 22, camX + 12, camX + W - 12), { solo: true, enc: e.enc, dir: e.dir, k: 1 - e.k });
+      m.mate = e; e.mate = m; m.n = e.n = (e.n || 0) + 1;
+      floater(m.x, m.y - 30, 'BOOKED BACK IN', '#ff6b78'); burst(m.x, m.y - 12, '#fff6e8', 8, 70); tone(300, 600, 0.15, 'square', 0.03);
+    }
+  }
+}
+// Power user: books the open slot nearest her from his phone. While he lives the booking stands.
+function updateBooker(e, dt, mult) {
+  const p = player;
+  if (walkerFall(e, dt)) return;
+  e.t -= dt;
+  if (onScreen(e, 6)) hintFire('booker');
+  if (e.mode === 'walk') {
+    e.step += dt * 9;
+    const mid = pl => pl.x + pl.w / 2;
+    const sl = e.t <= 0 && onScreen(e, 6)
+      ? PLATS.filter(pl => isSlot(pl) && slotState(pl) === 0 && Math.abs(mid(pl) - p.x) < BOOKER.reach && vis(pl.x, pl.w)).sort((a, b) => Math.abs(mid(a) - p.x) - Math.abs(mid(b) - p.x))[0]
+      : null;
+    if (sl) { e.mode = 'tel'; e.t = BOOKER.telT; e.slot = sl; tone(900, 1300, 0.08, 'square', 0.02); return; }
+    if (e.t <= 0) e.t = 0.5;
+    faceTo(e, p.x);
+    if (!pitAhead(e.x, e.dir) && Math.abs(p.x - e.x) > 6) e.x += e.dir * BOOKER.walk * mult * dt;
+  } else if (e.t <= 0) {
+    if (e.slot && takeSlot(e.slot, e.alias, 0.5, BOOKER.hold, e)) { floater(e.x, e.y - 36, 'BOOKED IT', '#ff6b78'); tone(1300, 900, 0.08, 'square', 0.03); }
+    e.mode = 'walk'; e.t = BOOKER.cd; e.slot = null;
+  }
+}
+// Unbalanced rotor: rests, winds up, then goes round the room off the floor, the ceiling and the walls.
+function updateRotor(e, dt, mult) {
+  const p = player;
+  e.t -= dt;
+  const ping = () => { tone(1800, 1200, 0.04, 'square', 0.03); burst(e.x, e.y - 9, '#c9d4f5', 3, 60); };
+  if (e.mode === 'rest') {
+    if (walkerFall(e, dt)) return;
+    e.spin += dt * 2;
+    if (e.enc && !onScreen(e, 16)) e.x += Math.sign(camX + W / 2 - e.x) * 70 * dt;   // rolls into a fight
+    else if (e.t <= 0 && Math.abs(p.x - e.x) < 230 && onScreen(e, 6)) { e.mode = 'spin'; e.t = ROTOR.spinT; tone(200, 1400, ROTOR.spinT, 'sawtooth', 0.03); hintFire('rotor'); }
+  } else if (e.mode === 'spin') {
+    e.spin += dt * (6 + 30 * (1 - e.t / ROTOR.spinT));
+    if (e.t <= 0) { e.mode = 'fly'; e.t = ROTOR.flyT; e.vx = (Math.sign(p.x - e.x) || -1) * ROTOR.speed * 0.72 * mult; e.vy = -ROTOR.speed * 0.72 * mult; }
+  } else if (e.mode === 'fly') {
+    e.spin += dt * 34;
+    e.x += e.vx * dt; e.y += e.vy * dt;
+    const free = e.enc || e.home == null, lo = free ? camX + 12 : e.home - 150, hi = free ? camX + W - 12 : e.home + 150;
+    if ((e.x < lo && e.vx < 0) || (e.x > hi && e.vx > 0)) { e.vx = -e.vx; ping(); }
+    if (e.y < ROTOR.top && e.vy < 0) { e.vy = -e.vy; ping(); }
+    if (e.y > FLOOR && e.vy > 0 && !inPit(e.x)) { e.y = FLOOR; e.vy = -e.vy; ping(); }
+    if (e.t <= 0) { e.mode = 'drop'; e.vy = 0; }
+  } else {
+    e.spin += dt * 10; e.vx *= Math.pow(0.05, dt);
+    e.x += e.vx * dt;
+    if (!walkerFall(e, dt)) { e.mode = 'rest'; e.t = ROTOR.restT; e.vx = 0; }
+  }
+}
+// Liquid handler: follows her along the ceiling rail and dispenses eight channels at once. One tip is always clogged.
+function updateHandler(e, dt, mult) {
+  const p = player;
+  e.t -= dt; e.bob += dt;
+  if (e.mode === 'cruise') {
+    const dx = p.x - e.x;
+    e.vx = Math.abs(dx) > 10 ? Math.sign(dx) * HANDLER.cruise * mult : 0;
+    e.x += e.vx * dt;
+    if (!e.enc && e.home != null) e.x = clamp(e.x, e.home - 170, e.home + 170);
+    if (e.t <= 0 && Math.abs(dx) < 70 && onScreen(e, 20)) {
+      e.mode = 'tel'; e.t = HANDLER.telT; e.clog = 1 + Math.floor(rand(0, HANDLER.n - 2));
+      tone(700, 700, 0.06, 'square', 0.02); tone(900, 900, 0.1, 'square', 0.02); hintFire('handler');
+    }
+  } else if (e.t <= 0) {
+    for (let i = 0; i < HANDLER.n; i++) if (i !== e.clog) shots.push({ kind: 'drip', x: handlerTip(e, i), y: e.y + 16, vx: 0, vy: HANDLER.fall, life: 2, hw: 6, hh: 9 });
+    floater(handlerTip(e, e.clog), e.y + 30, 'CLOGGED', '#ff6b78');
+    tone(1500, 500, 0.12, 'triangle', 0.03);
+    e.mode = 'cruise'; e.t = HANDLER.cd;
+  }
+}
+const handlerTip = (e, i) => e.x + (i - (HANDLER.n - 1) / 2) * HANDLER.gap;
+// Adapter dimer: one hit, runs at her, and every few seconds there are two of it.
+function updateDimer(e, dt, mult) {
+  const p = player;
+  if (walkerFall(e, dt)) return;
+  e.t += dt; e.hop += dt * 12;
+  if (onScreen(e, 4)) hintFire('dimer');
+  faceTo(e, p.x, 4);
+  if (!pitAhead(e.x, e.dir)) e.x += e.dir * DIMER.run * mult * dt;
+  if (e.t >= DIMER.ampT) {
+    e.t = 0;
+    if (onScreen(e, 4) && enemies.filter(d => d.type === 'dimer' && d.hp > 0).length < (boss.active ? DIMER.bossCap : DIMER.cap)) {
+      spawnEnemy('dimer', e.x - e.dir * 10, { enc: e.enc, dir: e.dir }).t = 0;
+      floater(e.x, e.y - 16, 'x2', '#ffe066'); burst(e.x, e.y - 4, '#ffb347', 5, 60); tone(500, 1000, 0.08, 'triangle', 0.03);
+    }
+  }
+}
+// Phasing: an echo of her that goes where she went, a second late. It fades in before it can touch her.
+function updatePhasing(e, dt) {
+  if (e.home != null) {
+    // a placed one stays put, unseen, until she walks into it
+    if (player.x < e.home - 60) { e.fade = PHASING.fade; return; }
+    e.home = null;
+  }
+  e.t += dt; e.fade = Math.max(0, e.fade - dt);
+  const n = Math.round(PHASING.lag * 60), tr = co.trail;
+  const q = tr[Math.max(0, tr.length - 1 - n)];
+  if (q) { e.x = q.x; e.y = q.y; e.dir = q.f; }
+  if (onScreen(e)) hintFire('phasing');
+}
+function drawTwin(e) {
+  const x = e.x, y = e.y, bob = Math.abs(Math.sin(e.step)) * 1.5, leg = Math.sin(e.step) * 2.5, col = e.k ? '#ff9d2e' : '#2fb7a8';
+  const alone = e.mate && e.mate.hp <= 0 && (e.n || 0) < TWIN.cap;
+  for (const s of [-1, 1]) { rr(x + s * 3 - 1.5 + s * leg * 0.4, y - 5, 3, 5, 1.2); paint('#3a3548', INK, 0.9); }
+  // a calendar entry on legs
+  rr(x - 9, y - 23 - bob, 18, 19, 2); paint(hotCol(e, '#fff6e8'), INK, 1.3);
+  rr(x - 9, y - 23 - bob, 18, 5.5, 2); paint(hotCol(e, col), INK, 1);
+  text('09:00', x, y - 20 - bob, 3.4, '#ffffff');
+  text('SEQ', x, y - 7.5 - bob, 3.6, col);
+  const [lx, ly] = lookAt(x, y - 14);
+  eye(x - 3.2, y - 13.5 - bob, 2.1, lx, ly); eye(x + 3.2, y - 13.5 - bob, 2.1, lx, ly);
+  if (alone) {
+    // booking the other one again: the ring fills
+    const u = e.re / TWIN.reT;
+    circ(x, y - 33, 4.5); paint('rgba(16,20,43,.6)', INK, 1);
+    ctx.beginPath(); ctx.arc(x, y - 33, 4.5, -Math.PI / 2, -Math.PI / 2 + TAU * u); paint(null, '#ff6b78', 2);
+    if (Math.floor(time * 8) % 2) text('+1', x, y - 32.6, 4, '#ffffff');
+  }
+}
+function drawBooker(e) {
+  const x = e.x, y = e.y, d = e.dir || 1, hit = e.flash > 0, leg = e.mode === 'walk' ? Math.sin(e.step) * 3 : 0, tel = e.mode === 'tel';
+  if (tel && e.slot) {
+    ctx.setLineDash([2, 3]);
+    ctx.beginPath(); ctx.moveTo(x + d * 7, y - 28); ctx.lineTo(e.slot.x + e.slot.w / 2, e.slot.y + 8); paint(null, 'rgba(255,107,120,.85)', 1);
+    ctx.setLineDash([]);
+  }
+  ctx.save(); ctx.translate(x, y); ctx.scale(d, 1);
+  rr(-5 + leg * 0.5, -9, 4, 9, 1.4); paint('#3a3548', INK, 1);
+  rr(0 - leg * 0.5, -9, 4, 9, 1.4); paint('#3a3548', INK, 1);
+  // a fleece vest over a hoodie, a travel mug, the phone held out at arm's length
+  rr(-7, -24, 13, 16, 3); paint(hit ? '#ffffff' : '#6a7a4a', INK, 1.2);
+  rr(-7, -24, 4, 16, 2); paint(hit ? '#ffffff' : '#3a4a2a', null);
+  rr(-10, -17, 4, 7, 1.2); paint('#c9ccd8', INK, 0.8);
+  ctx.beginPath(); ctx.moveTo(3, -20); ctx.lineTo(8, tel ? -27 : -19); paint(null, INK, 2.6); paint(null, '#f0c8a6', 1.4);
+  rr(6.5, tel ? -32 : -23, 4, 6.5, 0.8); paint(tel && Math.floor(time * 12) % 2 ? '#ff6b78' : '#14243a', INK, 0.8);
+  circ(-1, -30, 5.8); paint(hit ? '#ffffff' : '#e8b890', INK, 1.2);
+  ctx.beginPath(); ctx.arc(-1, -31, 6, Math.PI * 0.95, Math.PI * 2.05); ctx.closePath(); paint('#ff9d2e', INK, 1);   // beanie
+  circ(-1, -37.5, 1.6); paint('#ff9d2e', INK, 0.8);
+  ctx.restore();
+  const [lx, ly] = lookAt(x, y - 30);
+  eye(x + d * 1.5, y - 29.5, 1.8, lx, ly);
+  if (tel) text('!', x, y - 46, 9, '#ffe066', 'center', INK);
+}
+function drawRotor(e) {
+  const fly = e.mode === 'fly', wob = e.mode === 'spin' ? Math.sin(time * 70) * 1.5 : 0;
+  const x = e.x + wob, y = e.y - 9;
+  if (fly) { ctx.globalAlpha = 0.3; circ(x - e.vx * 0.04, y - e.vy * 0.04, 10); paint('#c9d4f5', null); ctx.globalAlpha = 1; }
+  ctx.save(); ctx.translate(x, y); ctx.rotate(e.spin);
+  circ(0, 0, 9.5); paint(vgrad(-9, 9, hotCol(e, '#aab0c0'), hotCol(e, '#5a6070')), INK, 1.4);
+  for (let i = 0; i < 6; i++) {
+    const a = i * TAU / 6;
+    // five empty buckets and the one tube nobody counterweighted
+    circ(Math.cos(a) * 6, Math.sin(a) * 6, 1.9); paint(i ? '#1c1c24' : '#ff6b78', INK, 0.7);
+  }
+  circ(0, 0, 2.6); paint('#ffe066', INK, 0.9);
+  ctx.restore();
+  if (e.mode === 'spin') text('!', e.x, e.y - 26, 9, '#ffe066', 'center', INK);
+  else if (e.mode === 'rest' || e.mode === 'drop') { const [lx, ly] = lookAt(x, y); eye(x - 2.6, y - 0.5, 1.7, lx, ly); eye(x + 2.6, y - 0.5, 1.7, lx, ly); }
+}
+function drawHandler(e) {
+  const x = e.x, y = e.y, tel = e.mode === 'tel', u = tel ? 1 - e.t / HANDLER.telT : 0;
+  // the rail it rides, the carriage, and the eight channel head
+  rr(x - 90, y - 18, 180, 4, 1.5); paint('#5d6f9e', INK, 1);
+  ctx.beginPath(); for (let rx = x - 84; rx < x + 88; rx += 12) { ctx.moveTo(rx, y - 17); ctx.lineTo(rx, y - 15); } paint(null, 'rgba(16,20,43,.5)', 1);
+  rr(x - 14, y - 16, 28, 14, 3); paint(hotCol(e, '#e8ecf4'), INK, 1.3);
+  rr(x - 10, y - 13, 12, 6, 1.5); paint('#14243a', INK, 0.8);
+  text(tel ? 'DISP' : 'IDLE', x - 4, y - 9.8, 3, tel ? '#ffe066' : '#7dff5a');
+  rr(x - 62, y - 2, 124, 8, 2); paint(hotCol(e, '#c9d4f5'), INK, 1.2);
+  for (let i = 0; i < HANDLER.n; i++) {
+    const tx = handlerTip(e, i), bad = tel && i === e.clog;
+    ctx.beginPath(); ctx.moveTo(tx - 2.2, y + 6); ctx.lineTo(tx, y + 14); ctx.lineTo(tx + 2.2, y + 6); ctx.closePath(); paint(bad ? '#ff6b78' : '#fff6e8', INK, 0.8);
+    if (!tel) continue;
+    if (bad) { text('x', tx, y + 20, 6, '#ff6b78', 'center', INK); continue; }
+    circ(tx, y + 15 + u * 2, 1 + u * 2); paint('#5ae6ff', INK, 0.6);
+    if (Math.floor(time * 12) % 2) {
+      ctx.setLineDash([2, 5]);
+      ctx.beginPath(); ctx.moveTo(tx, y + 22); ctx.lineTo(tx, FLOOR - 2); paint(null, 'rgba(90,230,255,.55)', 1);
+      ctx.setLineDash([]);
+    }
+  }
+  const [lx, ly] = lookAt(x + 7, y - 9);
+  eye(x + 7.5, y - 9.5, 2.4, lx, ly);
+}
+function drawDimer(e) {
+  const x = e.x, y = e.y - Math.abs(Math.sin(e.hop)) * 3, d = e.dir || 1;
+  ctx.save(); ctx.translate(x, y - 9); ctx.scale(d * 1.35, 1.35);
+  // two adapters stuck to each other and nothing in between
+  ctx.save(); ctx.rotate(-0.5); rr(-5.5, -1.6, 7, 3.2, 1.4); paint(hotCol(e, '#ffb347'), INK, 0.9); ctx.restore();
+  ctx.save(); ctx.rotate(0.5); rr(-1.5, -1.6, 7, 3.2, 1.4); paint(hotCol(e, '#5ae6ff'), INK, 0.9); ctx.restore();
+  circ(1, -0.4, 1.5); paint('#ffffff', INK, 0.6); circ(1.5, -0.4, 0.7); paint(INK, null);
+  ctx.restore();
+}
+function drawPhasing(e) {
+  const a = (1 - e.fade / PHASING.fade) * (e.flash > 0 ? 1 : 0.7), d = e.dir || 1;
+  // her outline twice over, a little out of register
+  for (const [ox, col] of [[-2.5, '#ff3df0'], [2.5, '#5ae6ff']]) {
+    ctx.save(); ctx.globalAlpha = a * 0.75; ctx.translate(e.x + ox + Math.sin(time * 23 + ox) * 0.8, e.y); ctx.scale(d, 1);
+    rr(-4.5, -7, 3.6, 7, 1.4); paint(col, null); rr(1, -7, 3.6, 7, 1.4); paint(col, null);
+    rr(-6, -17, 12, 11, 3); paint(col, null);
+    circ(0.5, -22, 6.2); paint(col, null);
+    rr(-5, -25.5, 11.5, 2.2, 1); paint('#ffffff', null);
+    rr(-1.5, -23, 7, 2.6, 1); paint('#10142b', null);
+    ctx.restore();
+  }
+  ctx.globalAlpha = 1;
+  if (e.fade > 0 && Math.floor(time * 10) % 2) text('...', e.x, e.y - 34, 7, '#5ae6ff', 'center', INK);
+}
+
+// ---------- CORE FACILITY drawing ----------
+const CORE_PLAT = {
+  // a time slot in the calendar: a card with the hour on it. Booked by somebody else it is only an outline.
+  slot(pl) {
+    const { x, y, w } = pl, st = pl.st || 0, mid = x + w / 2;
+    if (st === 2) {
+      ctx.setLineDash([3, 3]); rr(x, y, w, 9, 2); paint('rgba(255,107,120,.12)', 'rgba(255,107,120,.8)', 1); ctx.setLineDash([]);
+      textFit('BOOKED: ' + slotAlias(pl), mid, y + 4.8, 3.6, w - 4, '#ff6b78');
+      return;
+    }
+    const pend = st === 1, mine = st === 3, blink = pend && Math.floor(time * 10) % 2;
+    const bar = mine ? '#4aa3ff' : pend ? '#ffe066' : '#3fbf6a';
+    rr(x, y, w, 9, 2); paint(blink ? '#fff3b8' : '#fff6e8', INK, 1.2);
+    rr(x, y, 4, 9, 1.5); paint(bar, INK, 0.8);
+    text(pl.label || '', x + 6, y + 4.8, 3.8, INK, 'left');
+    textFit(mine ? 'YOU' : pend ? 'PENDING' + '.'.repeat(1 + Math.floor(time * 6) % 3) : 'OPEN', x + w - 12, y + 4.8, 3.6, 20, mine ? '#2a6ac0' : pend ? '#b8742a' : '#2a8a4a');
+    if (mine) { rr(x + 2, y + 10.5, (w - 4) * pl.mine / SLOT.mine, 1.6, 0.8); paint(pl.mine < 1.2 && Math.floor(time * 10) % 2 ? '#ff6b78' : '#4aa3ff', null); }
+  },
+  // front desk: a counter with a bell and a sign nobody reads
+  counter(pl) {
+    const { x, y, w } = pl;
+    rr(x + 3, y + 5, w - 6, FLOOR - y - 5, 2); paint(vgrad(y, FLOOR, '#8a7a6a', '#4a4038'), INK, 1.2);
+    rr(x + 8, y + 12, w - 16, 12, 1); paint('#fff6e8', INK, 0.8);
+    text('BACK IN', x + w / 2, y + 16, 3.4, INK); text('5 MIN', x + w / 2, y + 20.5, 3.4, '#e0283c');
+    rr(x, y, w, 6, 2); paint(vgrad(y, y + 6, '#e8ecf4', '#aab4c8'), INK, 1.2);
+    ctx.beginPath(); ctx.arc(x + w - 12, y, 4, Math.PI, 0); ctx.closePath(); paint('#ffe066', INK, 0.9);
+    circ(x + w - 12, y - 4.6, 1); paint('#ffe066', INK, 0.6);
+  },
+  // the NOW SERVING display on its wall bracket
+  board(pl) {
+    const { x, y, w } = pl;
+    ctx.beginPath(); ctx.moveTo(x + w / 2, -4); ctx.lineTo(x + w / 2, y); paint(null, INK, 3); paint(null, '#8494bd', 1.4);
+    rr(x, y, w, 20, 3); paint('#14141c', INK, 1.3);
+    text('NOW SERVING', x + w / 2, y + 6, 3.6, '#ff9d2e');
+    text('3', x + w / 2, y + 14, 7, Math.floor(time * 1.5) % 2 ? '#ff6b78' : '#a8303e');
+  },
+  // lab bench: a chemical-resistant top, a drawer unit, somebody's notes
+  bench(pl) {
+    const { x, y, w } = pl;
+    for (const bx of [x + 5, x + w - 9]) { rr(bx, y + 6, 4, FLOOR - y - 6, 1); paint('#5d6f72', INK, 1); }
+    rr(x + w - 30, y + 6, 22, 26, 1.5); paint('#c9d4d6', INK, 1);
+    for (const dy of [12, 22]) { rr(x + w - 24, y + dy, 10, 2, 0.8); paint('#5d6f72', null); }
+    rr(x, y, w, 7, 2); paint(vgrad(y, y + 7, '#2a3436', '#14181a'), INK, 1.2);
+    rr(x + 8, y - 5, 10, 5, 1); paint('#fff6e8', INK, 0.7);
+    rr(x + 22, y - 9, 5, 9, 1.2); paint('rgba(170,230,255,.8)', INK, 0.7);
+  },
+  // a box that hums: you stand on its lid. The note on it is the important part.
+  instr(pl) {
+    const { x, y, w } = pl;
+    rr(x, y, w, FLOOR - y, 4); paint(vgrad(y, FLOOR, '#e8ecf4', '#9aa6b8'), INK, 1.4);
+    rr(x, y, w, 6, 3); paint('#2fb7a8', INK, 1);
+    rr(x + 6, y + 11, w - 26, 12, 1.5); paint('#14243a', INK, 0.9);
+    text(pl.label || '', x + 6 + (w - 26) / 2, y + 17.4, 3, '#5ae6ff');
+    circ(x + w - 10, y + 15, 2.2); paint(Math.floor(time * 2 + x) % 2 ? '#ff9d2e' : '#7a4a14', INK, 0.7);
+    ctx.beginPath(); for (let i = 0; i < 3; i++) { ctx.moveTo(x + 8, FLOOR - 8 - i * 3.5); ctx.lineTo(x + w - 8, FLOOR - 8 - i * 3.5); } paint(null, 'rgba(16,20,43,.35)', 1);
+    if (pl.note) {
+      const nw = pl.note.length * 2.1 + 6;
+      ctx.save(); ctx.translate(x + w / 2, y + 31); ctx.rotate(-0.06);
+      rr(-nw / 2, -4, nw, 8, 0.6); paint('#ffe066', INK, 0.7); text(pl.note, 0, 0.4, 3.2, INK);
+      ctx.restore();
+    }
+  },
+  // cable tray hung under the ceiling
+  ctray(pl) {
+    const { x, y, w } = pl;
+    for (const bx of [x + 8, x + w - 8]) { ctx.beginPath(); ctx.moveTo(bx, -4); ctx.lineTo(bx, y); paint(null, INK, 2.6); paint(null, '#8494bd', 1.2); }
+    rr(x, y, w, 6, 1.5); paint(vgrad(y, y + 6, '#aab4c8', '#5d6f82'), INK, 1.2);
+    ctx.beginPath(); for (let gx = x + 6; gx < x + w - 3; gx += 6) { ctx.moveTo(gx, y + 1.5); ctx.lineTo(gx, y + 4.5); } paint(null, 'rgba(16,20,43,.4)', 1);
+    for (const [k, c] of [[0.25, '#ff6b78'], [0.6, '#5ae6ff']]) {
+      ctx.beginPath(); ctx.moveTo(x + w * k, y + 6); ctx.quadraticCurveTo(x + w * k + 8, y + 16, x + w * k + 16, y + 6); paint(null, INK, 2.2); paint(null, c, 1);
+    }
+  },
+  // a cluster on the flow cell surface: a cloud of spots in its base colour, bright while it is being read
+  cluster(pl) {
+    const { x, y, w } = pl, lit = pl.lit ?? 2, col = pl.steady ? '#f4f7fc' : CYC.col[pl.base];
+    const on = lit === 2 || (lit === 1 && Math.floor(time * 12) % 2 === 0);
+    ctx.save();
+    if (on) { ctx.shadowColor = col; ctx.shadowBlur = 7 * scale; }
+    ctx.globalAlpha = on ? 1 : 0.28;
+    rr(x, y, w, 6, 3); paint(on ? col : '#4a567f', on ? INK : 'rgba(16,20,43,.6)', 1.1);
+    ctx.restore();
+    ctx.globalAlpha = on ? 0.95 : 0.25;
+    for (let i = 0; i < 7; i++) { circ(x + 4 + (i * 13 + Math.round(x)) % (w - 8), y - 2 - (i * 7) % 5, 1.3 + (i % 3) * 0.5); paint(on ? col : '#8494bd', null); }
+    ctx.globalAlpha = 1;
+    text(pl.steady ? 'CONTROL' : CYC.names[pl.base], x + w / 2, y + 3.3, pl.steady ? 3 : 4.6, on ? INK : 'rgba(201,212,245,.5)');
+  },
+};
+// A wash lane in the flow cell floor: buffer running left, lit from below.
+function drawLane(q) {
+  ctx.fillStyle = '#04081a'; ctx.fillRect(q.x, FLOOR - 1, q.w, H - FLOOR + 21);
+  ctx.fillStyle = vgrad(FLOOR + 14, H, 'rgba(90,170,255,.55)', 'rgba(40,90,200,.9)'); ctx.fillRect(q.x, FLOOR + 14, q.w, H - FLOOR);
+  ctx.beginPath(); for (let x = q.x; x <= q.x + q.w; x += 6) ctx.lineTo(x, FLOOR + 14 + Math.sin(time * 3 + x * 0.09) * 1.4);
+  paint(null, 'rgba(223,241,255,.8)', 1.1);
+  for (let i = 0; i < 4; i++) { const u = (time * 0.5 + i * 0.27) % 1; circ(q.x + q.w * (1 - u), FLOOR + 24 + (i % 2) * 7, 1.4); paint('rgba(223,241,255,.6)', null); }
+  ctx.beginPath(); ctx.moveTo(q.x, FLOOR); ctx.lineTo(q.x, H + 20); ctx.moveTo(q.x + q.w, FLOOR); ctx.lineTo(q.x + q.w, H + 20); paint(null, 'rgba(120,180,255,.7)', 1.5);
+  // which base is being read, on the far wall of the lane
+  const cur = Math.floor(co.t / CYC.T) % 4;
+  for (let i = 0; i < 4; i++) {
+    const cx = q.x + q.w / 2 - 33 + i * 22, on = i === cur;
+    rr(cx - 8, 92, 16, 18, 3); paint(on ? CYC.col[i] : 'rgba(16,20,43,.6)', on ? INK : 'rgba(120,180,255,.4)', 1.1);
+    text(CYC.names[i], cx, 101.5, 10, on ? INK : 'rgba(201,212,245,.45)');
+  }
+  text('NOW READING', q.x + q.w / 2, 84, 4.5, 'rgba(201,212,245,.8)');
+}
+// Queue ropes, vortexers and bubbles. Drawn over the platforms, behind the cast.
+function drawCoreBits() {
+  if (!isCore()) return;
+  for (const q of L.queues || []) {
+    if (!vis(q.x - 20, q.w + 40)) continue;
+    // the mat between the ropes, with a place to stand for everybody
+    rr(q.x, FLOOR - 1.5, q.w, 4, 1.5); paint('#3a4258', INK, 0.8);
+    for (let ax = q.x + 9; ax < q.x + q.w - 6; ax += 18) { rr(ax, FLOOR - 0.6, 5, 1.8, 0.9); paint('#6f7ba6', null); }
+    const seg = q.w / Math.round(q.w / 53);
+    for (let px = q.x; px <= q.x + q.w + 1; px += seg) {
+      rr(px - 1.5, FLOOR - 20, 3, 20, 1); paint('#c9ccd8', INK, 0.9);
+      circ(px, FLOOR - 21, 2.2); paint('#ffe066', INK, 0.8);
+      rr(px - 4, FLOOR - 2, 8, 2.5, 1); paint('#8a90a0', INK, 0.7);
+    }
+    ctx.beginPath(); ctx.moveTo(q.x, FLOOR - 17);
+    for (let px = q.x; px < q.x + q.w - 1; px += seg) ctx.quadraticCurveTo(px + seg / 2, FLOOR - 11, px + seg, FLOOR - 17);
+    paint(null, INK, 2.6); paint(null, '#a8303e', 1.4);
+    // the sign at the near end
+    rr(q.x - 13, FLOOR - 46, 26, 20, 2); paint('#fff6e8', INK, 1);
+    ctx.beginPath(); ctx.moveTo(q.x, FLOOR - 26); ctx.lineTo(q.x, FLOOR - 20); paint(null, INK, 1.6);
+    text('QUEUE', q.x, FLOOR - 41, 4.2, INK); text('YOU ARE', q.x, FLOOR - 35.5, 3, '#6f7ba6'); text('#' + co.num, q.x, FLOOR - 30.4, 4.6, '#e0283c');
+  }
+  if (co.qT > 0 && co.qBack == null) {
+    // how long before the queue notices her standing in it
+    const u = co.qT / QUEUE.wait, px = player.x, py = player.y - 42;
+    rr(px - 12, py, 24, 4, 2); paint('rgba(16,20,43,.75)', INK, 0.8);
+    rr(px - 11, py + 1, 22 * (1 - u), 2, 1); paint(u > 0.6 ? '#ff6b78' : '#ffe066', null);
+  }
+  for (const vx of L.vortexes || []) {
+    if (!vis(vx - 16, 32)) continue;
+    const j = co.vx === vx && co.vxT > 0 ? Math.sin(time * 90) * 1.6 : Math.sin(time * 40 + vx) * 0.25;
+    rr(vx - 12, FLOOR - 9, 24, 9, 2); paint(vgrad(FLOOR - 9, FLOOR, '#3a4a6a', '#1c2440'), INK, 1.2);
+    rr(vx - 8, FLOOR - 5.5, 7, 3, 1); paint('#14141c', INK, 0.6); text('TOUCH', vx - 4.5, FLOOR - 3.8, 2, '#7dff5a');
+    circ(vx + 6, FLOOR - 4, 1.6); paint('#ffe066', INK, 0.6);
+    ctx.beginPath(); ctx.moveTo(vx - 7 + j, FLOOR - 9); ctx.quadraticCurveTo(vx + j, FLOOR - 17, vx + 7 + j, FLOOR - 9); ctx.closePath(); paint('#1c1c24', INK, 1.1);
+    ctx.beginPath(); ctx.ellipse(vx + j, FLOOR - 13.5, 4, 1.4, 0, 0, TAU); paint('#3a3a4a', null);
+  }
+  for (const u of co.bubbles) {
+    const by = u.y + Math.sin(co.t * 2 + u.seed) * 8, r = BUBBLE.r + Math.sin(co.t * 5 + u.seed) * 0.6;
+    circ(u.x, by, r); paint(u.flash > 0 ? 'rgba(255,255,255,.8)' : 'rgba(191,233,255,.22)', 'rgba(223,241,255,.9)', 1.2);
+    ctx.beginPath(); ctx.arc(u.x, by, r - 3, Math.PI * 1.1, Math.PI * 1.5); paint(null, 'rgba(255,255,255,.9)', 1.2);
+  }
+}
+// Screen layer: the booking system's emails.
+function drawCoreHud() {
+  if (!isCore() || state !== 'play' || co.mailT <= 0 || !co.mail || boss.mode === 'intro') return;
+  const m = co.mail, u = clamp(Math.min(co.mailT, 6 - co.mailT) * 4, 0, 1), w = 196, x = W - 6 - w * u, y = 72;
+  ctx.globalAlpha = u;
+  rr(x, y, w, 30, 4); paint('rgba(244,247,252,.94)', INK, 1.2);
+  rr(x + 5, y + 5, 12, 8.5, 1); paint('#4aa3ff', INK, 0.8);
+  ctx.beginPath(); ctx.moveTo(x + 5, y + 5); ctx.lineTo(x + 11, y + 10); ctx.lineTo(x + 17, y + 5); paint(null, INK, 0.8);
+  text('core-noreply@institute', x + 21, y + 7, 4.4, '#6f7ba6', 'left');
+  text('now', x + w - 5, y + 7, 4.4, '#6f7ba6', 'right');
+  textFit(m.sub, x + 5, y + 17, 5.6, w - 10, INK, 'left');
+  textFit(m.body, x + 5, y + 24.6, 5, w - 10, '#3a4258', 'left');
+  ctx.globalAlpha = 1;
+}
+
+// ---------- CORE FACILITY kit art: the sequencing core ----------
+// A signed service contract with a wax seal, about 7 x 10 at scale 1. One half of the bomb.
+function drawContract(x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  rr(-3.5, -5, 7, 10, 0.6); paint('#fbf7ea', INK, 1);
+  ctx.beginPath(); for (const ly of [-3.4, -2, -0.6]) { ctx.moveTo(-2.2, ly); ctx.lineTo(2.2, ly); } paint(null, '#8d99c4', 0.6);
+  // the signature, and the line it sits on
+  ctx.beginPath(); ctx.moveTo(-2.4, 2.9); ctx.lineTo(0.6, 2.9); paint(null, INK, 0.5);
+  ctx.beginPath(); ctx.moveTo(-2.3, 2.3); ctx.quadraticCurveTo(-1.6, 0.4, -1, 2.2); ctx.quadraticCurveTo(-0.4, 3.2, 0.5, 1.4); paint(null, '#2a4aa8', 0.7);
+  // seal with two ribbon tails
+  ctx.beginPath(); ctx.moveTo(1.3, 3); ctx.lineTo(0.9, 5.6); ctx.lineTo(1.9, 4.8); ctx.lineTo(2.9, 5.6); ctx.lineTo(2.5, 3); ctx.closePath(); paint('#b8202e', INK, 0.5);
+  circ(1.9, 2.4, 1.7); paint('#e0283c', INK, 0.7);
+  circ(1.9, 2.4, 0.7); paint(null, '#ffb0b8', 0.5);
+  ctx.restore();
+}
+// An old desk phone: handset on the cradle, coiled cord down the side. About 10 x 9 at scale 1. The bomb, and one half of it.
+function drawDeskPhone(x, y, s = 1) {
+  ctx.save(); ctx.translate(x, y); ctx.scale(s, s);
+  ctx.lineJoin = 'round';
+  // coiled cord
+  ctx.beginPath(); ctx.moveTo(-3.8, -1);
+  for (let i = 0; i < 6; i++) ctx.lineTo(i % 2 ? -3.9 : -5.4, -0.2 + i * 0.85);
+  ctx.lineTo(-3.4, 4.6); paint(null, INK, 0.9);
+  // base, cradle prongs, keypad
+  for (const px of [-3.3, 1.9]) { rr(px, -2, 1.4, 2, 0.4); paint('#c9b98f', INK, 0.7); }
+  ctx.beginPath(); ctx.moveTo(-2.9, -0.6); ctx.lineTo(2.9, -0.6); ctx.lineTo(4.2, 4.6); ctx.lineTo(-4.2, 4.6); ctx.closePath(); paint(vgrad(-0.6, 4.6, '#efe4c6', '#c9b98f'), INK, 1);
+  rr(-1.7, 0.6, 3.4, 2.8, 0.5); paint('#2e3548', null);
+  for (const kx of [-0.8, 0.8]) for (const ky of [1.4, 2.6]) { circ(kx, ky, 0.42); paint('#efe4c6', null); }
+  circ(3, 3.4, 0.5); paint('#ff4d5e', null);
+  // handset
+  rr(-4.8, -4.6, 2.8, 3.4, 1); paint('#2e3548', INK, 0.9);
+  rr(2, -4.6, 2.8, 3.4, 1); paint('#2e3548', INK, 0.9);
+  rr(-4.8, -5, 9.6, 2.4, 1.2); paint('#2e3548', INK, 0.9);
+  ctx.beginPath(); ctx.moveTo(-2.6, -4.2); ctx.lineTo(2.6, -4.2); paint(null, 'rgba(255,255,255,.3)', 0.6);
+  ctx.restore();
+}
+// The core kit in her hand, in the hand frame of drawNinja (muzzle along +x from about x 6.5).
+function drawCoreHeld(id) {
+  if (id === 'p20') {
+    // a box of index primers, caps facing forward
+    rr(6, -3.4, 9, 6.8, 1); paint('#f4f7fc', INK, 1);
+    rr(6, -3.4, 3, 6.8, 0.8); paint('#5a6a9a', null);
+    for (const [cy, c] of [[-2, '#ff9d2e'], [0, '#7dff5a'], [2, '#5ae6ff']]) { rr(14.2, cy - 0.8, 2.6, 1.6, 0.6); paint(c, INK, 0.6); }
+  } else if (id === 'p200') {
+    // a bottle of bead slurry riding on its magnet
+    rr(6.5, -3.2, 7.5, 5.6, 1.6); paint('#eaf4ff', INK, 1);
+    rr(7.2, -1.2, 6.1, 3, 1); paint('#8a5a2a', null);
+    rr(14, -2.2, 2.8, 3.6, 0.7); paint('#f4f7fc', INK, 0.8);
+    rr(7, 2.6, 6.5, 1.9, 0.4); paint('#c9d4f5', INK, 0.7);
+    rr(7, 2.6, 3.2, 1.9, 0.4); paint('#e0283c', null);
+  } else if (id === 'p1000') {
+    // a 4 TB external drive, cable end at the hand
+    rr(5.5, -4.2, 12.5, 7.4, 1.3); paint(vgrad(-4.2, 3.2, '#566078', '#2e3548'), INK, 1);
+    rr(7, -4.2, 2, 7.4, 0); paint('#c9d4f5', null);
+    rr(10.5, -2.4, 5, 2.6, 0.4); paint('#f4f7fc', null);
+    circ(16.2, 1.6, 0.8); paint('#5ae6ff', null);
+  } else if (id === 'ethanol') {
+    // a can of compressed air with its thin red straw
+    ctx.beginPath(); ctx.moveTo(10.5, -4.6); ctx.lineTo(18.5, -4.6); paint(null, INK, 1.7); paint(null, '#ff4d5e', 0.8);
+    rr(7.6, -5.6, 3.6, 2.6, 0.6); paint('#2e3548', INK, 0.8);
+    rr(6.5, -3.2, 5.8, 8.6, 1.2); paint(vgrad(-3.2, 5.4, '#f4f7fc', '#a8c4e8'), INK, 1);
+    rr(6.5, -0.6, 5.8, 2.6, 0); paint('#4aa3ff', null);
+  } else if (id === 'multi') {
+    // a rack with three pooled tubes pointing out
+    for (const [ty, c] of [[-2.4, '#ff9d2e'], [0, '#7dff5a'], [2.4, '#5ae6ff']]) {
+      rr(11.5, ty - 1, 5.2, 2, 1); paint('#eaf4ff', INK, 0.7);
+      rr(14, ty - 0.6, 2.4, 1.2, 0.6); paint(c, null);
+    }
+    rr(6.5, -3.8, 6, 7.6, 1.2); paint('#8494bd', INK, 1);
+    rr(7.6, -3.8, 1.6, 7.6, 0); paint('#aab6d8', null);
+  } else if (id === 'abx') {
+    // a support ticket stub, torn off at the perforation
+    ctx.beginPath(); ctx.moveTo(6.5, -3.6); ctx.lineTo(15.5, -3.6); ctx.lineTo(15.5, -0.9); ctx.lineTo(14.6, 0); ctx.lineTo(15.5, 0.9); ctx.lineTo(15.5, 3.6); ctx.lineTo(6.5, 3.6); ctx.closePath(); paint('#fff6e8', INK, 1);
+    rr(6.9, -3.2, 2.6, 6.4, 0.4); paint('#ff3df0', null);
+    ctx.beginPath(); ctx.moveTo(10.6, -1.4); ctx.lineTo(14, -1.4); ctx.moveTo(10.6, 0.4); ctx.lineTo(13, 0.4); ctx.moveTo(10.6, 2.2); ctx.lineTo(13.6, 2.2); paint(null, '#ff3df0', 0.7);
+  } else {
+    // handheld label printer, a fresh label out of the slot
+    rr(13.5, -1.5, 5, 3, 0.3); paint('#ffffff', INK, 0.7);
+    ctx.beginPath(); for (const bx of [14.8, 15.6, 16.8, 17.4]) { ctx.moveTo(bx, -0.8); ctx.lineTo(bx, 0.8); } paint(null, INK, 0.5);
+    rr(6, -3.8, 8.5, 7.2, 1.6); paint(vgrad(-3.8, 3.4, '#58d0be', '#2a8a80'), INK, 1);
+    rr(8.6, -2.8, 4.2, 2.4, 0.5); paint('#10142b', null);
+    circ(11.8, 1.6, 0.8); paint('#ffe066', null);
+  }
+}
+// Core kit weapon icon, upright around (0, 0) in about 10 x 10: HUD slots and supply boxes.
+function drawCoreIcon(id) {
+  if (id === 'p10') {
+    // label printer with a barcode label coming out of the top
+    rr(-2.6, -5.4, 5.2, 5, 0.3); paint('#ffffff', INK, 0.7);
+    ctx.beginPath(); for (const bx of [-1.6, -0.8, 0.2, 0.8, 1.7]) { ctx.moveTo(bx, -4.5); ctx.lineTo(bx, -2.4); } paint(null, INK, 0.5);
+    rr(-4, -1.6, 8, 6.6, 1.5); paint(vgrad(-1.6, 5, '#58d0be', '#2a8a80'), INK, 0.8);
+    rr(-2.6, 0, 3.4, 2, 0.4); paint('#10142b', null);
+    circ(2.2, 3.2, 0.8); paint('#ffe066', null);
+  } else if (id === 'p20') {
+    // an index plate: a grid of colored wells
+    rr(-4.8, -3.8, 9.6, 7.6, 1); paint('#f4f7fc', INK, 0.8);
+    const wc = ['#ff9d2e', '#7dff5a', '#5ae6ff'];
+    for (let i = 0; i < 3; i++) for (let j = 0; j < 3; j++) { circ(-2.6 + i * 2.6, -2 + j * 2, 0.8); paint(wc[(i + j) % 3], null); }
+  } else if (id === 'p200') {
+    // a tube on a magnet, the beads pulled to one side
+    rr(-3.2, -4.8, 5, 9.6, 2); paint('#eaf4ff', INK, 0.8);
+    rr(-3.6, -5.4, 5.8, 1.9, 0.6); paint('#f4f7fc', INK, 0.6);
+    for (const [bx, by] of [[0.6, -1.4], [0.9, 0.2], [0.5, 1.8], [-0.4, 0.4], [0.8, 3.2]]) { circ(bx, by, 0.9); paint('#8a5a2a', null); }
+    rr(2.4, -2.6, 2.4, 3.4, 0.4); paint('#e0283c', INK, 0.6);
+    rr(2.4, 0.8, 2.4, 3.4, 0.4); paint('#c9d4f5', INK, 0.6);
+  } else if (id === 'p1000') {
+    ctx.rotate(-0.3);
+    rr(-3.8, -5, 7.6, 10, 1.2); paint(vgrad(-5, 5, '#566078', '#2e3548'), INK, 0.8);
+    rr(-3.8, -3.6, 7.6, 1.4, 0); paint('#c9d4f5', null);
+    rr(-2.6, -1, 5.2, 3, 0.4); paint('#f4f7fc', null);
+    text('4TB', 0, 0.6, 2.4, INK);
+    circ(2.2, 3.6, 0.7); paint('#5ae6ff', null);
+  } else if (id === 'ethanol') {
+    ctx.beginPath(); ctx.moveTo(0.6, -4.6); ctx.lineTo(5.2, -4.6); paint(null, INK, 1.6); paint(null, '#ff4d5e', 0.7);
+    rr(-1.8, -5.4, 3.2, 2.4, 0.5); paint('#2e3548', INK, 0.6);
+    rr(-2.8, -3.2, 5.6, 8.6, 1.2); paint(vgrad(-3.2, 5.4, '#f4f7fc', '#a8c4e8'), INK, 0.8);
+    rr(-2.8, -0.4, 5.6, 2.6, 0); paint('#4aa3ff', null);
+  } else if (id === 'multi') {
+    // three libraries, one tube: the pool settles in stripes
+    rr(-2.6, -3.6, 5.2, 9, 2.4); paint('#eaf4ff', INK, 0.8);
+    ctx.save();
+    rr(-2, -3, 4, 7.8, 1.9); ctx.clip();
+    [['#ff9d2e', -1.4], ['#7dff5a', 0.8], ['#5ae6ff', 3]].forEach(([c, ly]) => { ctx.fillStyle = c; ctx.fillRect(-2, ly, 4, 2.3); });
+    ctx.restore();
+    rr(-3.2, -5.2, 6.4, 2, 0.7); paint('#f4f7fc', INK, 0.6);
+  } else if (id === 'abx') {
+    // ticket stub with a notch on each side
+    ctx.beginPath(); ctx.moveTo(-4, -5); ctx.lineTo(4, -5); ctx.lineTo(4, -0.4); ctx.lineTo(3, 0.6); ctx.lineTo(4, 1.6); ctx.lineTo(4, 5); ctx.lineTo(-4, 5); ctx.lineTo(-4, 1.6); ctx.lineTo(-3, 0.6); ctx.lineTo(-4, -0.4); ctx.closePath(); paint('#fff6e8', INK, 0.8);
+    rr(-3.4, -4.4, 6.8, 2.4, 0.4); paint('#ff3df0', null);
+    ctx.setLineDash([1, 0.8]); ctx.beginPath(); ctx.moveTo(-2.6, 0.6); ctx.lineTo(2.6, 0.6); paint(null, INK, 0.5); ctx.setLineDash([]);
+    ctx.beginPath(); ctx.moveTo(-2.4, 2.4); ctx.lineTo(2.4, 2.4); ctx.moveTo(-2.4, 3.8); ctx.lineTo(1, 3.8); paint(null, '#ff3df0', 0.7);
+  }
+}
+// Core kit shots, in the bullet's frame (x along its heading).
+function drawCoreShot(b) {
+  if (b.kind === 'missile') {
+    // the hard drive, tumbling, every backup on it along for the ride
+    ctx.beginPath(); ctx.moveTo(-16 - rand(0, 4), 0); ctx.lineTo(-6, 0); paint(null, 'rgba(90,230,255,.55)', 2);
+    ctx.rotate(time * 13 + (b.max || 0) * 7);
+    rr(-6.5, -4, 13, 8, 1.3); paint(vgrad(-4, 4, '#566078', '#2e3548'), INK, 1);
+    rr(-5, -4, 1.8, 8, 0); paint('#c9d4f5', null);
+    rr(-1.6, -2.2, 5.4, 2.8, 0.4); paint('#f4f7fc', null);
+    circ(4.6, 2.2, 0.8); paint('#5ae6ff', null);
+  } else if (b.kind === 'abx') {
+    // a ticket stub, fluttering
+    ctx.rotate(Math.sin(time * 20 + b.x) * 0.4);
+    ctx.beginPath(); ctx.moveTo(-4, -2.8); ctx.lineTo(4, -2.8); ctx.lineTo(4, -0.8); ctx.lineTo(3.2, 0); ctx.lineTo(4, 0.8); ctx.lineTo(4, 2.8); ctx.lineTo(-4, 2.8); ctx.closePath(); paint('#fff6e8', INK, 0.8);
+    rr(-3.5, -2.3, 2.2, 4.6, 0.3); paint('#ff3df0', null);
+    ctx.beginPath(); ctx.moveTo(-0.4, -1); ctx.lineTo(2.6, -1); ctx.moveTo(-0.4, 0.8); ctx.lineTo(1.8, 0.8); paint(null, '#ff3df0', 0.7);
+  } else if (b.hole) {
+    // pooled library: droplets, one color per sample
+    const c = ['#ff9d2e', '#7dff5a', '#5ae6ff', '#c9a0ff'][Math.floor(Math.abs(b.vy) * 7 + b.max * 13) % 4];
+    ctx.beginPath(); ctx.moveTo(-5, 0); ctx.quadraticCurveTo(-1, -2.6, 1.2, -2.1); ctx.arc(1.2, 0, 2.1, -Math.PI / 2, Math.PI / 2); ctx.quadraticCurveTo(-1, 2.6, -5, 0); ctx.closePath(); paint(c, INK, 0.8);
+    circ(1.8, -0.7, 0.6); paint('rgba(255,255,255,.8)', null);
+  } else {
+    const t = b.tier || 0;
+    if (t === 0) {
+      // a barcode label
+      rr(-3.2, -1.9, 6.4, 3.8, 0.4); paint('#ffffff', INK, 0.7);
+      ctx.beginPath(); for (const bx of [-2, -1.2, -0.2, 0.5, 1.4, 2.1]) { ctx.moveTo(bx, -1); ctx.lineTo(bx, 1); } paint(null, INK, 0.5);
+    } else if (t === 1) {
+      // a primer: a half arrow, 5' to 3'
+      ctx.lineCap = 'round'; ctx.lineJoin = 'round';
+      ctx.beginPath(); ctx.moveTo(-5, 0.6); ctx.lineTo(5, 0.6); ctx.lineTo(1.6, -2.2); paint(null, INK, 2.8); paint(null, '#ff9d2e', 1.4);
+    } else {
+      // a magnetic bead
+      ctx.beginPath(); ctx.moveTo(-9, 0); ctx.lineTo(-2, 0); paint(null, 'rgba(138,90,42,.4)', 3);
+      circ(0, 0, 2.8); paint(vgrad(-2.8, 2.8, '#b07a3c', '#6a4018'), INK, 0.9);
+      circ(-0.9, -1, 0.8); paint('rgba(255,240,210,.85)', null);
+    }
+  }
+}
+
+// ---------- Core facility users ----------
+// A core user, same call contract as drawPostdoc. Asleep in the waiting room chair when 'tied'.
+function drawUser(d, x, y, mode) {
+  const tied = mode === 'tied', run = mode === 'run' || mode === 'in';
+  const hop = mode === 'hop' ? Math.abs(Math.sin(time * 9 + x)) * 4 : 0;
+  const step = run ? Math.sin(time * 18) * 3 : 0;
+  const br = tied ? (Math.sin(time * 1.7 + x) + 1) * 0.45 : 0;   // slow breathing
+  const cc = i => d.hair.charCodeAt(i) || 0;
+  const hood = ['#5a7a8a', '#8a6a4a', '#6a7a5a', '#7a5a7a'][(cc(2) + cc(4)) % 4];
+  const bun = (cc(1) + cc(3)) % 2 === 1, SKIN = '#e8b890', JEANS = '#3d4f6e';
+  // the polystyrene ice box their samples came in, 8 x 6.5, lower left corner at (bx, by)
+  const iceBox = (bx, by) => {
+    for (const [tx, c] of [[1.6, '#ff9d2e'], [3.6, '#5ae6ff'], [5.6, '#7dff5a']]) { rr(bx + tx - 0.7, by - 8, 1.4, 2.6, 0.5); paint(c, INK, 0.6); }
+    rr(bx, by - 5.4, 8, 5.4, 0.9); paint('#f6f8fc', INK, 1);
+    rr(bx - 0.4, by - 6.5, 8.8, 1.9, 0.7); paint('#ffffff', INK, 0.8);
+    for (const [sx, sy] of [[1.6, -3.6], [4.2, -2.2], [6.2, -3.8], [2.8, -1.2]]) { circ(bx + sx, by + sy, 0.35); paint('#c9d4f5', null); }
+  };
+  ctx.save();
+  ctx.translate(x, y - hop);
+  if (mode === 'run') ctx.scale(-1, 1);
+  ctx.lineCap = 'round';
+  if (tied) {
+    // molded plastic waiting room chair on thin steel legs
+    for (const [x0, x1] of [[-5.5, -7.5], [4, 6]]) { ctx.beginPath(); ctx.moveTo(x0, -7); ctx.lineTo(x1, 0); paint(null, INK, 2.2); paint(null, '#aab4cc', 1); }
+    ctx.beginPath(); ctx.moveTo(-9, -22); ctx.quadraticCurveTo(-7.4, -10, -5.5, -7); ctx.lineTo(6, -7); paint(null, INK, 4.2); paint(null, '#e58a3a', 2.6);
+    rr(-2, -11.5, 8.5, 3.5, 1.5); paint(JEANS);
+    rr(3.5, -11, 3.5, 9, 1.5); paint(JEANS);
+    rr(3.5, -2.6, 5, 2.2, 1); paint('#f4f7fc', INK, 0.8);
+    ctx.translate(0, -3.5 + br);
+    ctx.rotate(0.1);   // slumped
+  } else {
+    for (const lx of [-4.4 + step, 1 - step]) {
+      rr(lx, -7, 3.5, 7, 1.5); paint(JEANS);
+      rr(lx, -1.9, 4.6, 1.9, 0.9); paint('#f4f7fc', INK, 0.8);
+    }
+  }
+  // hood down behind the neck, then the hoodie with its pocket and drawstrings
+  circ(-3.6, -17, 3.6); paint(hood);
+  rr(-6, -16.5, 12, 12.5, 3.2); paint(hood);
+  rr(-6, -9, 12, 5, 2.4); paint('rgba(16,20,43,.16)', null);
+  ctx.beginPath(); ctx.moveTo(1.2, -16); ctx.lineTo(1, -12.6); ctx.moveTo(3.4, -16); ctx.lineTo(3.8, -13); paint(null, '#f4f7fc', 0.7);
+  // queue ticket stuck to the shoulder
+  ctx.save(); ctx.translate(-3.2, -13.6); ctx.rotate(-0.15);
+  rr(-2.1, -1.6, 4.2, 3.2, 0.3); paint('#fff6e8', INK, 0.6);
+  if (mode === 'run') ctx.scale(-1, 1);
+  text(String(40 + (cc(1) * 7 + cc(5) * 3) % 59), 0, 0.2, 2.4, '#e0283c');
+  ctx.restore();
+  // ice box: hugged on the lap asleep, under one arm awake
+  if (tied) {
+    iceBox(-0.5, -7);
+    rr(-4.5, -12.6, 10.5, 3, 1.5); paint(hood, INK, 1);
+    circ(6.2, -11, 1.5); paint(SKIN, INK, 0.8);
+  } else {
+    iceBox(0.5, -6.6);
+    rr(-1.5, -14.6, 3.2, 6.4, 1.6); paint(hood, INK, 1);
+    rr(-0.5, -10.6, 7.5, 2.8, 1.4); paint(hood, INK, 1);
+    circ(7, -9.2, 1.4); paint(SKIN, INK, 0.8);
+  }
+  // head: lolls forward when asleep
+  ctx.translate(0, -16); ctx.rotate(tied ? 0.3 : 0); ctx.translate(0, 16);
+  if (bun) { circ(-5, -26.6, 2.7); paint(d.hair, INK, 1); }
+  circ(0, -21.5, 6); paint(SKIN);
+  if (bun) {
+    ctx.beginPath(); ctx.arc(0, -21.5, 6, Math.PI * 0.86, Math.PI * 1.86); ctx.quadraticCurveTo(0.5, -24.4, -5.2, -19.6); ctx.closePath(); paint(d.hair, INK, 1);
+  } else {
+    // beanie with a turned-up cuff
+    ctx.beginPath(); ctx.arc(0, -22.6, 6.3, Math.PI, 0); ctx.closePath(); paint(d.hair, INK, 1);
+    rr(-6.7, -24.4, 13.4, 2.6, 1.2); paint(d.hair, INK, 1);
+    rr(-6.7, -24.4, 13.4, 2.6, 1.2); paint('rgba(16,20,43,.22)', null);
+    circ(0, -29.2, 1.5); paint(d.hair, INK, 0.8);
+  }
+  for (const ex of [0.6, 4.2]) {
+    if (tied) { ctx.beginPath(); ctx.arc(ex, -21.4, 1.3, 0.1 * Math.PI, 0.9 * Math.PI); paint(null, INK, 0.9); continue; }
+    // tired: heavy lids over half the eye, a shadow under it
+    ctx.beginPath(); ctx.arc(ex, -21, 1.5, 0, Math.PI); ctx.closePath(); paint('#ffffff', INK, 0.7);
+    circ(ex + 0.4, -20.5, 0.6); paint(INK, null);
+    ctx.beginPath(); ctx.moveTo(ex - 1.9, -21); ctx.lineTo(ex + 1.9, -21); paint(null, INK, 1);
+    ctx.beginPath(); ctx.arc(ex, -19.9, 1.7, 0.25 * Math.PI, 0.75 * Math.PI); paint(null, 'rgba(110,80,120,.6)', 0.6);
+  }
+  if (tied) {
+    // mouth open, a little drool
+    circ(2.6, -18.2, 0.9); paint('#3a0d1a', INK, 0.6);
+    circ(3.4, -16.8 + (time * 0.9 + x) % 1 * 1.2, 0.5); paint('#9fdcff', null);
+  } else if (mode === 'hop') {
+    ctx.beginPath(); ctx.arc(2.4, -18.8, 1.6, 0, Math.PI); ctx.closePath(); paint('#3a0d1a', INK, 0.7);
+  } else { ctx.beginPath(); ctx.moveTo(1.2, -18.2); ctx.lineTo(3.8, -18.4); paint(null, INK, 0.9); }
+  ctx.restore();
+}
+
+// ---------- Core facility scenery ----------
+const CAL_DAYS = ['MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT', 'SUN'];
+// who has the slot. ALIASES (his other names) is mixed in when it exists.
+const CAL_HOLDS = ['MAINTENANCE', 'TRAINING (FULL)', 'HOLD', 'HOLD (J.)', 'J. ABRONI', 'CALIBRATION (J.)', 'G. ARY', 'RESERVED', 'PRIVATE', 'DEFINITELY NOT GARY'];
+const CAL_COLS = ['#7f8fc0', '#9a86b4', '#6f9f9c', '#b0907c', '#9c9c70'];
+const INSTR_NOTES = ['NOT MINE', 'WHO MOVED THIS?', 'LAST CLEANED: NO', 'FOUND LIKE THIS', 'SOMEONE ELSE BROKE IT', 'IT BEEPS. LET IT.'];
+const CELL_BASES = ['#7dff5a', '#5ae6ff', '#ffe066', '#ff6b78'];
+
+// 11-1: the wall is a week view of the booking system, and one man has all of it
+function sceneBook(x0, x1) {
+  const al = typeof ALIASES !== 'undefined' && ALIASES.length && typeof ALIASES[0] === 'string' ? ALIASES : null;
+  const nl = CAL_HOLDS.length + (al ? al.length : 0);
+  ctx.fillStyle = 'rgba(40,50,84,.5)'; ctx.fillRect(x0, 36, x1 - x0, 10);
+  ctx.beginPath();
+  for (let y = 70; y < FLOOR; y += 24) { ctx.moveTo(x0, y); ctx.lineTo(x1, y); }
+  paint(null, 'rgba(255,255,255,.14)', 1);
+  for (let x = Math.floor(x0 / 120) * 120; x < x1; x += 120) {
+    const c = x / 120, day = c % 7;
+    let h = (Math.imul(c + 3, 2654435761) >>> 0) % 9973;
+    ctx.beginPath(); ctx.moveTo(x, 36); ctx.lineTo(x, FLOOR); paint(null, 'rgba(30,40,70,.3)', 1);
+    text(CAL_DAYS[day], x + 60, 41.4, 5, '#e8eefc');
+    if (day > 4) {
+      // weekends: one long block
+      ctx.fillStyle = 'rgba(40,50,84,.14)'; ctx.fillRect(x, 46, 120, FLOOR - 46);
+      ctx.globalAlpha = 0.2;
+      rr(x + 4, 47, 112, FLOOR - 49, 2); paint('#5a6488', null);
+      ctx.globalAlpha = 0.7;
+      text('CLOSED (EXCEPT GARY)', x + 9, 76, 4, '#1c2444', 'left');
+      ctx.globalAlpha = 1;
+      continue;
+    }
+    for (let r = 0; r < 8;) {
+      h = (h * 31 + 17) % 9973;
+      if (h % 7 === 0) { r++; continue; }        // a free hour. It will not last.
+      const len = Math.min(1 + (h >> 2) % 3, 8 - r), y = 47 + r * 24, bh = Math.min(len * 24 - 2, FLOOR - 1 - y);
+      const pale = y + bh > 108 && y < 202;      // stay quiet behind the platforms
+      const n = (h >> 4) % nl, col = CAL_COLS[(h >> 1) % 5];
+      ctx.globalAlpha = pale ? 0.2 : 0.5;
+      rr(x + 4, y, 112, bh, 2); paint(col, null);
+      ctx.fillStyle = col; ctx.fillRect(x + 4, y, 2.5, bh);
+      ctx.globalAlpha = pale ? 0.4 : 0.75;
+      textFit(n < CAL_HOLDS.length ? CAL_HOLDS[n] : al[n - CAL_HOLDS.length], x + 10, y + 6, 4, 102, '#1c2444', 'left');
+      r += len;
+    }
+    ctx.globalAlpha = 1;
+  }
+  if (x1 > 230 && x0 < 270) {
+    // wall clock
+    ctx.globalAlpha = 0.85;
+    circ(250, 76, 11); paint('#eef2fa', INK, 1.2);
+    ctx.beginPath();
+    for (let i = 0; i < 4; i++) { const a = i * TAU / 4; ctx.moveTo(250 + Math.cos(a) * 8, 76 + Math.sin(a) * 8); ctx.lineTo(250 + Math.cos(a) * 10, 76 + Math.sin(a) * 10); }
+    const m = time * 0.4 - TAU / 4, hr = time * 0.4 / 12 + 0.6;
+    ctx.moveTo(250, 76); ctx.lineTo(250 + Math.cos(m) * 8, 76 + Math.sin(m) * 8);
+    ctx.moveTo(250, 76); ctx.lineTo(250 + Math.cos(hr) * 5, 76 + Math.sin(hr) * 5);
+    paint(null, INK, 1);
+    text('SERVER TIME', 250, 92, 3.5, '#2a3458');
+    ctx.globalAlpha = 1;
+  }
+  signPlate('ONE SLOT PER USER PER WEEK  ·  GARY IS NOT A USER', 420, 58, 4.5);
+  signPlate('BOOKING OPENS 00:00  ·  FULLY BOOKED BY 00:01', 800, 58, 4.5);
+  signPlate('LATE ARRIVALS FORFEIT THEIR SLOT  ·  EARLY ARRIVALS ALSO', 1180, 58, 4.5);
+  signPlate('NO-SHOWS WILL BE BILLED  ·  SO WILL SHOWS', 1900, 58, 4.5);
+}
+
+// 11-2: tiled room of shared equipment, and the sequencer she walks into at the far end
+function sceneInstr(x0, x1) {
+  ctx.beginPath();
+  for (let x = Math.floor(x0 / 32) * 32; x <= x1; x += 32) { ctx.moveTo(x, 0); ctx.lineTo(x, FLOOR); }
+  for (let y = 16; y < FLOOR; y += 32) { ctx.moveTo(x0, y); ctx.lineTo(x1, y); }
+  paint(null, 'rgba(255,255,255,.05)', 1);
+  ctx.globalAlpha = 0.6;
+  farProps(150, 20, (x, k) => {
+    const m = ((k % 5) + 5) % 5;
+    if (m === 0) {
+      // wire shelving with tip boxes
+      for (const px of [x, x + 48]) { rr(px, 118, 2, FLOOR - 118, 0.5); paint('#9aa6a8', INK, 0.6); }
+      for (let i = 0; i < 3; i++) {
+        const sy = 150 + i * 28;
+        for (let j = 0; j < 3; j++) if ((k + i * 2 + j) % 4) { rr(x + 5 + j * 14, sy - 10, 12, 10, 1); paint(['#4a7a9a', '#b8a24a', '#4a8a6a'][(i + j) % 3], INK, 0.8); }
+        rr(x - 1, sy, 52, 2.5, 0.5); paint('#9aa6a8', INK, 0.6);
+      }
+    } else if (m === 1) {
+      // gas cylinder, chained to the wall
+      rr(x + 17, 138, 6, 10, 1); paint('#8a9698', INK, 0.8);
+      circ(x + 20, 136, 4); paint('#b8a24a', INK, 0.8);
+      rr(x + 10, 146, 20, FLOOR - 146, 7); paint(vgrad(146, FLOOR, '#5a7a6e', '#2e4a44'), INK, 1);
+      for (const px of [x + 3, x + 35]) { rr(px, 174, 3, 6, 0.5); paint('#8a9698', INK, 0.6); }
+      ctx.setLineDash([3, 2]);
+      ctx.beginPath(); ctx.moveTo(x + 5, 177); ctx.quadraticCurveTo(x + 20, 183, x + 36, 177); paint(null, '#c8d0d2', 1.2);
+      ctx.setLineDash([]);
+    } else if (m === 2) {
+      // eyewash sign. Every one of them points further on.
+      rr(x, 66, 40, 24, 2); paint('#2e7a52', INK, 1);
+      ctx.beginPath(); ctx.ellipse(x + 11, 76, 6, 3.5, 0, 0, TAU); paint('#eaf6ee', null);
+      circ(x + 11, 76, 1.8); paint('#2e7a52', null);
+      ctx.beginPath(); ctx.moveTo(x + 22, 76); ctx.lineTo(x + 31, 76); ctx.moveTo(x + 28, 73); ctx.lineTo(x + 32, 76); ctx.lineTo(x + 28, 79); paint(null, '#eaf6ee', 1.4);
+      text('EYEWASH', x + 20, 85, 3.6, '#eaf6ee');
+    } else if (m === 3) {
+      // whiteboard with the sign-up grid, all in one handwriting
+      rr(x, 62, 66, 46, 2); paint('#e4e8ea', '#8a9698', 1.5);
+      text('SIGN-UP SHEET', x + 33, 68, 3.6, '#3a4a5e');
+      ctx.beginPath();
+      for (let i = 0; i <= 4; i++) { ctx.moveTo(x + 5, 73 + i * 8); ctx.lineTo(x + 61, 73 + i * 8); }
+      for (let i = 0; i <= 4; i++) { ctx.moveTo(x + 5 + i * 14, 73); ctx.lineTo(x + 5 + i * 14, 105); }
+      paint(null, 'rgba(58,74,94,.5)', 0.6);
+      for (let i = 0; i < 16; i++) if ((i * 5 + k) % 7) text('GARY', x + 12 + (i % 4) * 14, 77.3 + (i >> 2) * 8, 3, '#2a4aa8');
+    } else {
+      // UPS on the floor, with a light that worries
+      rr(x + 6, 196, 32, FLOOR - 196, 2); paint('#2a3436', INK, 1);
+      for (let i = 0; i < 4; i++) { rr(x + 10, 212 + i * 4, 24, 1.5, 0.5); paint('#141c1e', null); }
+      text('UPS', x + 17, 203, 4, '#9aa6a8');
+      circ(x + 32, 203, 1.8); paint(Math.sin(time * 5 + k) > 0 ? '#ff6b3a' : '#4a2a20', INK, 0.5);
+    }
+  });
+  // sticky notes on the tiles
+  ctx.globalAlpha = 0.8;
+  for (let x = Math.floor(x0 / 210) * 210; x < x1; x += 210) {
+    const i = x / 210, nx = x + 70 + (i * 37) % 60, ny = 56 + (i * 53) % 26;
+    if (nx > L.sections[1].x1 - 120) continue;
+    rr(nx, ny, 30, 13, 0.5); paint(i % 3 ? '#ffe98a' : '#ffb0c8', INK, 0.6);
+    textFit(INSTR_NOTES[i % INSTR_NOTES.length], nx + 15, ny + 7, 3.2, 26, '#3a3020');
+  }
+  ctx.globalAlpha = 1;
+  signPlate('SHARED EQUIPMENT  ·  SHARED BLAME', 2520, 40, 4.5);
+  signPlate('CLEAN UP AFTER YOURSELF  ·  AND AFTER GARY', 3130, 40, 4.5);
+  signPlate('IF IT BEEPS, IT IS NOT YOURS TO FIX', 3900, 40, 4.5);
+  if (x1 > L.sections[1].x1 - 90) {
+    // the sequencer front: the port at the bottom is the way into the next section
+    const sx = L.sections[1].x1 - 80;
+    ctx.globalAlpha = 0.92;
+    rr(sx, 40, 100, FLOOR - 36, 6); paint(vgrad(40, FLOOR, '#d0d8e0', '#8590a0'), INK, 1.5);
+    rr(sx + 8, 50, 96, 32, 3); paint('#16202c', INK, 1);
+    text('CYCLE', sx + 14, 60, 4, '#5ae6ff', 'left');
+    text('149 / 151', sx + 14, 70, 6, Math.sin(time * 4) > -0.4 ? '#ff6b78' : '#5a2a34', 'left');
+    for (let i = 0; i < 4; i++) { circ(sx + 14 + i * 9, 92, 2); paint(Math.floor(time * 3) % 4 === i ? CELL_BASES[i] : '#4a5560', INK, 0.6); }
+    ctx.beginPath(); ctx.moveTo(sx + 6, 102); ctx.lineTo(sx + 100, 102); paint(null, 'rgba(16,20,43,.4)', 1);
+    // open port, lid swung up
+    ctx.beginPath(); ctx.moveTo(sx + 22, 148); ctx.lineTo(sx + 28, 138); ctx.lineTo(sx + 100, 138); ctx.lineTo(sx + 100, 148); ctx.closePath(); paint('#aab4c0', INK, 1);
+    rr(sx + 22, 148, 100, FLOOR - 144, 4); paint(vgrad(148, FLOOR, '#0c1a3a', '#060a1c'), INK, 1.5);
+    ctx.globalAlpha = 0.3 + 0.2 * Math.sin(time * 3);
+    rr(sx + 25, 151, 100, FLOOR - 150, 3); paint(null, '#5ae6ff', 1.5);
+    ctx.globalAlpha = 1;
+    signPlate('LOAD SAMPLE HERE', sx + 48, 116, 4);
+    const ax = sx + 34 + Math.sin(time * 5) * 2;
+    ctx.beginPath(); ctx.moveTo(ax, 126); ctx.lineTo(ax + 18, 126); ctx.lineTo(ax + 18, 123); ctx.lineTo(ax + 26, 128.5); ctx.lineTo(ax + 18, 134); ctx.lineTo(ax + 18, 131); ctx.lineTo(ax, 131); ctx.closePath();
+    paint('#ffe066', INK, 1);
+  }
+}
+
+// 11-3: a glass channel full of clusters. Kept dim so the lit ones in play stand out.
+function sceneCell(x0, x1) {
+  const hsh = (i, j) => { let h = Math.imul(i, 374761393) ^ Math.imul(j, 668265263); h = Math.imul(h ^ (h >>> 13), 1274126177); return (h ^ (h >>> 16)) >>> 0; };
+  if (x0 < 4740) { ctx.globalAlpha = 0.06; text('LANE 2', 4600, 100, 30, '#9fc4ff'); ctx.globalAlpha = 1; }
+  // cluster spots, one maybe per 14 px cell
+  for (let i = Math.floor(x0 / 14), i1 = Math.ceil(x1 / 14); i < i1; i++) {
+    for (let j = 0; j < 13; j++) {
+      const h = hsh(i, j);
+      if (h % 100 > 33) continue;
+      const s = 1.4 + ((h >>> 25) & 1);
+      ctx.globalAlpha = 0.08 + 0.24 * (0.5 + 0.5 * Math.sin(time * (0.6 + ((h >>> 10) & 7) * 0.25) + ((h >>> 13) & 63)));
+      ctx.fillStyle = CELL_BASES[(h >>> 8) & 3];
+      ctx.fillRect(i * 14 + 2 + ((h >>> 19) & 7), 42 + j * 14 + ((h >>> 22) & 7), s, s);
+    }
+  }
+  ctx.globalAlpha = 1;
+  // buffer drifting left
+  const d = time * 16;
+  ctx.beginPath();
+  for (let k = Math.floor((x0 + d) / 70) - 1; k * 70 - d < x1; k++) {
+    const h = hsh(k, 91), x = k * 70 - d, y = 46 + h % 174;
+    ctx.moveTo(x, y); ctx.lineTo(x + 14 + (h >>> 8) % 26, y);
+  }
+  paint(null, 'rgba(140,190,255,.1)', 1);
+  // tile boundaries
+  ctx.setLineDash([2, 4]);
+  ctx.beginPath();
+  for (let x = Math.ceil(x0 / 240) * 240; x < x1; x += 240) { ctx.moveTo(x, 38); ctx.lineTo(x, FLOOR - 3); }
+  paint(null, 'rgba(150,200,255,.18)', 1);
+  ctx.setLineDash([]);
+  ctx.globalAlpha = 0.4;
+  for (let x = Math.floor(x0 / 240) * 240; x < x1; x += 240) if (x > 2960) text('TILE ' + (1088 + x / 240), x + 4, 52, 4, '#9fc4ff', 'left');
+  ctx.globalAlpha = 1;
+  // glass edges
+  ctx.fillStyle = 'rgba(120,180,255,.07)'; ctx.fillRect(x0, 36, x1 - x0, 7); ctx.fillRect(x0, FLOOR - 8, x1 - x0, 6);
+  ctx.fillStyle = 'rgba(200,235,255,.6)'; ctx.fillRect(x0, 35, x1 - x0, 1.2); ctx.fillRect(x0, FLOOR - 2.5, x1 - x0, 1.2);
+}
+
+// the front room. The machine and the desk are drawn by the boss code; the wall behind them stays bare.
+function sceneBoss11(x0, x1) {
+  const hx = ARENA.homeX;
+  // wall panels with a rail
+  ctx.fillStyle = 'rgba(255,255,255,.035)';
+  for (let x = Math.floor(x0 / 96) * 96; x < x1; x += 96) ctx.fillRect(x + 3, 22, 90, 120);
+  ctx.fillStyle = 'rgba(16,20,43,.22)'; ctx.fillRect(x0, 146, x1 - x0, 3);
+  // cable run along the wall, dropping to the machine
+  ctx.globalAlpha = 0.7;
+  ctx.beginPath(); ctx.moveTo(ARENA.x0 + 16, 53);
+  for (let x = ARENA.x0 + 16; x + 64 <= hx; x += 64) ctx.quadraticCurveTo(x + 32, 59, x + 64, 53);
+  ctx.lineTo(hx, 53); ctx.lineTo(hx, 102);
+  paint(null, INK, 2);
+  for (let x = ARENA.x0 + 16; x <= hx; x += 64) { rr(x - 2, 50, 4, 6, 1); paint('#8a96a4', INK, 0.6); }
+  rr(ARENA.x0 + 6, 47, 12, 12, 2); paint('#8a96a4', INK, 1);
+  ctx.globalAlpha = 0.85;
+  // user of the month
+  const cx = ARENA.x0 + 56;
+  rr(cx - 28, 64, 56, 42, 1.5); paint('#8a6a3a', INK, 1);
+  rr(cx - 24, 68, 48, 34, 0.5); paint('#f4efe0', INK, 0.6);
+  textFit('USER OF THE MONTH', cx, 74, 3.8, 44, '#6a4a1a');
+  text('J. ABRONI', cx, 83, 5.5, INK);
+  ctx.beginPath(); ctx.moveTo(cx - 16, 87.5); ctx.lineTo(cx + 16, 87.5); paint(null, '#6a4a1a', 0.6);
+  textFit('12 MONTHS RUNNING', cx - 4, 94, 3.2, 34, '#6a4a1a');
+  circ(cx + 18, 95, 3.5); paint('#e0a020', INK, 0.6);
+  // the survey board
+  const dx = ARENA.x0 + 244;
+  rr(dx - 40, 62, 80, 34, 2); paint('#26443a', INK, 1);
+  text('USER SURVEY', dx - 12, 70, 4, '#eaf6ee'); text('RESPONSES:', dx - 12, 79, 3.6, '#eaf6ee'); text('(GARY)', dx - 12, 88, 3.4, '#9fc4b0');
+  rr(dx + 16, 67, 18, 24, 1.5); paint('#f4f4ee', INK, 0.8);
+  text('1', dx + 25, 79.5, 14, '#c0283c');
+  ctx.beginPath(); ctx.moveTo(dx + 16, 79); ctx.lineTo(dx + 34, 79); paint(null, 'rgba(16,20,43,.35)', 0.6);
+  ctx.globalAlpha = 1;
+  signPlate('FRONT DESK  ·  RING BELL FOR SERVICE  ·  BELL OUT FOR SERVICE', ARENA.x0 + 150, 40, 4.5);
+}
+
+// ---------- Boss: SEQTRON 6000 ----------
+// The core manager, "Gary", at his service desk, and the sequencer behind him. Gary is the soft spot: shots that clear
+// the counter and reach him count for more. Phase 1 he bills her and gives her slots away. Phase 2 the machine calls
+// bases down the rows: it shows the read, then fires it. Phase 3 the mustache is on the touchscreen and it throws errors.
+const BOSS11 = { hp: 420, p2: 280, p3: 140, breakT: 2.2, introT: 4.4, blobCap: 5, rows: [218, 173, 135],
+  invoice: { n: [2, 2, 3], speed: [70, 80, 92], turn: 2.4, homeT: 4.5, gap: 0.7, take: 0.3 },
+  reassign: { n: [2, 2, 3], warn: 0.8, hold: [4, 4.6, 5.2] },
+  amp: { n: [2, 2, 3], gap: 0.35 },
+  read: { len: [3, 4, 5], show: 0.36, gap: [0.75, 0.66, 0.58], on: 0.26, hh: 13 },
+  err: { n: [0, 0, 5], gap: 0.38, grav: 520, bounces: 3 } };
+const BOSS11_LOOPS = [
+  [['idle', 0.9], ['invoice', 1, true], ['amp', 1], ['reassign', 1, true], ['idle', 0.6], ['invoice', 1], ['amp', 1, true], ['reassign', 1]],
+  [['idle', 0.6], ['read', 1, true], ['invoice', 1], ['reassign', 1, true], ['read', 1], ['amp', 1, true], ['invoice', 1]],
+  [['idle', 0.7, true], ['error', 1], ['read', 1], ['reassign', 1, true], ['invoice', 1], ['amp', 1], ['error', 1, true], ['read', 1], ['idle', 0.4]],
+];
+const BOSS11_TAUNTS = [
+  ['YOUR TRAINING IS NOT ON FILE.', 'THE NEXT OPEN SLOT IS IN APRIL. OF NEXT YEAR.', 'NO SAMPLE SHEET, NO RUN.', 'DID YOU FILL IN FORM 7B?'],
+  ['PEAK HOURS. THE RATE IS DOUBLE.', 'THE LOGBOOK SAYS YOU BROKE IT.', 'IT CALLS WHAT IT CALLS. I JUST BILL IT.'],
+  ['EVERY SLOT WAS MINE! NINE NAMES, ALL ME!', 'IT NEVER DID THIS FOR ME!', 'THERE IS NO GARY! THERE NEVER WAS!'],
+];
+const ERR_CODES = ['E-1041', 'E-2B01', 'Q < 30', 'NO SIGNAL', 'FLUIDICS', 'LOW DISK', 'E-0007', 'DOOR OPEN'];
+const ERR_TAILS = ['CONTACT SUPPORT', 'SEE LOG', 'CYCLE 149 OF 151', 'TICKET CLOSED', 'LOG NOT FOUND', 'SUPPORT IS CLOSED'];
+const SEQ_W = 96, SEQ_H = 128;
+const seqTop = () => FLOOR - SEQ_H;
+const deskX = () => boss.x - SEQ_W / 2 - 30;
+function makeSeq(phase = 1) {
+  const hp = [BOSS11.hp, BOSS11.p2, BOSS11.p3][phase - 1];
+  return {
+    active: false, seen: false, dead: false, wreck: false, x: ARENA.homeX, dir: -1,
+    hp, lag: hp, lagT: 0, hitT: 0, phase, mode: 'wait', t: 0, step: -1, n: 0, sub: 0,
+    flash: 0, say: '', sayT: 0, taunt: 0, plinkT: 0, read: null, st: phase >= 3 ? 1 : 0,
+    om: { arm: 0, flinch: 0 }, prof: null, vial: null,
+  };
+}
+function seqNext() {
+  const b = boss, loop = BOSS11_LOOPS[b.phase - 1];
+  b.step = (b.step + 1) % loop.length;
+  const st = loop[b.step];
+  b.mode = st[0]; b.n = st[1] || 1; b.t = 0; b.sub = 0; b.read = null;
+  if (st[2]) { const T = BOSS11_TAUNTS[b.phase - 1]; bossSay(T[b.taunt++ % T.length]); }
+  if (b.mode === 'invoice') hintFire('invoice');
+  else if (b.mode === 'reassign') hintFire('reassign');
+  else if (b.mode === 'error') hintFire('errcode');
+  else if (b.mode === 'read') {
+    // the read: A high row, C middle, G floor, T rests. Phase 3 slips in one N, whose row it keeps to itself.
+    const R = BOSS11.read, len = R.len[b.phase - 1], nAt = b.phase >= 3 ? Math.floor(rand(0, len)) : -1;
+    const rows = { A: 2, C: 1, G: 0, T: -1 }, cols = { A: '#7dff5a', C: '#5ae6ff', G: '#ffe066', T: '#ff6b78' };
+    b.read = [];
+    for (let i = 0; i < len; i++) {
+      if (i === nAt) { b.read.push({ ch: 'N', row: Math.floor(rand(0, 3)), fired: false, col: '#ffffff' }); continue; }
+      let ch;
+      do ch = 'ACGT'[Math.floor(rand(0, 4))]; while (i && ch === b.read[i - 1].ch);
+      b.read.push({ ch, row: rows[ch], fired: false, col: cols[ch] });
+    }
+    hintFire('read');
+  }
+}
+const seqFreeSlots = () => { for (const pl of PLATS) if (isSlot(pl) && pl.arena) pl.tk = null; };
+function seqBreak() {
+  const b = boss, last = b.phase === 2;
+  seqFreeSlots(); b.read = null;
+  if (last) b.st = 0.001;                              // the mustache comes off and heads for the touchscreen
+  bossBreak(last ? "MY MUSTACHE! I MEAN, GARY'S MUSTACHE!" : 'FINE. ONE RUN. AT THE EXTERNAL RATE.', last && player.ppe < ppeMax ? 'ppe' : 'ethanol');
+}
+function seqDown() { seqFreeSlots(); boss.read = null; boss.st = 1; bossDown('FINE. TAKE THE 3 AM SLOT. IT WAS FREE ANYWAY.'); }
+// the machine, the counter, or the man behind it
+function inSeqBox(x, y, r = 0) {
+  const dx = deskX();
+  return (x > boss.x - SEQ_W / 2 - r && x < boss.x + SEQ_W / 2 + r && y > seqTop() - r && y < FLOOR)
+    || (Math.abs(x - dx) < 20 + r && y > FLOOR - 26 - r)
+    || (Math.abs(x - dx) < 11 + r && y > FLOOR - 66 - r && y <= FLOOR - 26);
+}
+function blastSeq(x, y, r) {
+  const b = boss;
+  if (!b.active || !inSeqBox(x, y, r) || b.mode === 'intro' || b.mode === 'break' || b.mode === 'dead') return false;
+  bossDamage(BOMB.bossDmg); b.flash = 0.06; return true;
+}
+function bulletVsSeq(s) {
+  const b = boss;
+  if (!b.active || !inSeqBox(s.x, s.y)) return false;
+  if (b.mode === 'intro' || b.mode === 'break' || b.mode === 'dead') return true;
+  // over the counter and into the manager: a crit
+  const crit = Math.abs(s.x - deskX()) < 11 && s.y > FLOOR - 66 && s.y <= FLOOR - 26;
+  bossDamage(s.dmg * (crit ? 1.5 : 1));
+  bossHitFx(s, crit, ['MIND THE COMB-OVER!', 'THE DESK IS CLOSED!', 'TAKE A NUMBER!']);
+  return true;
+}
+function updateSeq(dt, at) {
+  const b = boss, p = player, C = BOSS11, ph = b.phase - 1, dx = deskX();
+  b.plinkT -= dt;
+  if (b.st > 0 && b.st < 1) {
+    b.st = Math.min(1, b.st + dt / 0.8);
+    if (b.st === 1) { sfx.plink(); burst(b.x, seqTop() + 39, '#1a1a22', 4, 40); }
+  }
+  if (b.mode === 'dead') {
+    p.inv = Math.max(p.inv, 0.1);
+    if (at(1.4)) { b.wreck = true; floater(b.x, FLOOR - 140, 'RUN COMPLETE', '#7dff5a'); sfx.chime(); }
+    p.x = clamp(p.x, ARENA.x0 + 8, dx - 28);
+    if (b.t >= 2.8 && state === 'play') startOutro();
+    return;
+  }
+  if (b.mode !== 'intro' && b.mode !== 'break' && bossPhaseCheck()) return;
+  const m = b.mode;
+  if (m === 'intro') {
+    if (at(0.5)) bossSay('WELCOME TO THE CORE. I AM... GARY.', 1.6);
+    if (at(2.4)) bossSay('THE SEQUENCER IS FULLY BOOKED. BY SEVERAL PEOPLE.', 1.5);
+    if (b.t >= C.introT) seqNext();
+  } else if (m === 'idle') {
+    if (b.t >= b.n) seqNext();
+  } else if (m === 'invoice') {
+    const I = C.invoice, n = I.n[ph];
+    while (b.sub < n && b.t >= 0.5 + b.sub * I.gap) {
+      shots.push({ kind: 'invoice', x: dx - 8, y: FLOOR - 56, vx: -I.speed[ph], vy: -30, life: 7, age: 0, pop: true, bill: true, hw: 8, hh: 9 });
+      b.om.arm = 1; b.sub++; sfx.toss();
+    }
+    if (b.t >= 0.5 + n * I.gap + 0.6) seqNext();
+  } else if (m === 'amp') {
+    // the machine coughs adapter dimers out of the waste port, and they amplify from there
+    const n = C.amp.n[ph];
+    while (b.sub < n && b.t >= 0.5 + b.sub * C.amp.gap) {
+      if (enemies.filter(e => e.type === 'dimer' && e.hp > 0).length < C.blobCap) {
+        const d = spawnEnemy('dimer', dx - 30 - b.sub * 12, { enc: true, dir: -1, y: FLOOR - 12 });
+        d.vy = -150; d.t = 0;
+        burst(d.x, d.y, '#ffb347', 6, 70); tone(240, 520, 0.12, 'square', 0.04);
+        if (!b.sub) floater(dx - 30, FLOOR - 30, 'LOW INPUT', '#ffb347');
+      }
+      b.flash = 0.06; b.sub++;
+    }
+    if (b.t >= 0.5 + n * C.amp.gap + 0.6) seqNext();
+  } else if (m === 'reassign') {
+    if (at(0.3)) {
+      // her own slot first, then the nearest ones
+      const R = C.reassign, mid = pl => pl.x + pl.w / 2, rank = pl => (p.onPlat && p.plat === pl ? -1e5 : 0) + Math.abs(mid(pl) - p.x);
+      const slots = PLATS.filter(pl => isSlot(pl) && pl.arena).sort((a, c) => rank(a) - rank(c));
+      const a0 = Math.floor(rand(0, ALIASES.length));
+      let took = 0;
+      for (const pl of slots) {
+        if (took >= R.n[ph]) break;
+        if (!takeSlot(pl, ALIASES[(a0 + took) % ALIASES.length], R.warn, R.hold[ph])) continue;
+        took++; floater(mid(pl), pl.y - 12, 'REASSIGNED', '#ff6b78');
+      }
+      b.om.arm = 1;
+      if (took) tone(620, 310, 0.18, 'square', 0.04);
+      else bossSay('SHE BOOKED THEM FIRST?!', 0.8);
+    }
+    if (b.t >= 1.4) seqNext();
+  } else if (m === 'read') {
+    const R = C.read, len = b.read.length, gap = R.gap[ph], T0 = 0.3 + len * R.show + 0.4;
+    // the letters come up on the screen one by one
+    while (b.sub < len && b.t >= 0.3 + b.sub * R.show) { const f = { A: 880, C: 660, G: 495, T: 330, N: 180 }[b.read[b.sub].ch]; tone(f, f, 0.09, 'square', 0.035); b.sub++; }
+    b.read.forEach((c, k) => {
+      const tf = T0 + k * gap;
+      if (b.t < tf) return;
+      if (!c.fired) {
+        c.fired = true;
+        if (c.row < 0) tone(330, 300, 0.08, 'sine', 0.03);
+        else { tone(1500, 240, R.on, 'sawtooth', 0.04); shake = Math.max(shake, 0.1); }
+      }
+      if (c.row < 0 || b.t >= tf + R.on) return;
+      const y = C.rows[c.row];
+      if (Math.random() < 0.7) particles.push({ x: rand(ARENA.x0, dx - 20), y: y + rand(-R.hh, R.hh), vx: -rand(40, 140), vy: rand(-12, 12), life: 0.3, max: 0.3, r: rand(0.8, 1.8), color: c.col });
+      if (state === 'play' && p.inv <= 0 && Math.abs(p.y - 11 - y) < R.hh + 4 && p.x < dx - 20) hurtPlayer(b.x);
+    });
+    if (b.t >= T0 + len * gap + 0.3) seqNext();
+  } else if (m === 'error') {
+    const E = C.err, n = E.n[ph];
+    while (b.sub < n && b.t >= 0.6 + b.sub * E.gap) {
+      const ex = b.x - SEQ_W / 2 + 6, ey = seqTop() + 50;
+      shots.push({ kind: 'errcode', x: ex, y: ey, vx: -rand(90, 210), vy: -rand(120, 230), grav: E.grav, life: 6, bn: E.bounces, str: ERR_CODES[Math.floor(rand(0, ERR_CODES.length))], hw: 13, hh: 7, rot: 0 });
+      tone(240, 120, 0.14, 'square', 0.045); burst(ex, ey, '#ff6b78', 4, 70);
+      b.sub++;
+    }
+    if (b.t >= 0.6 + Math.max(0, n - 1) * E.gap + 1.2) seqNext();
+  } else if (m === 'break') {
+    if (b.t >= C.breakT) {
+      b.phase++; b.step = -1;
+      if (b.phase === 3) { floater(dx - 10, FLOOR - 84, 'THAT IS JABRONI', '#ff6b78'); tone(400, 60, 0.8, 'sawtooth', 0.06); }
+      seqNext();
+    }
+  }
+  p.x = clamp(p.x, ARENA.x0 + 8, dx - 28);
+}
+function drawSeq(b) {
+  const x = b.x, top = seqTop(), L0 = x - SEQ_W / 2, dx = deskX(), hot = b.flash > 0, ph3 = b.phase === 3 && !b.dead;
+  const stache = (sx, sy, rot) => {
+    ctx.save(); ctx.translate(sx, sy); ctx.rotate(rot);
+    ctx.beginPath(); ctx.ellipse(-4.3, 0.3, 5.1, 2.5, 0.3, 0, TAU); paint('#1a1a22', '#1c1524', 0.9);
+    ctx.beginPath(); ctx.ellipse(4.3, -0.3, 5.1, 2.5, -0.2, 0, TAU); paint('#1a1a22', '#1c1524', 0.9);
+    ctx.restore();
+  };
+  // the manager stands on a step behind the counter, which hides his legs
+  drawOldMan({ x: dx, y: FLOOR - 12, scale: 1.5, face: -1, arm: b.om.arm, flinch: b.om.flinch > 0 ? 0.3 : 0, noBubble: true, dazed: b.dead, alpha: 1, vial: false, guise: true, stache: b.st === 0 });
+  // the service counter: laminate front, a sign, a ticket dispenser
+  rr(dx - 20, FLOOR - 26, 40, 26, 2); paint(vgrad(FLOOR - 26, FLOOR, '#d9c7a4', '#a8906a'), INK, 1.4);
+  rr(dx - 17, FLOOR - 20, 34, 16, 1.5); paint(null, 'rgba(16,20,43,.3)', 0.8);
+  rr(dx - 22, FLOOR - 28, 44, 4, 1.5); paint('#eef2f6', INK, 1.2);
+  signPlate('SERVICE DESK', dx, FLOOR - 15, 2.6);
+  rr(dx - 19, FLOOR - 38, 8, 10, 1.5); paint('#e0283c', INK, 1);
+  rr(dx - 17.5, FLOOR - 33.5, 5, 6.5, 0.6); paint('#fff6e8', INK, 0.6);
+  text('47', dx - 15, FLOOR - 30, 2.8, INK);
+  text('TAKE A NUMBER', dx, FLOOR - 6.5, 2.4, '#4a3c26');
+  // the machine: feet, then the cabinet
+  for (const fx of [L0 + 6, L0 + SEQ_W - 14]) { rr(fx, FLOOR - 3, 8, 3, 1); paint('#1c1c24', INK, 0.9); }
+  rr(L0, top, SEQ_W, SEQ_H - 2, 5); paint(vgrad(top, FLOOR, hot ? '#ffffff' : '#f6f9fb', hot ? '#ffffff' : '#b9c8d2'), INK, 1.6);
+  rr(L0 + 1.5, top + 1.5, SEQ_W - 3, 10, [4, 4, 0, 0]); paint(vgrad(top, top + 12, '#2bb5ae', '#147f80'), null);
+  text('SEQTRON 6000', x, top + 6.8, 5, '#ffffff');
+  // status light bar: a teal chase while it runs, red once it is failing, green when the run is in
+  rr(L0 + 10, top + 14, SEQ_W - 20, 3, 1.5); paint(b.dead ? '#7dff5a' : ph3 ? (Math.floor(time * 6) % 2 ? '#ff6b78' : '#7a1420') : '#0e3b40', INK, 0.8);
+  if (!b.dead && !ph3) { const cx = L0 + 12 + (time * 40) % (SEQ_W - 38); rr(cx, top + 14.6, 14, 1.8, 0.9); paint('#5ae6ff', null); }
+  // the touchscreen
+  const sy = top + 39;
+  rr(L0 + 12, top + 19, SEQ_W - 24, 40, 3); paint('#2a3440', INK, 1.2);
+  rr(L0 + 14, top + 21, SEQ_W - 28, 36, 2); paint(hot ? '#3a5a70' : '#0c1420', null);
+  if (b.dead) {
+    text('RUN COMPLETE', x, sy - 9, 6, '#7dff5a');
+    rr(L0 + 20, sy + 9, SEQ_W - 40, 3, 1.5); paint('#7dff5a', null);
+  } else if (b.mode === 'error') {
+    if (Math.floor(time * 5) % 2) text('ERROR', x, sy - 8, 10, '#ff6b78');
+    text('SEE ERROR', x, sy + 11, 3, '#7a1420');
+  } else if (b.mode === 'read' && b.read) {
+    const R = BOSS11.read, len = b.read.length, T0 = 0.3 + len * R.show + 0.4, gap = R.gap[b.phase - 1];
+    text('BASE CALLS', x, sy + 12, 3, '#5a7a90');
+    b.read.forEach((c, i) => {
+      if (b.t < 0.3 + i * R.show) return;
+      const tf = T0 + i * gap, on = b.t >= tf && b.t < tf + R.on;
+      ctx.globalAlpha = c.fired && !on ? 0.35 : 1;
+      text(c.ch === 'N' ? '?' : c.ch, x + (i - (len - 1) / 2) * 13, sy - 8, on ? 12 : 9, c.col);
+      ctx.globalAlpha = 1;
+    });
+  } else {
+    textFit('CYCLE ' + Math.round(1 + (1 - b.hp / b.hpMax) * 150) + ' / 151', x, sy - 9, 6, SEQ_W - 34, ph3 ? '#ffe066' : '#5ae6ff');
+    rr(L0 + 20, sy + 9, SEQ_W - 40, 3, 1.5); paint('#1c2a3a', null);
+    rr(L0 + 20, sy + 9, Math.max(3, (SEQ_W - 40) * (1 - b.hp / b.hpMax)), 3, 1.5); paint(ph3 ? '#ffe066' : '#2bb5ae', null);
+  }
+  // flow cell door, with a window on the glow inside
+  rr(L0 + 10, top + 66, 46, 28, 3); paint(vgrad(top + 66, top + 94, hot ? '#ffffff' : '#dfe9ee', hot ? '#ffffff' : '#a9bcc8'), INK, 1.2);
+  rr(L0 + 15, top + 71, 28, 12, 2); paint('#0a1838', INK, 0.9);
+  ctx.globalAlpha = b.dead ? 0.25 : 0.55 + 0.3 * Math.sin(time * (ph3 ? 14 : 4));
+  for (let i = 0; i < 4; i++) { rr(L0 + 17.5 + i * 6, top + 73, 3.5, 8, 1); paint(ph3 ? '#ff6b78' : '#5ae6ff', null); }
+  ctx.globalAlpha = 1;
+  rr(L0 + 47, top + 72, 4, 14, 1.5); paint('#6f8794', INK, 0.9);
+  text('FLOW CELL', L0 + 29, top + 89, 3, '#3c5560');
+  // vents near the floor
+  ctx.beginPath(); for (let i = 0; i < 5; i++) { ctx.moveTo(L0 + 10, FLOOR - 24 + i * 4); ctx.lineTo(L0 + SEQ_W - 10, FLOOR - 24 + i * 4); } paint(null, 'rgba(16,20,43,.45)', 1);
+  // a note taped to it
+  ctx.save(); ctx.translate(L0 + 74, top + 79); ctx.rotate(0.07);
+  rr(-14, -10, 28, 20, 1); paint('#fff6e8', INK, 0.8);
+  text('BOOKED', 0, -3.6, 4, INK); text('UNTIL 2031', 0, 3.4, 3.4, '#e0283c');
+  rr(-5, -12.5, 10, 4, 0.8); paint('rgba(255,224,102,.85)', 'rgba(16,20,43,.4)', 0.5);
+  ctx.restore();
+  // failing: it sparks
+  if (ph3 && Math.random() < 0.3) particles.push({ x: L0 + rand(8, SEQ_W - 8), y: top + rand(2, 16), vx: rand(-50, 50), vy: -rand(40, 100), life: 0.3, max: 0.3, r: 1, color: '#ffe066' });
+  // the mustache: in the air, or stuck to the touchscreen
+  if (b.st > 0 && b.st < 1) stache(dx + (x - dx) * b.st, FLOOR - 39 + (sy - FLOOR + 39) * b.st - Math.sin(b.st * Math.PI) * 34, b.st * TAU * 2);
+  else if (b.st === 1) stache(x, sy, 0.22);
+  if (b.sayT > 0 && state !== 'ending') bubble(b.say, dx - 60, FLOOR - 84, '#7a1420');
+}
+function drawSeqFx(b) {
+  const R = BOSS11.read, rows = BOSS11.rows, x0 = ARENA.x0, x1 = deskX() - 20;
+  // which row is which letter
+  if (b.phase >= 2 && !b.dead) {
+    [['G', '#ffe066'], ['C', '#5ae6ff'], ['A', '#7dff5a']].forEach(([ch, col], i) => {
+      rr(x0 + 8, rows[i] - 6, 12, 12, 3); paint('rgba(12,20,32,.85)', col, 1);
+      text(ch, x0 + 14, rows[i] + 0.5, 7, col);
+    });
+  }
+  if (b.mode !== 'read' || !b.read) return;
+  const len = b.read.length, gap = R.gap[b.phase - 1], T0 = 0.3 + len * R.show + 0.4, bx = x0 + 200, by = 82;
+  // the read so far, with the call being fired blown up
+  rr(bx - len * 9 - 6, by - 11, len * 18 + 12, 22, 6); paint('rgba(12,20,32,.82)', '#2bb5ae', 1.2);
+  b.read.forEach((c, i) => {
+    const tf = T0 + i * gap, on = b.t >= tf && b.t < tf + R.on, lx = bx + (i - (len - 1) / 2) * 18;
+    if (b.t < 0.3 + i * R.show) { circ(lx, by, 1.2); paint('#3c5560', null); return; }
+    ctx.globalAlpha = c.fired && !on ? 0.35 : 1;
+    text(c.ch === 'N' ? '?' : c.ch, lx, by + 0.5, on ? 17 : 11, c.col, 'center', INK);
+    ctx.globalAlpha = 1;
+    if (c.row < 0 || b.t < tf - 0.3 || b.t >= tf + R.on) return;
+    const y = rows[c.row];
+    if (!on) {
+      // the row about to fire: the only warning an N gives
+      if (Math.floor(time * 14) % 2) {
+        ctx.setLineDash([4, 5]);
+        ctx.beginPath(); ctx.moveTo(x0, y); ctx.lineTo(x1, y); paint(null, c.col, 1.4);
+        ctx.setLineDash([]);
+      }
+      return;
+    }
+    ctx.globalAlpha = 0.6 + 0.25 * Math.sin(time * 40);
+    rr(x0, y - R.hh, x1 - x0, R.hh * 2, R.hh); paint(vgrad(y - R.hh, y + R.hh, '#ffffff', c.col), null);
+    ctx.globalAlpha = 1;
+    rr(x0, y - 2.5, x1 - x0, 5, 2.5); paint('#ffffff', null);
+  });
+}
+// Core facility shots, each drawn at (s.x, s.y).
+const CORE_SHOT = {
+  // a sheet of paper that flutters as it flies, stamped in red, with the total at the bottom
+  invoice(s) {
+    const amt = s.amt || (s.amt = '$' + Math.floor(rand(2, 10)) + ',' + Math.floor(rand(100, 1000)));
+    ctx.save();
+    ctx.translate(s.x, s.y); ctx.rotate(Math.sin(time * 7 + s.x * 0.04) * 0.22); ctx.scale(0.8 + 0.2 * Math.cos(time * 11 + s.x * 0.05), 1);
+    rr(-8, -9, 16, 18, 1); paint('#fff6e8', INK, 1);
+    ctx.beginPath(); for (let i = 0; i < 3; i++) { ctx.moveTo(-5.5, -6 + i * 2.6); ctx.lineTo(i === 2 ? 1 : 5.5, -6 + i * 2.6); } paint(null, 'rgba(16,20,43,.45)', 0.8);
+    text(amt, 0, 5.6, 3.6, INK);
+    ctx.rotate(-0.3);
+    rr(-7.5, -2.6, 15, 5, 1); paint('rgba(255,255,255,.5)', '#e0283c', 0.9);
+    text('PAST DUE', 0, 0.1, 3, '#e0283c');
+    ctx.restore();
+  },
+  // a bare readout plate: the code in lit red segments, tumbling
+  errcode(s) {
+    ctx.save();
+    ctx.translate(s.x, s.y); ctx.rotate(s.rot || 0);
+    rr(-13, -7, 26, 14, 2); paint('#16090c', '#ff6b78', 1.2);
+    rr(-11, -5, 22, 10, 1); paint('#2a0a10', null);
+    // unlit segments behind the code
+    ctx.beginPath(); for (let i = 0; i < 6; i++) { const gx = -9 + i * 3.6; ctx.moveTo(gx, -2.6); ctx.lineTo(gx + 2, -2.6); ctx.moveTo(gx, 0); ctx.lineTo(gx + 2, 0); ctx.moveTo(gx, 2.6); ctx.lineTo(gx + 2, 2.6); }
+    paint(null, 'rgba(255,107,120,.18)', 0.9);
+    textFit(s.str || 'E-000', 0, 0.3, 6, 20, Math.floor(time * 8) % 4 ? '#ff4d5e' : '#ffb3ba');
+    ctx.restore();
+  },
+  // a small cyan droplet
+  drip(s) {
+    ctx.beginPath(); ctx.moveTo(s.x, s.y - 4.5); ctx.quadraticCurveTo(s.x + 3.2, s.y + 0.5, s.x, s.y + 3); ctx.quadraticCurveTo(s.x - 3.2, s.y + 0.5, s.x, s.y - 4.5); ctx.closePath();
+    paint('#5ae6ff', INK, 0.9);
+    circ(s.x - 0.8, s.y + 0.6, 0.7); paint('#ffffff', null);
+  },
+};
+
+// Level 11 closing: the run completes.
+const SEQUENCED = {
+  id: 'SEQUENCED', len: 11.5, skipTo: 10.4,
+  tracks: {
+    nin: [[0, 0], [0.4, 0, 'step'], [2.0, 0.6, 'io'], [11, 0.6]],
+    stamp: [[0, 0], [6.6, 0], [7.3, 1, 'out']],
+    dim: [[0, 0], [10.2, 0], [11.4, 1, 'lin']],
+  },
+  caps: [
+    [0.6, 3.2, null, 'The SEQTRON 6000 chimes. The run completes.', 'The mustache is still stuck to the touchscreen.'],
+    [3.6, 6.4, null, 'Jabroni: "You could have just asked."', 'He had booked it under nine names. All of them his.'],
+    [7.0, 9.9, null, 'RUN: COMPLETE.', 'The data is 400 GB. The upload will finish on Thursday.'],
+  ],
+  cues: [[0.5, () => sfx.chime()], [3.8, () => sfx.bah()], [7.0, () => { sfx.chime(); shake = 0.3; }]],
+  world(v) {
+    if (v.stamp > 0) {
+      ctx.save();
+      ctx.translate(ARENA.x0 + 190, 84); ctx.rotate(-0.18); ctx.scale(v.stamp, v.stamp);
+      rr(-98, -20, 196, 40, 4); paint('rgba(255,255,255,.2)', '#3ecf5a', 4);
+      text('PASSED FILTER', 0, 1, 21, '#3ecf5a');
+      ctx.restore();
+    }
+  },
+  pose(v) {
+    const p = player, u = v.nin, stop = ARENA.homeX - SEQ_W / 2 - 58;
+    p.x = Math.min(cs.x0 + u * 60, stop); p.y = FLOOR; p.facing = 1; p.onGround = true; p.vx = u > 0 && u < 0.6 && p.x < stop ? RUN : 0;
+    if (p.vx) p.run += STEP * 14;
+  },
+  done: finishLevel,
+};
+
 // ---------- Bosses ----------
 // One row per boss, picked by the level's boss key. bar is the health bar label, name and title the entrance banner,
 // C the tunables (hp, introT, breakT, volley, rows, lunge), marks the health at which phases 2 and 3 start.
@@ -6710,6 +8378,10 @@ const BOSSES = {
              make: makeFreezer, start: null, update: updateFreezer, hit: bulletVsFreezer, blast: blastFreezer, box: (x, y) => inFreezerBox(x, y),
              break: freezerBreak, down: freezerDown,
              draw: drawFreezer, fx: drawFreezerFx },
+  seq: { bar: 'SEQTRON 6000', name: 'The Core Manager and the', title: 'SEQTRON 6000', C: BOSS11, marks: [BOSS11.p2, BOSS11.p3],
+         make: makeSeq, start: null, update: updateSeq, hit: bulletVsSeq, blast: blastSeq, box: (x, y) => inSeqBox(x, y),
+         break: seqBreak, down: seqDown,
+         draw: drawSeq, fx: drawSeqFx },
 };
 function bossSay(str, t = SAY_T) { boss.say = str; boss.sayT = Math.max(t * 2.2, SAY_T); sfx.bah(); }
 function startBoss() {
@@ -7762,7 +9434,7 @@ const ESCAPE = {
   done: finishLevel,
 };
 // The closing cutscene of each level, by the level's outro key.
-const CUTS = { ESCAPE, CLIMB, ENDING, SUBMITTED, CONCERNS, FUNDED, BOARDED, POSTERED, RETRACTED, MOVED };
+const CUTS = { ESCAPE, CLIMB, ENDING, SUBMITTED, CONCERNS, FUNDED, BOARDED, POSTERED, RETRACTED, MOVED, SEQUENCED };
 // Runs the level's closing cutscene. x0, y0, vx0 and px0 are where the ninja, the vial and the professor were.
 function startOutro() {
   const p = player, b = boss;
@@ -7781,7 +9453,7 @@ function finishLevel() { overStreak = 0;
   const rows = [
     ['LEVEL SCORE', base],
     ['TIME ' + fmtTime(runTime), Math.max(0, L.par - secs) * SCORE.timePerSec],
-    ['POSTDOCS ' + lvl.rescued + ' / ' + POSTDOCS.length + (all ? '  ' + (camp.fullLab || 'FULL LAB MEETING') : ''), all ? SCORE.allPostdocs : 0],
+    [(camp.who || 'POSTDOCS') + ' ' + lvl.rescued + ' / ' + POSTDOCS.length + (all ? '  ' + (camp.fullLab || 'FULL LAB MEETING') : ''), all ? SCORE.allPostdocs : 0],
     ['PPE ' + player.ppe + ' / ' + ppeMax, SCORE.ppeLeft * Math.min(PPE, player.ppe)],
   ];
   const total = rows.reduce((s, r) => s + r[1], 0);
@@ -7814,7 +9486,7 @@ function finishRun() {
   const of = camp.levels.reduce((n, li) => n + LEVELS[li].postdocs.length, 0);
   const R = camp.rec;
   results = { kind: 'final', head: camp.final, sub: camp.sub, rows, total, rank,
-              info: 'TIME ' + fmtTime(run.time) + '    POSTDOCS ' + run.saved.length + ' / ' + of, newBest: recBest(camp, total), t: 0 };
+              info: 'TIME ' + fmtTime(run.time) + '    ' + (camp.who || 'POSTDOCS') + ' ' + run.saved.length + ' / ' + of, newBest: recBest(camp, total), t: 0 };
   R.done = true; storeSet(camp.doneKey, 1);
   // the fastest time only counts for a whole campaign from the start
   if (run.from === camp.levels[0] && run.time > 0 && (!R.fast || run.time < R.fast)) { R.fast = run.time; storeSet(camp.fast, R.fast); }
@@ -8231,7 +9903,7 @@ function bombBlast(x, y) {
   shake = Math.max(shake, 0.25);
   tone(140, 40, 0.35, 'sawtooth', 0.09); tone(900, 200, 0.2, 'square', 0.04);
   tone(2600, 1800, 0.5, 'sawtooth', 0.012);                 // gas hiss
-  const lines = grant ? WHITEOUT_LINES : isSwag() ? SUGAR_LINES : BOMB_LINES;
+  const lines = isCoreKit() ? CALL_LINES : grant ? WHITEOUT_LINES : isSwag() ? SUGAR_LINES : BOMB_LINES;
   floater(x, y - 24, lines[kit.bombLine++ % lines.length], sk().spark);
   clouds.push({ x, y: y - 8, t: BOMB.gasT, tick: 0, in: 0, seed: rand(0, 10) });
   if (clouds.length > BOMB.gasMax) clouds.shift();
@@ -8284,6 +9956,7 @@ function updateWorld(dt) {
     }
     if (b.life > 0 && !b.gnd && b.y > CROWD.top && inCrowd(b.x)) { b.life = 0; burst(b.x, b.y, '#c9d4f5', 2, 40); if (mis) explode(b.x, b.y); continue; }
     if (b.life > 0 && bulletVsMove(b)) { b.life = 0; if (mis) explode(b.x, b.y); continue; }
+    if (b.life > 0 && bulletVsCore(b)) { b.life = 0; if (mis) explode(b.x, b.y); continue; }
     if (b.life > 0 && bulletVsCabinet(b)) { b.life = 0; if (mis) explode(b.x, b.y); continue; }
     if (b.life > 0 && (BOSSES[boss.kind].hit(b) || bulletVsProps(b))) {
       b.life = 0;
@@ -8313,7 +9986,7 @@ function updateWorld(dt) {
     if (e.y > H + 20) { killEnemy(e, false); continue; }       // down a pit
     const c = centre(e);
     if (e.type === 'biofilm') { if (p.onGround && !p.onPlat && Math.abs(px - e.x) < 12) hurtPlayer(e.x); }   // only underfoot
-    else if (Math.abs(c.x - px) < 5 + e.r * 0.8 && Math.abs(c.y - py) < 10 + e.r * 0.8) hurtPlayer(c.x);
+    else if (!(e.fade > 0) && Math.abs(c.x - px) < 5 + e.r * 0.8 && Math.abs(c.y - py) < 10 + e.r * 0.8) hurtPlayer(c.x);
   }
   for (const e of enemies) if (e.hp <= 0 && e.src != null) lvl.placed[e.src] = 2;
   enemies = enemies.filter(e => e.hp > 0);
@@ -8326,6 +9999,7 @@ function updateWorld(dt) {
   }
   spores = spores.filter(s => s.y < H);
 
+  coreShots(dt);
   for (const s of shots) {
     s.life -= dt; s.x += s.vx * dt; s.y += s.vy * dt;
     const hb = SHOT_HIT[s.kind] || [6, 6], hw = s.hw ?? hb[0], hh = s.hh ?? hb[1];
@@ -8337,7 +10011,8 @@ function updateWorld(dt) {
         if (boss.shield) boss.shield = Math.max(0, boss.shield - 1);
       }
     } else if (s.life > 0 && !s.rebut && Math.abs(s.x - px) < hw && Math.abs(s.y - py) < hh && p.inv <= 0 && state === 'play') {
-      hurtPlayer(s.x); s.life = 0;
+      if (s.bill) billPlayer(s); else hurtPlayer(s.x);
+      s.life = 0;
     }
     if (s.x < camX - 40 || s.x > camX + W + 40 || s.y < -40 || s.y > H + 40) s.life = 0;
     if (boss.active && !s.rebut && s.x < ARENA.x0 + 6) s.life = 0;         // stops at the arena shutter
@@ -8536,7 +10211,8 @@ function drawNinja(p) {
   ctx.translate(1 + 5.5 * Math.sin(p.elev) ** 2, -12);
   ctx.rotate(-p.elev);
   rr(-1, -1.7, 7, 3.4, 1.7); paint('#f4f7fc', INK, 1);
-  if (isGrant()) drawOfficeHeld(p.weapon);
+  if (isCoreKit()) drawCoreHeld(p.weapon);
+  else if (isGrant()) drawOfficeHeld(p.weapon);
   else if (isSwag()) drawSwagHeld(p.weapon);
   else if (p.weapon === 'ethanol') {
     rr(6.5, -3, 6.5, 6, 1.6); paint('#ffb347', INK, 1);
@@ -8688,8 +10364,13 @@ function drawOldMan(om) {
   // hunched coat
   ctx.save();
   rr(-7.5, -17 + breathe, 15, 12.5 - breathe, 3); ctx.clip();
-  const tweed = isSwag();
-  if (tweed) {
+  const tweed = isSwag() && !om.guise;
+  if (om.guise) {
+    // the core's staff polo, zip at the collar, a chest patch
+    ctx.fillStyle = '#1f7a7a'; ctx.fillRect(-8, -18, 16, 14);
+    ctx.fillStyle = '#14585a'; ctx.fillRect(0, -18, 1, 7);
+    rr(2.6, -12.6, 4, 2.6, 0.5); paint('#fff6e8', null);
+  } else if (tweed) {
     // conference tweed: brown herringbone with suede elbow patches
     ctx.fillStyle = '#7a5a3a'; ctx.fillRect(-8, -18, 16, 14);
     ctx.strokeStyle = 'rgba(40,24,12,.45)'; ctx.lineWidth = 0.5; ctx.beginPath();
@@ -8725,6 +10406,12 @@ function drawOldMan(om) {
   ctx.quadraticCurveTo(4, -29.8 + b, -1, -28.6 + b);
   ctx.quadraticCurveTo(-5, -27.6 + b, -8.4, -27.6 + b);
   ctx.closePath(); paint(vgrad(-35, -27, '#ffffff', '#d3d6df'), ol, 1.2);
+  if (om.guise) {
+    // a cap that says CORE, pulled down over the hair
+    rr(-8.8, -37 + b, 18.6, 6.4, 2.6); paint('#1f7a7a', ol, 1.1);
+    rr(-12.5, -32 + b, 9, 2.2, 1); paint('#14585a', ol, 0.9);
+    rr(-3, -35.6 + b, 7, 3.2, 0.6); paint('#fff6e8', null);
+  }
   // thick square glasses, pupils track the ninja (knocked askew when dazed)
   const tgt = om.look || player;
   const dx = (tgt.x - om.x) * face, dy = tgt.y - om.y, d = Math.hypot(dx, dy) || 1;
@@ -8744,6 +10431,11 @@ function drawOldMan(om) {
   circ(0.5, -20.4 + b, 2); paint('#e0a888', ol, 1);
   if (om.sayT > 0) { rr(-1.6, -18.3 + b, 4.2, 1.9, 0.9); paint('#4a1420', ol, 0.8); }
   else { ctx.beginPath(); ctx.arc(0.5, -15.5 + b, 2.8, 1.2 * Math.PI, 1.8 * Math.PI); paint(null, ol, 1.1); }
+  if (om.guise && om.stache !== false) {
+    // a stick-on mustache, slightly crooked
+    ctx.beginPath(); ctx.ellipse(-2.4, -18.2 + b, 3.4, 1.7, 0.3, 0, TAU); paint('#1a1a22', ol, 0.6);
+    ctx.beginPath(); ctx.ellipse(3.4, -18.6 + b, 3.4, 1.7, -0.2, 0, TAU); paint('#1a1a22', ol, 0.6);
+  }
   // hearing aid hooked over one ear
   rr(-10.6, -26 + b, 3.2, 5.6, 1.4); paint('#d8dce6', ol, 1);
   circ(-9, -22 + b, 0.7); paint('#ff4d5e', null);
@@ -8770,7 +10462,7 @@ function drawOldMan(om) {
   // vial arm, raised when throwing
   ctx.translate(6, -13 + breathe);
   ctx.rotate(-0.5 - om.arm * 1.3);
-  rr(-1, -1.7, 7.5, 3.4, 1.7); paint(tweed ? '#7a5a3a' : '#f39a45', ol, 1);
+  rr(-1, -1.7, 7.5, 3.4, 1.7); paint(om.guise ? '#1f7a7a' : tweed ? '#7a5a3a' : '#f39a45', ol, 1);
   rr(4.6, -1.7, 1.9, 3.4, 0.6); paint('#fff6e8', ol, 0.8);
   circ(7, 0, 1.9); paint('#f1c9a5', ol, 1);
   ctx.restore();
@@ -9047,6 +10739,7 @@ function drawResMark(e) {
 }
 
 function drawShot(s) {
+  if (CORE_SHOT[s.kind]) { CORE_SHOT[s.kind](s); return; }
   if (s.kind === 'tip') {
     // the boss's pipette tips: the ninja's tip at twice the size
     ctx.beginPath(); ctx.moveTo(s.x + 7, s.y - 3); ctx.lineTo(s.x - 7, s.y); ctx.lineTo(s.x + 7, s.y + 3); ctx.closePath(); paint('#ff9d2e', '#7a1420', 1.2);
@@ -9176,6 +10869,7 @@ function drawShot(s) {
 
 // mode: 'tied' on a chair, 'stand', 'run' (heading left), 'in' (jogging right) or 'hop' (cheering).
 function drawPostdoc(d, x, y, mode) {
+  if (isCore()) { drawUser(d, x, y, mode); return; }
   const tied = mode === 'tied', run = mode === 'run' || mode === 'in';
   const hop = mode === 'hop' ? Math.abs(Math.sin(time * 9 + x)) * 4 : 0;
   const step = run ? Math.sin(time * 18) * 3 : 0;
@@ -9286,6 +10980,7 @@ function frost(x, y, w) {
 }
 function drawPlat(pl) {
   const { x, y, w } = pl, look = pl.look;
+  if (CORE_PLAT[look]) { CORE_PLAT[look](pl); return; }
   if (look === 'shelf') {
     for (const bx of [x + 12, x + w - 12]) {
       ctx.beginPath(); ctx.moveTo(bx, y + 6); ctx.lineTo(bx, y + 18); ctx.lineTo(bx + (bx < x + w / 2 ? 12 : -12), y + 6);
@@ -9730,6 +11425,7 @@ function farProps(step, off, fn) {
 const NAMEPLATES = ['JABRONI, EMERITUS', 'REVIEWER 2', 'GRANTS: CLOSED'];
 // Per section dressing, drawn clipped to the section. x0 to x1 is the visible part of it.
 const SCENERY = {
+  book: sceneBook, instr: sceneInstr, cell: sceneCell, boss11: sceneBoss11,
   lab(x0, x1) {
     ctx.strokeStyle = 'rgba(255,255,255,.07)'; ctx.lineWidth = 1;
     ctx.beginPath();
@@ -10665,6 +12361,7 @@ function drawBackground() {
   // pits: full of something green, or by look a stairwell shaft or the gap between two roofs
   for (const q of PITS) {
     if (!vis(q.x - 12, q.w + 24)) continue;
+    if (q.look === 'lane') { drawLane(q); continue; }
     ctx.fillStyle = q.look === 'gap' ? '#070916' : '#0b0d1c'; ctx.fillRect(q.x, FLOOR - 1, q.w, H - FLOOR + 21);
     if (q.look === 'shaft') {
       // a stairwell drop: flights receding into the dark
@@ -10726,6 +12423,7 @@ function drawBackground() {
   drawLaneEnds(); drawArches(); drawCrowds(); drawKeynoteBits();
   drawMoveBits();
   if (isMove()) { drawWrap(); drawSpills(); }
+  drawCoreBits();
   drawHazards();
 }
 
@@ -10776,11 +12474,11 @@ function drawPickup(k) {
     ctx.beginPath(); ctx.moveTo(-9, -14); ctx.lineTo(-3, -5); ctx.moveTo(9, -14); ctx.lineTo(3, -5); paint(null, INK, 0.8);
     ctx.beginPath(); ctx.arc(0, -14, 9.5, Math.PI, 0); ctx.closePath(); paint('#ff8fa3', INK, 1.3);
   }
-  if ((isGrant() || isSwag()) && WEAPON_NAME_GRANT[k.type] && k.type !== 'abx') {
+  if ((isGrant() || isSwag() || isCoreKit()) && WEAPON_NAME_GRANT[k.type] && (k.type !== 'abx' || isCoreKit())) {
     // a supply-cupboard box with the item on it
     rr(-6, -5, 12, 11, 1.5); paint(vgrad(-5, 6, '#e0c090', '#a8844a'), INK, 1.2);
     ctx.beginPath(); ctx.moveTo(-6, -1); ctx.lineTo(6, -1); paint(null, 'rgba(16,20,43,.35)', 0.8);
-    ctx.save(); ctx.translate(0, 0.5); ctx.scale(0.8, 0.8); (isSwag() ? drawSwagIcon : drawOfficeIcon)(k.type); ctx.restore();
+    ctx.save(); ctx.translate(0, 0.5); ctx.scale(0.8, 0.8); (isCoreKit() ? drawCoreIcon : isSwag() ? drawSwagIcon : drawOfficeIcon)(k.type); ctx.restore();
   } else if (k.type === 'ethanol') {
     rr(-4, -4, 8, 10, 2.2); paint(vgrad(-4, 6, '#ffd08a', '#ff9d2e'), INK, 1.3);
     rr(-2, -7, 4, 3.4, 1); paint('#e6edf7', INK, 1);
@@ -10814,7 +12512,8 @@ function drawPickup(k) {
     ctx.rotate(-0.35);
     drawCapsule(10, 5);
   } else if (k.type === 'bleach') {
-    if (isGrant()) drawWhiteoutBottle(0, 0, 1.15);
+    if (isCoreKit()) drawContract(0, 0, 1.15);
+    else if (isGrant()) drawWhiteoutBottle(0, 0, 1.15);
     else if (isSwag()) drawCoffeeCup(0, 0, 1.15);
     else {
       rr(-1.5, -6.6, 3.4, 2.6, 0.8); paint('#4aa3ff', INK, 0.9);
@@ -10823,7 +12522,8 @@ function drawPickup(k) {
       text('Cl', -0.8, 2.6, 4.5, '#4aa3ff');
     }
   } else if (k.type === 'gtc') {
-    if (isGrant()) drawEraser(0, 0, 1.2);
+    if (isCoreKit()) drawDeskPhone(0, 0, 1.2);
+    else if (isGrant()) drawEraser(0, 0, 1.2);
     else if (isSwag()) drawDanish(0, 0, 1.2);
     else {
       rr(-1.6, -6.6, 3.2, 2.8, 0.8); paint('#10142b', INK, 0.9);
@@ -10853,6 +12553,7 @@ function drawCapsule(w, h) {
 function drawTube(x, y, s = 1, rot = 0) {
   ctx.save();
   ctx.translate(x, y); ctx.rotate(rot); ctx.scale(s, s);
+  if (isCoreKit()) { drawDeskPhone(0, 0, 1); ctx.restore(); return; }
   if (isSwag()) { drawCoffeeCup(0, 0, 1); ctx.restore(); return; }
   if (isGrant()) {
     // Wite-Out style correction-fluid bottle
@@ -10998,6 +12699,7 @@ function drawSwagShot(b) {
 }
 // A player shot, drawn at the origin heading +x.
 function drawBullet(b) {
+  if (isCoreKit()) { drawCoreShot(b); return; }
   if (isGrant()) { drawOfficeShot(b); return; }
   if (isSwag()) { drawSwagShot(b); return; }
   if (b.kind === 'missile') {
@@ -11046,6 +12748,7 @@ function drawWeaponIcon(id, x, y) {
   const Wp = WEAPONS[id];
   ctx.save();
   ctx.translate(x, y);
+  if (isCoreKit()) { drawCoreIcon(id); ctx.restore(); return; }
   if (isGrant()) { drawOfficeIcon(id); ctx.restore(); return; }
   if (isSwag()) { drawSwagIcon(id); ctx.restore(); return; }
   if (id === 'ethanol') {
@@ -11766,7 +13469,8 @@ function drawHud() {
   text('x' + kit.bombs, 145, 15.4, 7, '#ffffff', 'left', INK);
   ctx.globalAlpha = 1;
   if (kit.bleach) {
-    if (isGrant()) { drawWhiteoutBottle(166, 15, 0.85); }
+    if (isCoreKit()) { drawContract(166, 15, 0.85); }
+    else if (isGrant()) { drawWhiteoutBottle(166, 15, 0.85); }
     else if (isSwag()) { drawCoffeeCup(166, 15, 0.85); }
     else {
       rr(164.2, 9.4, 2.6, 2, 0.5); paint('#4aa3ff', INK, 0.7);
@@ -11775,7 +13479,8 @@ function drawHud() {
     if (kit.bleach > 1) text(kit.bleach, 166, 23.5, 4.5, '#ffffff', 'center', INK);
   }
   if (kit.gtc) {
-    if (isGrant()) { drawEraser(174, 15, 0.9); }
+    if (isCoreKit()) { drawDeskPhone(174, 15, 0.9); }
+    else if (isGrant()) { drawEraser(174, 15, 0.9); }
     else if (isSwag()) { drawDanish(174, 15, 0.9); }
     else {
       rr(172.8, 9.4, 2.4, 2, 0.5); paint('#10142b', INK, 0.7);
@@ -11837,7 +13542,7 @@ function drawHud() {
   if (lock && lock.warns) {
     for (const w of lock.warns) {
       if (Math.floor(time * 16) % 2 || w.sp.from === 'floor') continue;
-      text('!', w.left ? 10 : W - 10, w.sp.type === 'puff' || w.sp.type === 'comment' || w.sp.type === 'redtape' ? 120 : w.sp.type === 'pigeon' || w.sp.type === 'pointer' || w.sp.type === 'footnote' || w.sp.type === 'pvalue' ? 56 : 180, 14, '#ff4d5e', 'center', INK);
+      text('!', w.left ? 10 : W - 10, w.sp.type === 'puff' || w.sp.type === 'comment' || w.sp.type === 'redtape' ? 120 : w.sp.type === 'pigeon' || w.sp.type === 'pointer' || w.sp.type === 'footnote' || w.sp.type === 'pvalue' || w.sp.type === 'handler' ? 56 : 180, 14, '#ff4d5e', 'center', INK);
     }
   }
 }
@@ -11848,7 +13553,8 @@ const DRAW_ENEMY = { blob: drawBlob, puff: drawPuffer, rod: drawRod, phage: draw
   carryon: drawCarryon, passenger: drawPassenger, flapper: drawFlapper,
   lanyard: drawLanyard, vendor: drawVendor, hoarder: drawHoarder,
   waiter: drawWaiter, cable: drawCable, mic: drawMic, tweeter: drawTweeter,
-  tapegun: drawTapegun, mover: drawMover, peanut: drawPeanut };
+  tapegun: drawTapegun, mover: drawMover, peanut: drawPeanut,
+  twin: drawTwin, booker: drawBooker, rotor: drawRotor, handler: drawHandler, dimer: drawDimer, phasing: drawPhasing };
 
 function render() {
   ctx.setTransform(scale, 0, 0, scale, 0, 0);
@@ -11874,7 +13580,7 @@ function render() {
     if (st === 2 || !vis((st ? r.x : d.x) - 12, 24)) return;
     if (st === 0) {
       drawPostdoc(d, d.x, d.y, 'tied');
-      if (Math.floor(time * 2) % 2 === 0) bubble('MMPH!', d.x + 4, d.y - 40);
+      if (Math.floor(time * 2) % 2 === 0) bubble(isCore() ? 'ZZZ' : 'MMPH!', d.x + 4, d.y - 40);
     } else {
       // hops any pit on the way out
       const hop = inPit(r.x) ? 14 : 0;
@@ -11957,6 +13663,7 @@ function render() {
   drawMoveDark();
   drawHud();
   drawMoveHud();
+  drawCoreHud();
   if (player.confT > 0 && state === 'play') text('KIT CONFISCATED  ' + Math.ceil(player.confT), W / 2, 78, 7, '#ff6b78', 'center', INK);
   if (state === 'pause') {
     const armed = pauseArm > 0;
@@ -11983,7 +13690,7 @@ function render() {
     text('Retry from the last checkpoint. Level score resets.' + (gifts ? ' Or take some help:' : ''), W / 2, 181, 6.5, '#ffffff', 'center', INK);
     if (gifts) OVER_GIFTS.forEach((g, i) => {
       rr(g.x, g.y, g.w, g.h, 5); paint('rgba(255,224,102,.9)', INK, 1.2);
-      const s = isGrant() ? OVER_GIFTS_GRANT[i] : isSwag() ? OVER_GIFTS_SWAG[i] : g;
+      const s = isCoreKit() ? OVER_GIFTS_CORE[i] : isGrant() ? OVER_GIFTS_GRANT[i] : isSwag() ? OVER_GIFTS_SWAG[i] : g;
       textFit((isTouch ? '' : (i + 1) + ': ') + s.name, g.x + g.w / 2, g.y + 8, 7.5, g.w - 8, INK);
       textFit(s.why, g.x + g.w / 2, g.y + 18, 5, g.w - 8, INK);
     });
@@ -12093,7 +13800,7 @@ function drawTitle(v) {
   const at = c => 'LEVEL ' + c.rec.prog + '  ' + LEVELS[c.levels[c.rec.prog - 1]].name;
   const campStr = c => stage(c) + c.title + (c.rec.prog >= 2 ? ', ' + at(c) : '');
   rows.forEach((r, i) => {
-    const on = r === menuSel, y = menuRow(i, rows.length).y + 6;
+    const on = r === menuSel, y = menuRow(i, rows.length).y + 5.5;
     const str = r === 3 ? 'CONTROLS'
       : MENU_CAMP[r] ? campStr(CAMPAIGNS[MENU_CAMP[r]])
       : r === 1 ? stage(B) + 'CONTINUE, ' + at(B)
@@ -12288,7 +13995,7 @@ window.__cb = {
   get done() { return CAMPAIGNS[0].rec.done; },
   get grantDone() { return CAMPAIGNS[1].rec.done; },
   get inter() { return inter; },
-  menu(i) { menuSel = clamp(i | 0, 0, 5); },
+  menu(i) { menuSel = clamp(i | 0, 0, 6); },
   clearSave() {
     menuSel = 0; resetBinds();
     for (const k of [...CAMPAIGNS.flatMap(c => [c.save, c.best, c.fast, c.doneKey]), KEYS_STORE])
@@ -12360,7 +14067,7 @@ window.__cb = {
       // fast forward through the defeat until the level's exit is ready
       BOSSES[boss.kind].down();
       const ready = () => {
-        if (boss.kind === 'review' || boss.kind === 'panel' || boss.kind === 'portal' || boss.kind === 'r2' || boss.kind === 'freezer') return boss.wreck;
+        if (boss.kind === 'review' || boss.kind === 'panel' || boss.kind === 'portal' || boss.kind === 'r2' || boss.kind === 'freezer' || boss.kind === 'seq') return boss.wreck;
         return boss.vial && boss.vial.rest;
       };
       for (let i = 0; i < 600 && state === 'play' && !ready(); i++) updateBoss(STEP);
