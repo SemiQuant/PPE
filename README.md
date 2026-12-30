@@ -16,6 +16,8 @@ Open `index.html` in a browser. There is nothing to install and no server needed
 
 Controls are shown on the title screen and can be remapped under CONTROLS. The title menu lists the campaigns as stages: pick **STAGE 2: RESUBMISSION**, **STAGE 3: SCOOPED**, **STAGE 4: THE LAB MOVE** or **STAGE 5: CORE FACILITY** for the others (always unlocked; each saves its progress separately).
 
+**PROFESSOR'S LOOK** on the title menu redraws Jabroni as your own cartoon. Pick a photo (any size: zoom and drag it freely) and line the eyes and mouth up with the guide lines. The game turns the face into a cartoon in its own style (flat colors, ink lines, a thick outline round the head shape cut out of the photo) and puts it on his body. It also reads the skin tone, hair, facial hair, glasses and head shape for the other face style, DRAWN FROM PARTS, which can be built by hand with or without a photo. Bodies: emeritus, lab coat, executive, tech bro, gym bro, dad bod, hipster. The new look shows up everywhere he does. Only the look is saved (the small cartoon and the chosen parts, in the browser's local storage); the photo itself is never kept or uploaded. **BACK TO DEFAULT** brings the original back.
+
 To save a run, pause and pick **SAVE LINK**. The run (level, last checkpoint, score, lives, ammo) goes into the page URL and the link is copied. Open that link later and the game resumes at that checkpoint, paused.
 
 ## Disclaimer

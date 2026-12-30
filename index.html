@@ -36,6 +36,32 @@
   .dpad [data-d=right] { left: 83%; top: 50%; }
   body.touch .pad { display: flex; }
   body.cine .pad { display: none; }
+  /* the professor's look editor: a plain page overlay over the title screen */
+  #faceui { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; background: rgba(8, 10, 24, .82);
+            font: bold 12px "Arial Rounded MT Bold", ui-rounded, system-ui, sans-serif; color: #ffffff; touch-action: none; }
+  #faceui[hidden] { display: none; }
+  #faceui .fbox { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 16px; border-radius: 10px;
+                  background: #1c2448; border: 2px solid #10142b; max-height: 100%; overflow: auto; box-sizing: border-box; touch-action: pan-y; }
+  #faceui .ftitle { font-size: 16px; color: #ffe066; }
+  #faceui .fcols { display: flex; gap: 16px; align-items: flex-start; flex-wrap: wrap; justify-content: center; }
+  #faceui .fcol { display: flex; flex-direction: column; align-items: center; gap: 6px; }
+  #faceui canvas { border-radius: 8px; background: #0b0d1c; }
+  #facecrop { width: min(192px, 34vh); height: min(240px, 42.5vh); cursor: grab; touch-action: none; }
+  #lookprev { width: min(160px, 28vh); height: min(180px, 31.5vh); background: #252f55 !important; }
+  #faceui .fgrid { display: grid; grid-template-columns: auto auto; gap: 4px 8px; align-items: center; }
+  #faceui .fgrid label { color: #c9d4f5; text-align: right; }
+  #faceui select, #faceui input[type=color] { font: inherit; border-radius: 5px; border: 2px solid #10142b; background: #fff6e8; color: #10142b; }
+  #faceui input[type=color] { width: 100%; height: 24px; padding: 0 2px; }
+  #faceui .fhint, #faceui .fnote { font-size: 11px; color: #c9d4f5; text-align: center; max-width: 440px; }
+  #faceui .fnote { color: rgba(255, 255, 255, .55); }
+  #faceui input[type=range] { width: min(192px, 60vw); }
+  #faceui .frow { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  #faceui button { font: inherit; padding: 6px 12px; border-radius: 6px; border: 2px solid #10142b; background: #c9d4f5; color: #10142b; cursor: pointer; }
+  #faceui button.go { background: #9df06a; }
+  #faceui button:disabled { opacity: .4; cursor: default; }
+  #faceui button:focus-visible, #faceui select:focus-visible { outline: 2px solid #ffe066; }
+  #faceui select:disabled, #faceui input:disabled { opacity: .45; }
+  #faceui .fbox:focus { outline: none; }
 </style>
 </head>
 <body>
@@ -46,6 +72,36 @@
 <div class="pad right">
   <div class="col"><div class="btn small txt" data-key="bomb">BOMB</div><div class="btn small txt" data-key="swap">SWAP</div></div>
   <div class="btn" data-key="shoot">B</div><div class="btn" data-key="jump">A</div>
+</div>
+<div id="faceui" hidden>
+  <div class="fbox" tabindex="-1">
+    <div class="ftitle">THE PROFESSOR</div>
+    <div class="fcols">
+      <div class="fcol">
+        <canvas id="facecrop" width="480" height="600"></canvas>
+        <input type="range" id="facezoom" min="0" max="1" step="0.001" value="0" aria-label="Zoom">
+        <div class="frow"><button id="facepick">CHOOSE PHOTO</button><button id="facematch">MATCH PHOTO</button></div>
+      </div>
+      <div class="fcol">
+        <canvas id="lookprev" width="320" height="360"></canvas>
+        <div class="fgrid">
+          <label for="lk-face">FACE</label><select id="lk-face" data-k="face"></select>
+          <label for="lk-body">BODY</label><select id="lk-body" data-k="body"></select>
+          <label for="lk-head">HEAD</label><select id="lk-head" data-k="head"></select>
+          <label for="lk-hair">HAIR</label><select id="lk-hair" data-k="hair"></select>
+          <label for="lk-beard">FACIAL HAIR</label><select id="lk-beard" data-k="beard"></select>
+          <label for="lk-glasses">GLASSES</label><select id="lk-glasses" data-k="glasses"></select>
+          <label for="lk-hairCol">HAIR COLOR</label><input type="color" id="lk-hairCol" data-k="hairCol">
+          <label for="lk-glassCol">FRAMES</label><input type="color" id="lk-glassCol" data-k="glassCol">
+          <label for="lk-skin">SKIN</label><input type="color" id="lk-skin" data-k="skin">
+        </div>
+      </div>
+    </div>
+    <div class="fhint" id="facehint">Pick a photo, line the eyes and mouth up with the guides, and the professor is drawn to match. Or build him by hand.</div>
+    <div class="frow"><button id="faceuse" class="go">USE THIS LOOK</button><button id="facedel">BACK TO DEFAULT</button><button id="faceback">CANCEL</button></div>
+    <div class="fnote">The photo is only used in this browser. Only the cartoon made from it is kept, and nothing is uploaded.</div>
+  </div>
+  <input type="file" id="facefile" accept="image/*" hidden>
 </div>
 <script>
 'use strict';
@@ -191,7 +247,7 @@ const DECON = { reach: 12, prompt: 60, hint: 150, inv: 1.0, back: 140, skip: 40 
 const PAUSE_ICON = { x: 226, y: 2, w: 28, h: 20 };
 const PAUSE_BTN = [{ x: 170, y: 124, w: 140, h: 20 }, { x: 170, y: 168, w: 140, h: 20 }, { x: 170, y: 147, w: 140, h: 18 }, { x: 170, y: 224, w: 140, h: 18 }, { x: 170, y: 246, w: 140, h: 18 }];   // resume, quit, controls, music, save link
 const PAUSE_ORDER = [0, 2, 1, 3, 4];   // PAUSE_BTN indices from top to bottom
-const MENU = { x: 110, w: 260, h: 11, gap: 4, mid: 182 };   // title rows: the stages, then controls after a gap (see menuRow)
+const MENU = { x: 110, w: 260, h: 10, gap: 4, mid: 181 };   // title rows: the stages, then controls after a gap (see menuRow)
 // The controls screen: one row per action with a key cell and an alternate cell, then two buttons.
 const KEYS_UI = { y: 37, step: 15, reset: { x: 96, y: 207, w: 150, h: 16 }, back: { x: 254, y: 207, w: 130, h: 16 } };
 const keyCell = (i, c) => ({ x: c ? 314 : 224, y: KEYS_UI.y + KEYS_UI.step * i, w: 86, h: 13 });
@@ -1864,7 +1920,7 @@ const dbg = { auto: true, god: false };   // only touched through window.__cb
 
 // ---------- Canvas ----------
 const canvas = document.getElementById('game');
-const ctx = canvas.getContext('2d');
+let ctx = canvas.getContext('2d');   // let: the look editor lends it to its preview canvas while it draws the professor
 let scale = 1;
 
 function resize() {
@@ -2176,6 +2232,8 @@ function releaseKeys() {
   for (const b of document.querySelectorAll('.btn.on, .dpad i.on')) b.classList.remove('on');
 }
 addEventListener('keydown', e => {
+  // the look editor is plain page controls: the game hears nothing while it is open
+  if (faceUI) { if (e.code === 'Escape') closeFace(); return; }
   const mod = e.metaKey || e.ctrlKey || e.altKey;
   if (state === 'keys') {
     // the controls screen takes every key, so nothing reaches the game behind it. Browser shortcuts still pass.
@@ -2203,7 +2261,7 @@ if (document.addEventListener) document.addEventListener('visibilitychange', () 
 // Taps and clicks count anywhere on the page, letterbox margins included. Pad buttons handle their own.
 // press() gets the logical position, with a finger sized margin for touch.
 addEventListener('pointerdown', e => {
-  if (e.target.closest && e.target.closest('.btn, .dpad')) return;
+  if (faceUI || e.target.closest && e.target.closest('.btn, .dpad')) return;
   unlockAudio();
   const r = canvas.getBoundingClientRect();
   press('', (e.clientX - r.left) / r.width * W, (e.clientY - r.top) / r.height * H, e.pointerType === 'mouse' ? 2 : 8);
@@ -2277,6 +2335,444 @@ let score = 0;
 // fast the fastest whole run from its first level, done whether it has been finished.
 const storeGet = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
 const storeSet = (k, v) => { try { localStorage.setItem(k, v); } catch (e) {} };
+
+// ---------- The professor's look: editor ----------
+// PROFESSOR'S LOOK on the title builds a cartoon Jabroni from parts (see drawProf). A photo can seed it: the player lines a face
+// up with the guides and the colors and features are read off fixed spots of the crop. Only the parts are stored, never the photo.
+const LOOK_STORE = 'cb-look';     // localStorage: {"v":1,"look":{body,head,hair,beard,glasses,hairCol,skin}}, absent while on the stock professor
+let profLook = null;              // the custom look, or null for the stock professor (filled in once the parts are defined, below drawProf)
+let faceUI = false;               // the editor overlay is open
+const faceEl = id => document.getElementById(id);
+const FE = { cv: faceEl('facecrop'), prev: faceEl('lookprev'), zoom: faceEl('facezoom'), file: faceEl('facefile'), hint: faceEl('facehint'),
+             match: faceEl('facematch'), del: faceEl('facedel'), fields: [...document.querySelectorAll('#faceui [data-k]')] };
+// the crop canvas is 480 by 600. The oval is the face from hairline to chin; the hair is read above and beside it.
+// The lines sit where eyes and mouth fall on a face that fills the oval (eyes about 0.37 and the mouth 0.78 of hairline to chin).
+const FO = { cx: 240, cy: 341, rx: 137, ry: 171 }, FO_EYE = 300, FO_MOUTH = 436;
+// The cartoon of the photo: the part of the crop around the oval with room for hair, cut out at TOON.w by TOON.h pixels.
+// TOON_G places it on the professor in his own units, the face oval where his head was (TOON_KU units per crop pixel).
+const TOON = { x0: FO.cx - FO.rx * 1.3, x1: FO.cx + FO.rx * 1.3, y0: FO.cy - FO.ry * 1.5, y1: FO.cy + FO.ry * 1.1, w: 160 };
+TOON.h = Math.round(TOON.w * (TOON.y1 - TOON.y0) / (TOON.x1 - TOON.x0));
+const TOON_KU = 0.056;
+// t and w match HEADS (top of the face, half its width) so the cap, the dizzy stars and the hearing aid find the head.
+const TOON_G = { cy: -24.8, x: (TOON.x0 - FO.cx) * TOON_KU, y: (TOON.y0 - FO.cy) * TOON_KU, sw: (TOON.x1 - TOON.x0) * TOON_KU, sh: (TOON.y1 - TOON.y0) * TOON_KU,
+                 mouth: (FO_MOUTH - FO.cy) * TOON_KU, t: -24.8 - FO.ry * TOON_KU, w: FO.rx * TOON_KU };
+let fe = { img: null, x: 0, y: 0, s: 1, min: 1, ptrs: new Map(), pinch: 0, draft: null, touched: new Set(), raf: 0 };
+// the zoom runs from a quarter of "fits the crop" to 40 times that, so a tiny photo or a face far from the camera both line up
+const ZOOM_SPAN = 160;
+const feScale = () => fe.min * Math.pow(ZOOM_SPAN, +FE.zoom.value);
+function feClampPos() {
+  // the photo can sit anywhere, as long as a corner of it stays on the crop
+  const w = fe.img.width * fe.s / 2, h = fe.img.height * fe.s / 2;
+  fe.x = clamp(fe.x, 30 - w, FE.cv.width - 30 + w);
+  fe.y = clamp(fe.y, 30 - h, FE.cv.height - 30 + h);
+}
+function feZoom(v, px = FO.cx, py = FO.cy) {
+  // zooms about a point, so what is under the cursor or the pinch stays put
+  const s0 = fe.s;
+  FE.zoom.value = clamp(v, 0, 1);
+  fe.s = feScale();
+  fe.x = px + (fe.x - px) * fe.s / s0; fe.y = py + (fe.y - py) * fe.s / s0;
+  feClampPos(); feDraw();
+}
+function fePaintImg(c) { c.drawImage(fe.img, fe.x - fe.img.width * fe.s / 2, fe.y - fe.img.height * fe.s / 2, fe.img.width * fe.s, fe.img.height * fe.s); }
+function feDraw() {
+  const c = FE.cv.getContext('2d'), { width: w, height: h } = FE.cv;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.fillStyle = '#0b0d1c'; c.fillRect(0, 0, w, h);
+  c.textAlign = 'center'; c.textBaseline = 'middle';
+  if (!fe.img) {
+    c.fillStyle = '#c9d4f5'; c.font = 'bold 34px ' + FONT;
+    c.fillText('NO PHOTO', FO.cx, FO.cy - 20); c.font = 'bold 24px ' + FONT; c.fillText('(optional)', FO.cx, FO.cy + 20);
+    return;
+  }
+  fePaintImg(c);
+  // outside the face oval is dimmed, and the eye and mouth lines show where the features go
+  c.beginPath(); c.rect(0, 0, w, h); c.ellipse(FO.cx, FO.cy, FO.rx, FO.ry, 0, 0, TAU);
+  c.fillStyle = 'rgba(8,10,24,.45)'; c.fill('evenodd');
+  c.beginPath(); c.ellipse(FO.cx, FO.cy, FO.rx, FO.ry, 0, 0, TAU);
+  c.setLineDash([14, 10]); c.lineWidth = 4; c.strokeStyle = '#ffe066'; c.stroke(); c.setLineDash([]);
+  c.lineWidth = 3; c.strokeStyle = 'rgba(93,230,255,.8)';
+  for (const y of [FO_EYE, FO_MOUTH]) { c.beginPath(); c.moveTo(FO.cx - FO.rx * 0.8, y); c.lineTo(FO.cx + FO.rx * 0.8, y); c.stroke(); }
+  c.font = 'bold 20px ' + FONT; c.fillStyle = 'rgba(93,230,255,.95)';
+  c.fillText('EYES', FO.cx + FO.rx + 30, FO_EYE); c.fillText('MOUTH', FO.cx + FO.rx + 36, FO_MOUTH);
+}
+// The preview borrows ctx, so it is the real drawing code at a big scale.
+function fePreview() {
+  if (!faceUI) { fe.raf = 0; return; }
+  const c = FE.prev.getContext('2d'), keep = ctx;
+  c.setTransform(1, 0, 0, 1, 0, 0);
+  c.fillStyle = '#252f55'; c.fillRect(0, 0, FE.prev.width, FE.prev.height);
+  c.fillStyle = '#1c2448'; c.fillRect(0, 330, FE.prev.width, 30);
+  ctx = c;
+  try { drawProf({ x: 172, y: 340, scale: 8.6, face: 1, arm: 0, flinch: 0, vial: false, noBubble: true, say: '', sayT: 0, alpha: 1, look: { x: 400, y: 200 } }, fe.draft); }
+  finally { ctx = keep; }
+  fe.raf = requestAnimationFrame(fePreview);
+}
+// The drawn parts are greyed out while the face is the photo cartoon; FRAMES only matters with clear glasses.
+const TOON_OFF = ['head', 'hair', 'beard', 'glasses', 'hairCol', 'glassCol'];
+function feFields() {
+  const d = fe.draft, toon = d.face === 'toon';
+  for (const el of FE.fields) {
+    const k = el.dataset.k;
+    el.value = d[k];
+    el.disabled = toon && TOON_OFF.includes(k) || k === 'glassCol' && (d.glasses === 'none' || d.glasses === 'shades');
+    if (k === 'face') el.options[1].disabled = !d.toon;
+  }
+}
+function feSync() {
+  FE.zoom.disabled = !fe.img; FE.match.disabled = !fe.img;
+  FE.del.disabled = !profLook;
+}
+let feBuilt = false;
+function feBuild() {
+  // the menus are filled the first time, from the same tables the drawing uses
+  if (feBuilt) return;
+  feBuilt = true;
+  const sets = { face: FACES, body: Object.fromEntries(Object.entries(BODIES).map(([k, v]) => [k, v.name])),
+                 head: Object.fromEntries(Object.entries(HEADS).map(([k, v]) => [k, v.name])), hair: HAIRS, beard: BEARDS, glasses: GLASSES };
+  for (const el of FE.fields) {
+    const set = sets[el.dataset.k];
+    if (set) for (const [k, name] of Object.entries(set)) el.add(new Option(name, k));
+    el.addEventListener('input', () => { fe.draft[el.dataset.k] = el.value; fe.touched.add(el.dataset.k); feFields(); });
+  }
+}
+function openFace() {
+  feBuild();
+  faceUI = true; releaseKeys(); sfx.swap();
+  fe.draft = { ...(profLook || LOOK_DEFAULT) }; fe.touched.clear();
+  feFields(); feSync(); feDraw();
+  faceEl('faceui').hidden = false;
+  // focus the box, not a button: the Enter that opened the editor would otherwise press it
+  document.querySelector('#faceui .fbox').focus();
+  if (!fe.raf) fe.raf = requestAnimationFrame(fePreview);
+}
+function closeFace() {
+  faceUI = false;
+  faceEl('faceui').hidden = true;
+  fe.ptrs.clear(); fe.img = null;    // the photo is dropped with the editor
+  if (document.activeElement && document.activeElement.blur) document.activeElement.blur();
+  tone(440, 880, 0.08);
+  stateT = 0.5;                  // the title takes keys again straight away, with a fresh attract timer
+}
+
+// ---- reading a face ----
+// Colors are compared as RGB. Each region is a box in crop coordinates.
+const cdist = (a, b) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
+const cmean = px => { if (!px.length) return null; const m = [0, 0, 0]; for (const p of px) { m[0] += p[0]; m[1] += p[1]; m[2] += p[2]; } return m.map(v => v / px.length); };
+const hex = c => '#' + c.map(v => Math.round(clamp(v, 0, 255)).toString(16).padStart(2, '0')).join('');
+const clum = c => c[0] * 0.3 + c[1] * 0.59 + c[2] * 0.11;
+// the mean of the pixels near the first mean, so a stray eyebrow or shadow does not tint the result
+function cmode(px, r = 45) { const m = cmean(px); if (!m) return null; return cmean(px.filter(p => cdist(p, m) < r)) || m; }
+function readFace() {
+  const c = document.createElement('canvas'); c.width = FE.cv.width; c.height = FE.cv.height;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  fePaintImg(g);
+  const D = g.getImageData(0, 0, c.width, c.height).data, Wd = c.width;
+  const box = (x, y, w, h, step = 3) => {
+    const out = [];
+    for (let j = Math.max(0, y | 0); j < Math.min(c.height, y + h); j += step)
+      for (let i = Math.max(0, x | 0); i < Math.min(Wd, x + w); i += step) { const k = (j * Wd + i) * 4; if (D[k + 3] > 128) out.push([D[k], D[k + 1], D[k + 2]]); }
+    return out;
+  };
+  const { cx, cy, rx, ry } = FO, top = cy - ry, chin = cy + ry;
+  const skinC = cmode([...box(cx - rx * 0.62, FO_EYE + 40, 46, 50), ...box(cx + rx * 0.62 - 46, FO_EYE + 40, 46, 50), ...box(cx - 40, top + 40, 80, 34)], 50);
+  const bg = cmode([...box(4, 4, 44, 44), ...box(Wd - 48, 4, 44, 44)], 40);
+  // a pixel is hair when it is unlike both the skin and the background
+  const isHair = p => cdist(p, skinC) > 55 && (!bg || cdist(p, bg) > 45);
+  const frac = px => px.length ? px.filter(isHair).length / px.length : 0;
+  const isSkin = (i, j) => { const k = (j * Wd + i) * 4; return D[k + 3] > 128 && cdist([D[k], D[k + 1], D[k + 2]], skinC) < 75; };
+  // the cheek edges on the row under the eyes: faces are not all as wide as the oval
+  const edge = dir => {
+    const j = Math.round(FO_EYE + 40); let miss = 0, x = cx;
+    for (let i = cx; Math.abs(i - cx) < rx * 1.3; i += dir * 2) { if (isSkin(i, j)) { miss = 0; x = i; } else if (++miss > 8) break; }
+    return clamp(x, cx - rx * 1.25, cx + rx * 1.25);
+  };
+  const xl = Math.min(edge(-1), cx - rx * 0.5), xr = Math.max(edge(1), cx + rx * 0.5), fw = (xr - xl) / 2;
+  const crown = box(cx - fw * 0.6, top - 50, fw * 1.2, 60);      // just above the hairline
+  const high = box(cx - fw * 0.8, Math.max(0, top - 135), fw * 1.6, 50);   // well above the head: volume
+  const forehead = box(cx - fw * 0.5, top + 12, fw, 34);   // receding or a fringe
+  const sides = [...box(xl - 44, cy - 40, 38, 150), ...box(xr + 6, cy - 40, 38, 150)];
+  const below = [...box(xl - 40, chin - 20, 46, 80), ...box(xr - 6, chin - 20, 46, 80)];
+  const fCrown = frac(crown), fHigh = frac(high), fFore = frac(forehead), fSides = frac(sides), fBelow = frac(below);
+  const hairPx = [...crown, ...sides, ...forehead].filter(isHair);
+  let hair;
+  if (fCrown < 0.2) hair = fSides > 0.2 ? 'fringe' : 'bald';
+  else if (fCrown < 0.45 && fFore < 0.15) hair = 'combover';
+  else if (fHigh > 0.5 && fSides > 0.35) hair = 'afro';
+  else if (fSides > 0.45 && fBelow > 0.35) hair = 'long';
+  else if (fHigh > 0.35) hair = 'curly';
+  else if (fSides < 0.2) hair = 'short';
+  else hair = 'full';
+  const hairC = hairPx.length > 20 ? cmode(hairPx, 60) : null;
+  // facial hair: the chin, the jaw and the upper lip against the cheeks
+  // a dark pixel that is also unlike the backdrop, so a short chin over a dark wall is not a beard
+  const dark = px => px.length ? px.filter(p => cdist(p, skinC) > 50 && clum(p) < clum(skinC) - 18 && (!bg || cdist(p, bg) > 40)).length / px.length : 0;
+  const dm = FO_MOUTH - FO_EYE;
+  const fChin = dark(box(cx - 40, FO_MOUTH + dm * 0.16, 80, dm * 0.24)), fJaw = dark([...box(xl + 6, FO_MOUTH - 10, 30, 50), ...box(xr - 36, FO_MOUTH - 10, 30, 50)]);
+  const fLip = dark(box(cx - 40, FO_MOUTH - 34, 80, 18));
+  const soft = px => px.length ? px.filter(p => clum(p) < clum(skinC) - 10 && (!bg || cdist(p, bg) > 40)).length / px.length : 0;
+  let beard = 'none';
+  if (fChin > 0.45 && fJaw > 0.35) beard = 'beard';
+  else if (fChin > 0.45) beard = 'goatee';
+  else if (fLip > 0.45) beard = fLip > 0.75 ? 'walrus' : 'mustache';
+  else if (soft([...box(xl + 8, FO_MOUTH - 4, fw * 0.6, 34), ...box(xr - 8 - fw * 0.6, FO_MOUTH - 4, fw * 0.6, 34)]) > 0.6) beard = 'stubble';
+  // glasses: a dark frame across the bridge of the nose; sunglasses darken both eyes
+  const bridge = box(cx - 14, FO_EYE - 22, 28, 30, 2);
+  const eyes = [...box(cx - fw * 0.55 - 20, FO_EYE - 14, 40, 28), ...box(cx + fw * 0.55 - 20, FO_EYE - 14, 40, 28)];
+  const eyeL = cmean(eyes);
+  let glasses = 'none';
+  if (eyeL && clum(eyeL) < Math.min(70, clum(skinC) * 0.4)) glasses = 'shades';
+  else if (bridge.filter(p => clum(p) < clum(skinC) * 0.55).length / bridge.length > 0.12) glasses = 'square';
+  // head shape from the face's width against its hairline-to-chin height, and how much the jaw narrows
+  const jaw = (() => { const j = Math.round(FO_MOUTH + 10); let a = cx, b2 = cx;
+    for (let i = cx, miss = 0; i > cx - rx * 1.3; i -= 2) { if (isSkin(i, j)) { miss = 0; a = i; } else if (++miss > 4) break; }
+    for (let i = cx, miss = 0; i < cx + rx * 1.3; i += 2) { if (isSkin(i, j)) { miss = 0; b2 = i; } else if (++miss > 4) break; }
+    return (b2 - a) / 2; })();
+  const ratio = fw * 2 / (ry * 2), taper = jaw / fw;
+  const head = ratio < 0.7 ? 'long' : ratio > 0.84 || taper < 0.72 ? 'round' : 'square';
+  fe.why = { ratio, taper, fw, fCrown, fHigh, fFore, fSides, fBelow, fChin, fJaw, fLip };   // the raw reads, for tuning from the console
+  const out = { hair, beard, glasses, head };
+  if (skinC) out.skin = hex(skinC);
+  if (hairC) out.hairCol = hex(hairC);
+  return out;
+}
+// The photo as a cartoon: smoothed without losing its edges, cut out round the head, flattened to a few colors,
+// inked along the strong edges and around the outline. Returns a canvas of TOON.w by TOON.h.
+function makeToon(skinHex) {
+  const sw = TOON.w, sh = TOON.h, k = sw / (TOON.x1 - TOON.x0), N = sw * sh;
+  const c = document.createElement('canvas'); c.width = sw; c.height = sh;
+  const g = c.getContext('2d', { willReadFrequently: true });
+  g.setTransform(k, 0, 0, k, -TOON.x0 * k, -TOON.y0 * k); fePaintImg(g); g.setTransform(1, 0, 0, 1, 0, 0);
+  const D = g.getImageData(0, 0, sw, sh).data;
+  let P = new Float32Array(N * 3); const on = new Uint8Array(N);
+  for (let i = 0; i < N; i++) { P[i * 3] = D[i * 4]; P[i * 3 + 1] = D[i * 4 + 1]; P[i * 3 + 2] = D[i * 4 + 2]; on[i] = D[i * 4 + 3] > 128; }
+  // line art comes from the raw photo: a difference of two blurs of the brightness finds the thin dark features
+  const L0 = new Float32Array(N); for (let i = 0; i < N; i++) L0[i] = P[i * 3] * 0.3 + P[i * 3 + 1] * 0.59 + P[i * 3 + 2] * 0.11;
+  const gblur = (src, sig) => {
+    const r = Math.ceil(sig * 2.5), w = []; let ws = 0;
+    for (let t = -r; t <= r; t++) { w.push(Math.exp(-t * t / (2 * sig * sig))); ws += w[w.length - 1]; }
+    const tmp = new Float32Array(N), dst = new Float32Array(N);
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { let a = 0; for (let t = -r; t <= r; t++) a += src[y * sw + clamp(x + t, 0, sw - 1)] * w[t + r]; tmp[y * sw + x] = a / ws; }
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) { let a = 0; for (let t = -r; t <= r; t++) a += tmp[clamp(y + t, 0, sh - 1) * sw + x] * w[t + r]; dst[y * sw + x] = a / ws; }
+    return dst;
+  };
+  const g1 = gblur(L0, 0.9), g2 = gblur(L0, 2.2);
+  // edge-preserving smoothing: neighbors only count when their color is close, so skin goes flat and the features stay sharp
+  for (let pass = 0; pass < 3; pass++) {
+    const Q = new Float32Array(N * 3);
+    for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+      const i = y * sw + x; if (!on[i]) continue;
+      const r0 = P[i * 3], g0 = P[i * 3 + 1], b0 = P[i * 3 + 2];
+      let r = 0, gg = 0, bb = 0, wsum = 0;
+      for (let v = -2; v <= 2; v++) for (let u = -2; u <= 2; u++) {
+        const X = x + u, Y = y + v; if (X < 0 || Y < 0 || X >= sw || Y >= sh) continue;
+        const j = Y * sw + X; if (!on[j]) continue;
+        const dr = P[j * 3] - r0, dg = P[j * 3 + 1] - g0, db = P[j * 3 + 2] - b0;
+        const w = Math.exp(-(dr * dr + dg * dg + db * db) / 1200 - (u * u + v * v) / 8);
+        r += P[j * 3] * w; gg += P[j * 3 + 1] * w; bb += P[j * 3 + 2] * w; wsum += w;
+      }
+      Q[i * 3] = r / wsum; Q[i * 3 + 1] = gg / wsum; Q[i * 3 + 2] = bb / wsum;
+    }
+    P = Q;
+  }
+  const px = i => [P[i * 3], P[i * 3 + 1], P[i * 3 + 2]];
+  // The head is an oval round the guides, big enough for hair. Inside the face oval everything is kept; in the ring
+  // around it, pixels that look like the backdrop (top corners, outer edges) are cut away, so hair and ears keep their shape.
+  const fx = sw / 2, fy = (FO.cy - TOON.y0) * k, frx = FO.rx * k * 0.95, fry = FO.ry * k * 0.95;
+  const ecx = sw / 2, ecy = (FO.cy - FO.ry * 0.22 - TOON.y0) * k, erx = sw / 2 - 7, ery = Math.min(ecy - 6, sh - 6 - ecy);
+  const inE = (x, y) => ((x - ecx) / erx) ** 2 + ((y - ecy) / ery) ** 2 <= 1;
+  const inF = (x, y) => ((x - fx) / frx) ** 2 + ((y - fy) / fry) ** 2 <= 1;
+  const bgPx = [];
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+    const i = y * sw + x; if (!on[i] || inE(x, y)) continue;
+    // the top corners and the outer edge columns, where a portrait's backdrop shows
+    if (y < 18 && (x < 18 || x >= sw - 18) || (x < 4 || x >= sw - 4) && y < sh * 0.62) bgPx.push(px(i));
+  }
+  const bgC = bgPx.length > 30 ? kmeans(bgPx, 4, 6) : [];
+  const skinC = skinHex ? [1, 3, 5].map(j => parseInt(skinHex.slice(j, j + 2), 16)) : null;
+  let mask = new Uint8Array(N);
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+    const i = y * sw + x;
+    if (!on[i] || !inE(x, y)) continue;
+    if (inF(x, y)) { mask[i] = 1; continue; }
+    const p = px(i), bgD = bgC.reduce((m, b) => Math.min(m, cdist(p, b)), 1e9);
+    mask[i] = bgD > 24 || skinC && cdist(p, skinC) < bgD ? 1 : 0;
+  }
+  // keep only what joins the face, then round the edge off
+  const flood = (m0, start, ok) => {
+    const m = new Uint8Array(N), st = [start]; m[start] = 1;
+    while (st.length) {
+      const i = st.pop(), x = i % sw, y = (i / sw) | 0;
+      if (x > 0 && !m[i - 1] && ok(i - 1)) { m[i - 1] = 1; st.push(i - 1); }
+      if (x < sw - 1 && !m[i + 1] && ok(i + 1)) { m[i + 1] = 1; st.push(i + 1); }
+      if (y > 0 && !m[i - sw] && ok(i - sw)) { m[i - sw] = 1; st.push(i - sw); }
+      if (y < sh - 1 && !m[i + sw] && ok(i + sw)) { m[i + sw] = 1; st.push(i + sw); }
+    }
+    return m;
+  };
+  mask = flood(mask, Math.round(fy) * sw + Math.round(fx), j => mask[j]);
+  for (let pass = 0; pass < 3; pass++) {
+    const m2 = new Uint8Array(N);
+    for (let y = 1; y < sh - 1; y++) for (let x = 1; x < sw - 1; x++) {
+      let n = 0; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) n += mask[(y + v) * sw + x + u];
+      m2[y * sw + x] = n >= 5 && inE(x, y) ? 1 : 0;
+    }
+    mask = m2;
+  }
+  const outside = flood(null, 0, j => !mask[j]);
+  for (let i = 0; i < N; i++) if (!outside[i]) mask[i] = 1;   // no holes
+  // flat colors: k-means over the head, then a little more saturation so it reads as paint
+  const head = []; for (let i = 0; i < N; i += 2) if (mask[i]) head.push(px(i));
+  const cen = kmeans(head, 6, 12).map(([r, gg, bb]) => {
+    const m = (r + gg + bb) / 3; return [r, gg, bb].map(v => clamp(m + (v - m) * 1.35 + 6, 0, 255));
+  });
+  let lab = new Int8Array(N).fill(-1);
+  for (let i = 0; i < N; i++) if (mask[i]) {
+    const p = px(i); let best = 0, bd = 1e9;
+    cen.forEach((q, j) => { const d = cdist(p, q); if (d < bd) { bd = d; best = j; } });
+    lab[i] = best;
+  }
+  // specks go: each pixel takes the most common color around it
+  for (let pass = 0; pass < 2; pass++) {
+    const l2 = lab.slice(), cnt = new Int32Array(cen.length);
+    for (let y = 1; y < sh - 1; y++) for (let x = 1; x < sw - 1; x++) {
+      const i = y * sw + x; if (lab[i] < 0) continue;
+      cnt.fill(0);
+      for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) { const q = lab[i + v * sw + u]; if (q >= 0) cnt[q]++; }
+      let best = lab[i]; for (let q = 0; q < cen.length; q++) if (cnt[q] > cnt[best]) best = q;
+      l2[i] = best;
+    }
+    lab = l2;
+  }
+  const INKC = [28, 21, 36], out = new Uint8ClampedArray(N * 4), put = (i, col) => { out[i * 4] = col[0]; out[i * 4 + 1] = col[1]; out[i * 4 + 2] = col[2]; out[i * 4 + 3] = 255; };
+  for (let i = 0; i < N; i++) if (mask[i]) put(i, cen[lab[i]]);
+  // ink: the thin dark features (eyes, brows, glasses, nostrils, the mouth), and big jumps between the flat colors
+  const ink = new Uint8Array(N);
+  for (let i = 0; i < N; i++) if (mask[i] && g1[i] - g2[i] < -TOON_LINE) ink[i] = 1;
+  for (let y = 0; y < sh - 1; y++) for (let x = 0; x < sw - 1; x++) {
+    const i = y * sw + x; if (!mask[i]) continue;
+    for (const j of [i + 1, i + sw]) if (mask[j] && lab[j] !== lab[i] && Math.abs(clum(cen[lab[i]]) - clum(cen[lab[j]])) > 60) ink[clum(cen[lab[i]]) < clum(cen[lab[j]]) ? i : j] = 1;
+  }
+  // a lone inked pixel is noise
+  for (let y = 1; y < sh - 1; y++) for (let x = 1; x < sw - 1; x++) {
+    const i = y * sw + x; if (!ink[i]) continue;
+    let n = 0; for (let v = -1; v <= 1; v++) for (let u = -1; u <= 1; u++) n += ink[i + v * sw + u];
+    if (n >= 3) put(i, INKC);
+  }
+  // and a thick outline round the whole head
+  const R = 4;
+  for (let y = 0; y < sh; y++) for (let x = 0; x < sw; x++) {
+    const i = y * sw + x; if (!mask[i] || x && y && x < sw - 1 && y < sh - 1 && mask[i - 1] && mask[i + 1] && mask[i - sw] && mask[i + sw]) continue;
+    for (let v = -R; v <= R; v++) for (let u = -R; u <= R; u++) {
+      const X = x + u, Y = y + v; if (X < 0 || Y < 0 || X >= sw || Y >= sh || u * u + v * v > R * R) continue;
+      const j = Y * sw + X; if (!mask[j] || u * u + v * v <= 2) put(j, INKC);
+    }
+  }
+  const o = document.createElement('canvas'); o.width = sw; o.height = sh;
+  o.getContext('2d').putImageData(new ImageData(out, sw, sh), 0, 0);
+  return o;
+}
+const TOON_LINE = 3.8;   // how dark a thin feature must be against its surroundings to be inked
+// k-means on RGB triples: centers start spread over the brightness range
+function kmeans(px, n, iters) {
+  if (!px.length) return [[128, 128, 128]];
+  const sorted = px.slice().sort((a, b) => clum(a) - clum(b));
+  let cen = Array.from({ length: n }, (_, j) => sorted[Math.floor((j + 0.5) / n * sorted.length)].slice());
+  for (let it = 0; it < iters; it++) {
+    const sum = cen.map(() => [0, 0, 0, 0]);
+    for (const p of px) {
+      let best = 0, bd = 1e9;
+      for (let j = 0; j < n; j++) { const d = (p[0] - cen[j][0]) ** 2 + (p[1] - cen[j][1]) ** 2 + (p[2] - cen[j][2]) ** 2; if (d < bd) { bd = d; best = j; } }
+      const s2 = sum[best]; s2[0] += p[0]; s2[1] += p[1]; s2[2] += p[2]; s2[3]++;
+    }
+    cen = cen.map((c0, j) => sum[j][3] ? [sum[j][0] / sum[j][3], sum[j][1] / sum[j][3], sum[j][2] / sum[j][3]] : c0);
+  }
+  return cen;
+}
+function feMatch(all) {
+  if (!fe.img) return;
+  const r = readFace();
+  // a fresh cartoon every time the photo moves; the first one switches the face over to it
+  const cv = makeToon(r.skin), url = cv.toDataURL('image/png');
+  if (fe.draft.toon && fe.draft.toon !== (profLook && profLook.toon)) TOON_IMGS.delete(fe.draft.toon);
+  TOON_IMGS.set(url, cv);
+  r.toon = url;
+  if (!fe.draft.toon || all) r.face = 'toon';
+  for (const k in r) if (all || !fe.touched.has(k) || k === 'toon') fe.draft[k] = r[k];
+  if (all) fe.touched.clear();
+  feFields();
+}
+
+FE.file.addEventListener('change', () => {
+  const f = FE.file.files && FE.file.files[0];
+  FE.file.value = '';
+  if (!f) return;
+  const url = URL.createObjectURL(f), img = new Image();
+  img.onload = () => {
+    URL.revokeObjectURL(url);
+    fe.img = img;
+    const fit = Math.min(FE.cv.width / img.width, FE.cv.height / img.height);
+    fe.min = fit / 4;
+    FE.zoom.value = Math.log(4) / Math.log(ZOOM_SPAN); fe.s = feScale();
+    fe.x = FE.cv.width / 2; fe.y = FE.cv.height / 2;
+    feClampPos(); feSync(); feDraw(); feMatch(true);
+    FE.hint.textContent = 'Drag and zoom until the eyes and mouth sit on the blue lines. The professor follows. Change any part by hand.';
+  };
+  img.onerror = () => { URL.revokeObjectURL(url); FE.hint.textContent = 'That file did not open as a picture. Try a JPEG or PNG.'; };
+  img.src = url;
+});
+// canvas coordinates of a pointer, in the canvas's own pixels
+const fePt = e => { const r = FE.cv.getBoundingClientRect(); return { x: (e.clientX - r.left) / r.width * FE.cv.width, y: (e.clientY - r.top) / r.height * FE.cv.height }; };
+FE.cv.addEventListener('pointerdown', e => {
+  if (!fe.img) { FE.file.click(); return; }
+  try { FE.cv.setPointerCapture(e.pointerId); } catch (err) {}
+  fe.ptrs.set(e.pointerId, fePt(e));
+});
+FE.cv.addEventListener('pointermove', e => {
+  if (!fe.ptrs.has(e.pointerId)) return;
+  const p = fePt(e), q = fe.ptrs.get(e.pointerId);
+  if (fe.ptrs.size >= 2) {
+    // pinch: the zoom follows the change in finger spread
+    fe.ptrs.set(e.pointerId, p);
+    const [a, b] = [...fe.ptrs.values()], d = Math.hypot(a.x - b.x, a.y - b.y);
+    if (fe.pinch) feZoom(+FE.zoom.value + Math.log(d / fe.pinch) / Math.log(ZOOM_SPAN), (a.x + b.x) / 2, (a.y + b.y) / 2);
+    fe.pinch = d;
+    return;
+  }
+  fe.x += p.x - q.x; fe.y += p.y - q.y;
+  fe.ptrs.set(e.pointerId, p);
+  feClampPos(); feDraw();
+});
+// letting go reads the face again, keeping whatever the player set by hand
+for (const ev of ['pointerup', 'pointercancel']) FE.cv.addEventListener(ev, e => {
+  if (!fe.ptrs.delete(e.pointerId)) return;
+  fe.pinch = 0;
+  if (!fe.ptrs.size) feMatch(false);
+});
+let feWheelT = 0;
+FE.cv.addEventListener('wheel', e => {
+  if (!fe.img) return;
+  e.preventDefault();
+  const p = fePt(e);
+  feZoom(+FE.zoom.value - e.deltaY * 0.0006, p.x, p.y);
+  clearTimeout(feWheelT); feWheelT = setTimeout(() => feMatch(false), 250);
+}, { passive: false });
+FE.zoom.addEventListener('input', () => { if (fe.img) feZoom(+FE.zoom.value); });
+FE.zoom.addEventListener('change', () => feMatch(false));
+faceEl('facepick').addEventListener('click', () => FE.file.click());
+FE.match.addEventListener('click', () => feMatch(true));
+faceEl('faceback').addEventListener('click', closeFace);
+FE.del.addEventListener('click', () => {
+  profLook = null;
+  try { localStorage.removeItem(LOOK_STORE); } catch (e) {}
+  closeFace();
+});
+faceEl('faceuse').addEventListener('click', () => {
+  profLook = cleanLook(fe.draft);
+  storeSet(LOOK_STORE, JSON.stringify({ v: 1, look: profLook }));
+  sfx.pickup();
+  closeFace();
+});
 function loadRec(c) {
   c.rec = { prog: clamp(Math.floor(+storeGet(c.save)) || 1, 1, c.levels.length), best: +storeGet(c.best) || 0,
             fast: +storeGet(c.fast) || 0, done: !!storeGet(c.doneKey) };
@@ -2303,7 +2799,7 @@ let wantPause = false;           // a pause asked for in the death beat, served 
 let hint = { str: '', t: 0, q: [] };   // the hint pill on screen and the ones waiting behind it
 let hud = { shake: null };       // shake: { id, t } jitters a weapon slot after a refused select
 let results = null;              // tally shown on the results screen, see finishLevel
-let menuSel = 0;                // highlighted title row: 0 new, 1 continue, 2 resubmission, 3 controls, 4 scooped, 5 the lab move, 6 core facility
+let menuSel = 0;                // highlighted title row: 0 new, 1 continue, 2 resubmission, 3 controls, 4 scooped, 5 the lab move, 6 core facility, 7 professor's look
 let pauseSel = 0;                // highlighted pause button, an index into PAUSE_BTN
 // The controls screen: sel is the row (actions, then reset, then back), col the key or its alternate,
 // wait is true while the next key pressed becomes the binding, from is the state to go back to.
@@ -2635,7 +3131,7 @@ function press(code, x, y, m = 0) {
 // Q is the quit shortcut of the pause screen as long as no other action took the key.
 const quitKeyFree = () => !KEYMAP.KeyQ && (!KEYACT.KeyQ || KEYACT.KeyQ === 'prev');
 // The title menu: new game, continue (breach save), the other stages (always), controls.
-const titleRows = () => CAMPAIGNS[0].rec.prog >= 2 ? [0, 1, 2, 4, 5, 6, 3] : [0, 2, 4, 5, 6, 3];
+const titleRows = () => CAMPAIGNS[0].rec.prog >= 2 ? [0, 1, 2, 4, 5, 6, 3, 7] : [0, 2, 4, 5, 6, 3, 7];
 const MENU_CAMP = { 2: 1, 4: 2, 5: 3, 6: 4 };   // title row -> CAMPAIGNS index
 // row i of n on the title: a gap opens before CONTROLS, and before stage 2 when stage 1 has its new game and continue pair.
 // The block sits centred on MENU.mid.
@@ -2656,6 +3152,7 @@ function titlePress(code, x, y, m) {
   const row = tapRow(rows.map((r, i) => menuRow(i, rows.length)), x, y, Math.min(m, 3));
   if (row >= 0) menuSel = rows[row];
   if (menuSel === 3) openKeys('title');
+  else if (menuSel === 7) openFace();
   else if (MENU_CAMP[menuSel]) startCamp(CAMPAIGNS[MENU_CAMP[menuSel]]);
   else if (menuSel === 1 && CAMPAIGNS[0].rec.prog >= 2) continueGame();
   else newGame();
@@ -3149,6 +3646,7 @@ function update(dt) {
     skipArm -= dt;
     csUpdate(dt);
   } else if (state === 'title') {
+    if (faceUI) stateT = Math.min(stateT, 1);            // no attract loop behind the look editor
     if (stateT > TITLE_IDLE) startIntro();                // attract loop
   } else if (state === 'ending') {
     skipArm -= dt;
@@ -10347,6 +10845,8 @@ function bubble(str, x, y, ol = INK) {
 // Optional fields on om: scale, face (-1 mirrors), look (pupil target), vial (false hides it),
 // noBubble, alpha, dazed.
 function drawOldMan(om) {
+  const lk = om.lk !== undefined ? om.lk : profLook;
+  if (lk) { drawProf(om, lk); return; }
   const ol = '#1c1524', S = om.scale || BOSS_SCALE, face = om.face || 1;
   const shakeX = om.flinch > 0 ? Math.sin(time * 60) * 1.2 : 0;
   ctx.save();
@@ -10475,6 +10975,384 @@ function drawOldMan(om) {
   }
   ctx.restore();
 }
+
+// ---------- The professor's custom look ----------
+// drawOldMan hands over to this when the player has built a look on the title (see the look editor).
+// Same pose, same anchor points (cane hand, vial arm, collar, bubble) as the stock professor, drawn from parts:
+// a body archetype, a head shape, hair, facial hair, glasses and two colors. om.guise (the Core disguise) still wins.
+const BODIES = {
+  emeritus: { name: 'EMERITUS', pants: '#3a3548', sleeve: '#f39a45', held: 'cane', aid: true },
+  labcoat:  { name: 'LAB COAT', pants: '#2f3a52', sleeve: '#f4f6fa', held: 'clipboard' },
+  exec:     { name: 'EXECUTIVE', pants: '#1c2238', sleeve: '#26304e', held: 'briefcase' },
+  tech:     { name: 'TECH BRO', pants: '#4a5a7a', sleeve: '#8a90a0', held: 'coffee' },
+  gym:      { name: 'GYM BRO', pants: '#2a2a38', sleeve: null, held: 'shaker', arm: 4.6 },
+  dad:      { name: 'DAD BOD', pants: '#8a7a5a', sleeve: '#4a8acb', held: 'remote', shorts: true },
+  hipster:  { name: 'HIPSTER', pants: '#2a3a5a', sleeve: '#b0303a', held: 'record' },
+};
+const HEADS = { square: { name: 'SQUARE', t: -32, bot: -16.5, w: 8, r: 4.5 },
+                round:  { name: 'ROUND', t: -32.6, bot: -16.4, w: 8.3, r: 8 },
+                long:   { name: 'LONG', t: -34.2, bot: -16, w: 7, r: 5 } };
+const HAIRS = { full: 'FULL', short: 'SHORT', combover: 'COMB-OVER', fringe: 'HORSESHOE', bald: 'BALD', curly: 'CURLY',
+                afro: 'BIG AND ROUND', long: 'LONG', bun: 'BUN', mohawk: 'MOHAWK' };
+const BEARDS = { none: 'NONE', stubble: 'STUBBLE', mustache: 'MUSTACHE', walrus: 'WALRUS MUSTACHE', goatee: 'GOATEE', beard: 'FULL BEARD' };
+const GLASSES = { square: 'THICK SQUARE', wire: 'THIN WIRE', round: 'ROUND', shades: 'SUNGLASSES', none: 'NONE' };
+const FACES = { drawn: 'DRAWN FROM PARTS', toon: 'CARTOON OF THE PHOTO' };
+const LOOK_DEFAULT = { face: 'drawn', body: 'emeritus', head: 'square', hair: 'full', beard: 'none', glasses: 'square',
+                       hairCol: '#f4f4ee', skin: '#f0c8a6', glassCol: '#1c1c24', toon: null };
+// a look from storage or the editor, every field checked; null when it is not one
+function cleanLook(l) {
+  if (!l || typeof l !== 'object') return null;
+  const pick = (k, set) => Object.hasOwn(set, l[k]) ? l[k] : LOOK_DEFAULT[k];
+  const col = k => /^#[0-9a-f]{6}$/i.test(l[k]) ? l[k].toLowerCase() : LOOK_DEFAULT[k];
+  const toon = typeof l.toon === 'string' && l.toon.startsWith('data:image/png') && l.toon.length < 400000 ? l.toon : null;
+  return { face: toon && l.face === 'toon' ? 'toon' : 'drawn', toon, body: pick('body', BODIES), head: pick('head', HEADS), hair: pick('hair', HAIRS),
+           beard: pick('beard', BEARDS), glasses: pick('glasses', GLASSES), hairCol: col('hairCol'), skin: col('skin'), glassCol: col('glassCol') };
+}
+const shade = (hex, k) => '#' + [1, 3, 5].map(i => Math.round(clamp(parseInt(hex.slice(i, i + 2), 16) * k, 0, 255)).toString(16).padStart(2, '0')).join('');
+const lum = hex => [1, 3, 5].reduce((a, i, j) => a + parseInt(hex.slice(i, i + 2), 16) * [0.3, 0.59, 0.11][j], 0);
+
+// The Core disguise cap, pulled down over whatever head he has
+function drawCoreCap(H, ol, b) {
+  rr(-8.8, H.t - 5 + b, 18.6, 6.4, 2.6); paint('#1f7a7a', ol, 1.1);
+  rr(-12.5, H.t + b, 9, 2.2, 1); paint('#14585a', ol, 0.9);
+  rr(-3, H.t - 3.6 + b, 7, 3.2, 0.6); paint('#fff6e8', null);
+}
+// Cartoon images by data URL. The editor puts its live canvas in here under the URL it made.
+const TOON_IMGS = new Map();
+function toonImg(url) {
+  if (typeof url !== 'string') return null;
+  let im = TOON_IMGS.get(url);
+  if (!im) { im = new Image(); im.src = url; TOON_IMGS.set(url, im); }
+  return im instanceof HTMLCanvasElement || im.complete && im.naturalWidth ? im : null;
+}
+
+// The torso shape of a body, as a path. b is the breathing offset.
+function torsoPath(id, b) {
+  if (id === 'gym') {
+    // wide shoulders down to a narrow waist
+    ctx.beginPath(); ctx.moveTo(-10, -16.5 + b); ctx.quadraticCurveTo(0.5, -19 + b, 11, -16.5 + b);
+    ctx.lineTo(5, -4.5); ctx.lineTo(-4, -4.5); ctx.closePath();
+  } else if (id === 'dad') {
+    ctx.beginPath(); ctx.roundRect(-7.5, -17 + b, 16, 12.5 - b, 3.5); ctx.ellipse(1.5, -9, 8.6, 6.2, 0, 0, TAU);
+  } else if (id === 'labcoat') rr(-8, -17 + b, 16.5, 15 - b, 3);
+  else if (id === 'exec') rr(-7.8, -17.4 + b, 16.2, 13 - b, 2.6);
+  else if (id === 'tech') rr(-8, -17 + b, 16.6, 12.6 - b, 4.5);
+  else rr(-7.5, -17 + b, 15, 12.5 - b, 3);
+}
+// What fills the torso. Clipped to torsoPath already.
+function torsoFill(id, guise, tweed, skin) {
+  const F = (c, x = -12, y = -20, w = 25, h = 19) => { ctx.fillStyle = c; ctx.fillRect(x, y, w, h); };
+  if (guise) {
+    // the core's staff polo, whatever he wore before
+    F('#1f7a7a'); F('#14585a', 0, -20, 1, 9);
+    rr(2.6, -12.6, 4, 2.6, 0.5); paint('#fff6e8', null);
+    return;
+  }
+  if (id === 'emeritus') {
+    if (tweed) {
+      F('#7a5a3a');
+      ctx.strokeStyle = 'rgba(40,24,12,.45)'; ctx.lineWidth = 0.5; ctx.beginPath();
+      for (let x = -8; x < 9; x += 2) for (let y = -18; y < -4; y += 2) { ctx.moveTo(x, y); ctx.lineTo(x + 1, y + (x % 4 ? 1 : -1) + 1); }
+      ctx.stroke();
+      rr(-7.8, -11, 2.6, 3.4, 1.2); paint('#4a3020', null); rr(5.2, -11, 2.6, 3.4, 1.2); paint('#4a3020', null);
+    } else {
+      F('#fff6e8'); ctx.fillStyle = 'rgba(240,120,30,.75)';
+      for (let x = -7; x < 8; x += 4) ctx.fillRect(x, -18, 2, 14);
+      for (let y = -16; y < -4; y += 4) ctx.fillRect(-8, y, 16, 2);
+    }
+  } else if (id === 'labcoat') {
+    // white coat open over a blue shirt, pens in the pocket
+    F('#f4f6fa'); F('#8ab4e8', -1.5, -20, 4, 10);
+    ctx.beginPath(); ctx.moveTo(-1.5, -17); ctx.lineTo(0.5, -9); ctx.lineTo(2.5, -17); paint(null, '#b8c0d0', 0.6);
+    ctx.beginPath(); ctx.moveTo(0.5, -9); ctx.lineTo(0.5, -2); paint(null, '#b8c0d0', 0.6);
+    rr(3.2, -11, 3.6, 3, 0.5); paint(null, '#b8c0d0', 0.6);
+    for (const [x, c] of [[3.8, '#e0283c'], [5, '#2a5ac8'], [6.1, '#1c1c24']]) { ctx.fillStyle = c; ctx.fillRect(x, -12.6, 0.7, 2); }
+  } else if (id === 'exec') {
+    // navy suit, white shirt and a long red tie
+    F('#26304e');
+    ctx.beginPath(); ctx.moveTo(-2.5, -18); ctx.lineTo(0.5, -9.5); ctx.lineTo(3.5, -18); ctx.closePath(); paint('#fff6e8', null);
+    ctx.beginPath(); ctx.moveTo(-0.4, -15.5); ctx.lineTo(1.4, -15.5); ctx.lineTo(1.9, -10); ctx.lineTo(0.5, -8.6); ctx.lineTo(-0.9, -10); ctx.closePath(); paint('#c8283c', null);
+    ctx.beginPath(); ctx.moveTo(-2.5, -17); ctx.lineTo(-0.6, -10.5); ctx.moveTo(3.5, -17); ctx.lineTo(1.6, -10.5); paint(null, '#121a30', 0.7);
+    circ(0.5, -7, 0.5); paint('#c9a040', null);
+  } else if (id === 'tech') {
+    // grey hoodie with a front pocket and drawstrings
+    F('#8a90a0');
+    rr(-4, -10, 9, 4.5, 1.5); paint('#7a8090', '#606676', 0.5);
+    ctx.beginPath(); ctx.moveTo(-1, -16); ctx.lineTo(-1.4, -12.5); ctx.moveTo(2, -16); ctx.lineTo(2.4, -12.5); paint(null, '#f4f4ee', 0.6);
+  } else if (id === 'gym') {
+    // bare chest and shoulders under a red tank top
+    F(skin);
+    ctx.beginPath(); ctx.moveTo(-6, -17); ctx.lineTo(-3.5, -17); ctx.quadraticCurveTo(0.5, -12, 4.5, -17); ctx.lineTo(7, -17);
+    ctx.lineTo(7, -3); ctx.lineTo(-6, -3); ctx.closePath(); paint('#d8283a', null);
+    ctx.beginPath(); ctx.moveTo(-1.5, -9.5); ctx.quadraticCurveTo(0.5, -8.5, 2.5, -9.5); paint(null, 'rgba(0,0,0,.25)', 0.6);
+  } else if (id === 'dad') {
+    // a polo stretched over the belly, belt below it
+    F('#4a8acb');
+    ctx.fillStyle = 'rgba(255,255,255,.18)'; ctx.beginPath(); ctx.ellipse(3, -11, 3.5, 2.5, -0.4, 0, TAU); ctx.fill();
+    F('#3a2a1a', -12, -4.4, 25, 1.6); F('#c9a040', 0, -4.4, 1.8, 1.6);
+    ctx.beginPath(); ctx.moveTo(0.5, -17); ctx.lineTo(0.5, -13); paint(null, '#2a6aab', 0.6);
+    for (const y of [-15.8, -14.2]) { circ(0.5, y, 0.35); paint('#fff6e8', null); }
+  } else if (id === 'hipster') {
+    // red and black flannel
+    F('#b0303a'); ctx.fillStyle = 'rgba(20,10,14,.55)';
+    for (let x = -8; x < 10; x += 4) ctx.fillRect(x, -19, 1.6, 16);
+    for (let y = -17; y < -3; y += 4) ctx.fillRect(-9, y, 19, 1.6);
+    ctx.fillStyle = 'rgba(255,230,200,.25)';
+    for (let x = -6.6; x < 10; x += 4) ctx.fillRect(x, -19, 0.4, 16);
+  }
+}
+// The thing in the cane hand. Drawn before the legs, like the cane.
+function drawHeld(kind, ol) {
+  if (kind === 'cane') {
+    ctx.beginPath(); ctx.moveTo(-10, 0); ctx.lineTo(-9, -13); ctx.arc(-7, -13, 2, Math.PI, 0); paint(null, ol, 3); paint(null, '#a0683a', 1.6);
+  } else if (kind === 'clipboard') {
+    rr(-14, -14.5, 6, 8, 0.8); paint('#a0683a', ol, 0.9); rr(-13.2, -13.4, 4.4, 6, 0.4); paint('#fff6e8', null);
+    rr(-12.2, -15.2, 2.4, 1.4, 0.4); paint('#c8ccd8', ol, 0.6);
+    for (let i = 0; i < 3; i++) { ctx.beginPath(); ctx.moveTo(-12.6, -11.8 + i * 1.5); ctx.lineTo(-9.6, -11.8 + i * 1.5); paint(null, '#8a90a0', 0.4); }
+  } else if (kind === 'briefcase') {
+    rr(-14.5, -8.6, 8, 6, 1); paint('#6a3a1e', ol, 1);
+    ctx.beginPath(); ctx.moveTo(-12.4, -8.6); ctx.lineTo(-12.4, -10); ctx.lineTo(-8.6, -10); ctx.lineTo(-8.6, -8.6); paint(null, ol, 0.9);
+    rr(-11, -6.2, 1.2, 1, 0.2); paint('#c9a040', null);
+  } else if (kind === 'coffee') {
+    ctx.beginPath(); ctx.moveTo(-12.2, -15); ctx.lineTo(-8, -15); ctx.lineTo(-8.6, -9.4); ctx.lineTo(-11.6, -9.4); ctx.closePath(); paint('#fff6e8', ol, 0.9);
+    rr(-12.6, -16, 5, 1.4, 0.5); paint('#2a2a38', ol, 0.7);
+    rr(-12, -13, 3.8, 1.8, 0); paint('#2a7a4a', null);
+  } else if (kind === 'shaker') {
+    rr(-12.4, -16, 4.8, 7, 1.4); paint('#3a3a4a', ol, 0.9); rr(-12.4, -12.6, 4.8, 3.6, 1); paint('#e8d8c0', null);
+    rr(-11.4, -17.4, 2.8, 1.6, 0.6); paint('#d8283a', ol, 0.7);
+  } else if (kind === 'remote') {
+    rr(-11.4, -16.4, 2.6, 6, 0.9); paint('#1c1c24', ol, 0.8);
+    circ(-10.1, -15.2, 0.5); paint('#e0283c', null);
+  } else if (kind === 'record') {
+    circ(-10.5, -9, 4.4); paint('#141418', ol, 0.9);
+    circ(-10.5, -9, 2.8); paint(null, 'rgba(255,255,255,.18)', 0.4);
+    circ(-10.5, -9, 1.3); paint('#ffe066', null);
+  }
+}
+
+// Hair. back: the part behind the head (and ears); front: over the top of the head.
+function hairBack(st, H, hc, ol, b) {
+  const x0 = 0.5 - H.w, x1 = 0.5 + H.w, t = H.t + b;
+  if (st === 'long') { rr(x0 - 2, t - 1, H.w * 2 + 4, 21, 4.5); paint(hc, ol, 1.1); }
+  else if (st === 'afro') { circ(0.5, t + 4, H.w + 5.5); paint(hc, ol, 1.2); }
+  else if (st === 'bun') { circ(0.5, t - 3.6, 3.4); paint(hc, ol, 1.1); }
+  else if (st === 'curly') for (let i = 0; i < 2; i++) { circ(i ? x1 + 0.6 : x0 - 0.6, t + 6, 3.2); paint(hc, ol, 1); }
+}
+function hairFront(st, H, hc, ol, b) {
+  const hx = 0.5, w = H.w, t = H.t + b;
+  const tufts = () => { for (const sx of [-1, 1]) { rr(hx + sx * w - 1.6, t + 1, 3.2, 6.5, 1.5); paint(hc, ol, 1); } };
+  const shine = () => { ctx.beginPath(); ctx.ellipse(hx - 2.5, t + 2.2, 2.6, 1.1, -0.3, 0, TAU); paint('rgba(255,255,255,.45)', null); };
+  if (st === 'full' || st === 'bun' || st === 'long') {
+    if (st === 'full') tufts();
+    ctx.beginPath();
+    ctx.moveTo(hx - w - 0.9, t + 4.4);
+    ctx.quadraticCurveTo(hx - w - 2, t - 3.5, hx, t - 3);
+    ctx.quadraticCurveTo(hx + w + 2, t - 3.5, hx + w + 0.9, t + 4.4);
+    ctx.quadraticCurveTo(hx + 3.5, t + 2.2, hx - 1.5, t + 3.4);
+    ctx.quadraticCurveTo(hx - 5.5, t + 4.4, hx - w - 0.9, t + 4.4);
+    ctx.closePath(); paint(hc, ol, 1.2);
+  } else if (st === 'short') {
+    ctx.beginPath();
+    ctx.moveTo(hx - w - 0.4, t + 4.5);
+    ctx.quadraticCurveTo(hx - w, t - 1.8, hx, t - 1.8);
+    ctx.quadraticCurveTo(hx + w, t - 1.8, hx + w + 0.4, t + 4.5);
+    ctx.lineTo(hx + w - 1, t + 2.6); ctx.lineTo(hx, t + 2); ctx.lineTo(hx - w + 1, t + 2.6); ctx.closePath();
+    paint(hc, ol, 1.1);
+  } else if (st === 'combover') {
+    tufts(); shine();
+    ctx.beginPath();
+    for (let i = 0; i < 4; i++) { ctx.moveTo(hx - w + 0.5, t + 3.6 - i * 0.4); ctx.quadraticCurveTo(hx, t - 1.6 + i * 0.9, hx + w + 0.2, t + 2.6 + i * 0.6); }
+    paint(null, ol, 1.6); paint(null, hc, 0.8);
+  } else if (st === 'fringe') { tufts(); shine(); }
+  else if (st === 'bald') shine();
+  else if (st === 'curly' || st === 'afro') {
+    const n = st === 'afro' ? 7 : 6, R = st === 'afro' ? 2.8 : 2.5;
+    for (let i = 0; i < n; i++) {
+      const a = Math.PI + (i + 0.5) / n * Math.PI;
+      circ(hx + Math.cos(a) * (w + 0.2), t + 4.8 + Math.sin(a) * 6.2, R); paint(hc, ol, 1);
+    }
+  } else if (st === 'mohawk') {
+    shine();
+    ctx.beginPath(); ctx.moveTo(hx - 1.8, t + 1.4);
+    for (let i = 0; i <= 4; i++) ctx.lineTo(hx - 1.6 + i * 0.8, t - 2.5 - (i % 2 ? 0 : 2.2));
+    ctx.lineTo(hx + 1.8, t + 1.4); ctx.closePath(); paint(hc, ol, 1);
+  }
+}
+
+function drawProf(om, L) {
+  const ol = '#1c1524', S = om.scale || BOSS_SCALE, face = om.face || 1, B = BODIES[L.body];
+  const skin = L.skin, hc = L.hairCol, hx = 0.5;
+  // a cartoon of the player's photo replaces every drawn part of the head; H then only places the cap, stars and hearing aid
+  const toon = L.face === 'toon' ? toonImg(L.toon) : null;
+  const H = toon ? TOON_G : HEADS[L.head];
+  const shakeX = om.flinch > 0 ? Math.sin(time * 60) * 1.2 : 0;
+  ctx.save();
+  ctx.globalAlpha = om.alpha ?? 1;
+  ctx.save();
+  ctx.translate(om.x + shakeX, om.y);
+  ctx.scale(S * face, S);
+  const b = Math.sin(time * 2.2) * 0.5;
+  const tweed = isSwag() && !om.guise && L.body === 'emeritus';
+  ctx.lineCap = 'round';
+  // the thing in the free hand, then the legs
+  drawHeld(om.guise ? 'none' : B.held, ol);
+  if (B.shorts && !om.guise) {
+    for (const lx of [-4.5, 1]) {
+      rr(lx, -6, 3.6, 6, 1.4); paint(skin, ol);
+      rr(lx - 0.1, -2.2, 3.8, 1.8, 0.5); paint('#f4f4ee', ol, 0.8);     // socks, and the sandal straps
+    }
+    rr(-5.3, -7.2, 11.6, 4.2, 1.2); paint(B.pants, ol);
+  } else for (const lx of [-4.5, 1]) { rr(lx, -6, 3.6, 6, 1.4); paint(om.guise ? '#3a3548' : B.pants, ol); }
+  // the hood hangs behind the head
+  if (L.body === 'tech' && !om.guise) { ctx.beginPath(); ctx.ellipse(hx, -16.5 + b, 7.5, 3.4, 0, 0, TAU); paint('#7a8090', ol, 1.1); }
+  // torso
+  ctx.save(); torsoPath(L.body, b); ctx.clip(); torsoFill(L.body, om.guise, tweed, skin); ctx.restore();
+  torsoPath(L.body, b); paint(null, ol);
+  // the free hand
+  circ(-8.6, -11.5, B.arm ? 2.3 : 1.9); paint(skin, ol, 1);
+  // head: hair behind, ears, the head, the hair on top
+  if (!toon) {
+  hairBack(L.hair, H, hc, ol, b);
+  for (const sx of [-1, 1]) { circ(hx + sx * (H.w + 0.1), -23 + b, 1.9); paint(shade(skin, 0.9), ol, 1); }
+  rr(hx - H.w, H.t + b, H.w * 2, H.bot - H.t, H.r); paint(vgrad(H.t + b, H.bot + b, skin, shade(skin, 0.87)), ol);
+  // stubble shades the jaw, under everything else on the face
+  if (L.beard === 'stubble') {
+    ctx.save(); rr(hx - H.w, H.t + b, H.w * 2, H.bot - H.t, H.r); ctx.clip();
+    ctx.globalAlpha *= 0.35; ctx.fillStyle = hc;
+    ctx.beginPath(); ctx.ellipse(hx, H.bot + b - 1, H.w + 0.5, 5.4, 0, 0, TAU); ctx.fill();
+    ctx.restore();
+  }
+  hairFront(L.hair, H, hc, ol, b);
+  if (om.guise) drawCoreCap(H, ol, b);
+  // eyes, then glasses over them; the pupils track the ninja (knocked askew when dazed)
+  const tgt = om.look || player;
+  const dx = (tgt.x - om.x) * face, dy = tgt.y - om.y, d = Math.hypot(dx, dy) || 1;
+  const ex = [hx - 3.3, hx + 3.3], ey = -23.9 + b, px = dx / d * 1.1, py = dy / d * 1;
+  ctx.save();
+  if (om.dazed) { ctx.translate(hx, ey); ctx.rotate(0.3); ctx.translate(-hx, -ey); }
+  const lens = 'rgba(225,240,255,.28)';   // nearly clear, so the eyes read through any frame
+  if (L.glasses === 'shades') {
+    for (const x of ex) { rr(x - 3.1, ey - 2.2, 6.2, 4.4, 1.8); paint('#14141c', '#0c0d14', 1.2); ctx.beginPath(); ctx.moveTo(x - 1.8, ey - 1); ctx.lineTo(x - 0.4, ey - 1.6); paint(null, 'rgba(255,255,255,.55)', 0.6); }
+    ctx.beginPath(); ctx.moveTo(hx - 0.8, ey - 1); ctx.lineTo(hx + 0.8, ey - 1); paint(null, '#0c0d14', 1.2);
+  } else {
+    for (const x of ex) {
+      ctx.beginPath(); ctx.ellipse(x, ey, 1.9, 2.1, 0, 0, TAU); paint('#ffffff', ol, 0.9);
+      circ(x + px * 0.7, ey + py * 0.7, 1); paint('#0c0d14', null);
+    }
+    const fc = L.glassCol;
+    if (L.glasses === 'square') {
+      for (const x of ex) { rr(x - 3, ey - 2.5, 6, 5, 1.2); paint(lens, fc, 1.6); }
+      ctx.beginPath(); ctx.moveTo(hx - 0.3, ey - 0.7); ctx.lineTo(hx + 0.3, ey - 0.7); paint(null, fc, 1.4);
+    } else if (L.glasses === 'wire') {
+      for (const x of ex) { rr(x - 3, ey - 2.1, 6, 4.2, 1.4); paint(lens, fc, 0.7); }
+      ctx.beginPath(); ctx.moveTo(hx - 0.3, ey - 0.8); ctx.quadraticCurveTo(hx, ey - 1.4, hx + 0.3, ey - 0.8); paint(null, fc, 0.6);
+    } else if (L.glasses === 'round') {
+      for (const x of ex) { circ(x, ey, 2.7); paint(lens, fc, 1.2); }
+      ctx.beginPath(); ctx.moveTo(hx - 0.6, ey - 0.6); ctx.quadraticCurveTo(hx, ey - 1.6, hx + 0.6, ey - 0.6); paint(null, fc, 0.9);
+    }
+  }
+  ctx.restore();
+  // heavy brows in the hair color (bald heads keep theirs)
+  const brow = L.hair === 'bald' && lum(hc) > 200 ? shade(skin, 0.6) : hc;
+  ctx.beginPath(); ctx.moveTo(hx - 7.2, -28.4 + b); ctx.lineTo(hx - 1.5, -26.6 + b);
+  ctx.moveTo(hx + 7.2, -28.4 + b); ctx.lineTo(hx + 1.5, -26.6 + b);
+  paint(null, ol, 2.6); paint(null, brow, 1.4);
+  }
+  // collar and neckwear sit under a beard (and under the photo cartoon's chin)
+  if (!om.guise && (L.body === 'emeritus' || L.body === 'labcoat')) for (const sx of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(hx, -15.4 + b); ctx.lineTo(hx + sx * 5, -17 + b); ctx.lineTo(hx + sx * 3.4, -12.6 + b); ctx.closePath();
+    paint(L.body === 'labcoat' ? '#f4f6fa' : '#fff6e8', ol, 1);
+  }
+  if (!om.guise && L.body === 'dad') for (const sx of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(hx, -15.4 + b); ctx.lineTo(hx + sx * 4.6, -16.8 + b); ctx.lineTo(hx + sx * 3, -13.6 + b); ctx.closePath(); paint('#3a7aba', ol, 0.9);
+  }
+  if (!om.guise && L.body === 'hipster') {
+    // a chunky knit scarf
+    rr(hx - 6.5, -17.4 + b, 13, 3.2, 1.6); paint('#d8a040', ol, 1);
+    rr(hx + 2, -15 + b, 3, 6, 1); paint('#d8a040', ol, 1);
+  }
+  if (!om.guise && L.body === 'gym') { ctx.beginPath(); ctx.arc(hx, -16 + b, 3.6, 0.15 * Math.PI, 0.85 * Math.PI); paint(null, '#e8c040', 0.9); }
+  if (om.guise) for (const sx of [-1, 1]) {
+    ctx.beginPath(); ctx.moveTo(hx, -15.4 + b); ctx.lineTo(hx + sx * 5, -17 + b); ctx.lineTo(hx + sx * 3.4, -12.6 + b); ctx.closePath(); paint('#1f7a7a', ol, 1);
+  }
+  if (toon) {
+    // the cartoon of the photo: it tilts when he is dazed, and a mouth opens over the photo's own when he talks
+    const G = TOON_G;
+    ctx.save();
+    ctx.translate(hx, G.cy + b);
+    if (om.dazed) ctx.rotate(0.28);
+    ctx.drawImage(toon, G.x, G.y, G.sw, G.sh);
+    if (om.sayT > 0) { ctx.beginPath(); ctx.ellipse(0, G.mouth, 2.1, 0.8 + Math.abs(Math.sin(time * 18)) * 0.7, 0, 0, TAU); paint('#4a1420', ol, 0.8); }
+    ctx.restore();
+    if (om.guise) drawCoreCap(H, ol, b);
+  } else {
+  // facial hair, then the mouth on top
+  if (L.beard === 'beard') {
+    ctx.beginPath();
+    ctx.moveTo(hx - H.w - 0.5, -24 + b); ctx.lineTo(hx - H.w - 0.5, -19 + b);
+    ctx.quadraticCurveTo(hx - H.w, -11.6 + b, hx, -11 + b);
+    ctx.quadraticCurveTo(hx + H.w, -11.6 + b, hx + H.w + 0.5, -19 + b);
+    ctx.lineTo(hx + H.w + 0.5, -24 + b);
+    ctx.lineTo(hx + H.w - 1.4, -21.6 + b); ctx.quadraticCurveTo(hx, -18.4 + b, hx - H.w + 1.4, -21.6 + b); ctx.closePath();
+    paint(hc, ol, 1.1);
+  } else if (L.beard === 'goatee') {
+    ctx.beginPath(); ctx.ellipse(hx, -15.6 + b, 2.6, 2.6, 0, 0, TAU); paint(hc, ol, 0.9);
+  }
+  // nose
+  circ(hx, -20.4 + b, 2); paint(shade(skin, 0.9), ol, 1);
+  if (L.beard === 'beard') { rr(hx - 2.6, -18.4 + b, 6.2, 3.2, 1.6); paint(shade(skin, 0.75), null); }
+  if (om.sayT > 0) { rr(hx - 2.1, -18.3 + b, 4.2, 1.9, 0.9); paint('#4a1420', ol, 0.8); }
+  else { ctx.beginPath(); ctx.arc(hx, -15.5 + b, 2.8, 1.2 * Math.PI, 1.8 * Math.PI); paint(null, ol, 1.1); }
+  const stache = L.beard === 'mustache' || L.beard === 'goatee' || L.beard === 'beard';
+  if (stache) {
+    ctx.beginPath(); ctx.ellipse(hx - 2, -18.1 + b, 2.6, 1.2, 0.25, 0, TAU); paint(hc, ol, 0.7);
+    ctx.beginPath(); ctx.ellipse(hx + 2, -18.1 + b, 2.6, 1.2, -0.25, 0, TAU); paint(hc, ol, 0.7);
+  } else if (L.beard === 'walrus') {
+    ctx.beginPath(); ctx.moveTo(hx - 4.8, -15.4 + b); ctx.quadraticCurveTo(hx - 4, -19.6 + b, hx, -18.8 + b);
+    ctx.quadraticCurveTo(hx + 4, -19.6 + b, hx + 4.8, -15.4 + b); ctx.quadraticCurveTo(hx, -17 + b, hx - 4.8, -15.4 + b); paint(hc, ol, 0.9);
+  }
+  }
+  if (om.guise && om.stache !== false) {
+    // a stick-on mustache, slightly crooked
+    ctx.beginPath(); ctx.ellipse(-2.4, -18.2 + b, 3.4, 1.7, 0.3, 0, TAU); paint('#1a1a22', ol, 0.6);
+    ctx.beginPath(); ctx.ellipse(3.4, -18.6 + b, 3.4, 1.7, -0.2, 0, TAU); paint('#1a1a22', ol, 0.6);
+  }
+  if (B.aid && !om.guise) { rr(hx - H.w - 3.1, -26 + b, 3.2, 5.6, 1.4); paint('#d8dce6', ol, 1); circ(hx - H.w - 1.5, -22 + b, 0.7); paint('#ff4d5e', null); }
+  if (isSwag() && !om.guise) {
+    // the speaker lanyard with every ribbon the meeting sells; the emeritus also wears a bow tie
+    if (L.body === 'emeritus') {
+      ctx.beginPath(); ctx.moveTo(hx, -14.6 + b); ctx.lineTo(hx - 3.1, -16.2 + b); ctx.lineTo(hx - 3.1, -13 + b); ctx.closePath();
+      ctx.moveTo(hx, -14.6 + b); ctx.lineTo(hx + 3.1, -16.2 + b); ctx.lineTo(hx + 3.1, -13 + b); ctx.closePath(); paint('#a8303e', ol, 0.8);
+    }
+    ctx.beginPath(); ctx.moveTo(-2.5, -15 + b); ctx.lineTo(-1, -9 + b); ctx.moveTo(3.5, -15 + b); ctx.lineTo(2, -9 + b); paint(null, '#e0283c', 0.9);
+    rr(-2.4, -9.4 + b, 5.6, 4.2, 0.6); paint('#fff6e8', ol, 0.7);
+    rr(-2.4, -9.4 + b, 5.6, 1.4, 0.4); paint('#e0283c', null);
+    for (const [ry, rc] of [[0, '#ffe066'], [1.3, '#5ae6ff'], [2.6, '#7dff5a']]) { rr(-2.2, -5 + b + ry, 2.2, 1.3, 0.2); paint(rc, null); }
+  }
+  if (om.dazed) {
+    for (let i = 0; i < 3; i++) {
+      const a = time * 5 + i * TAU / 3;
+      circ(hx + Math.cos(a) * 9, H.t - 5 + b + Math.sin(a) * 2.5, 1.3); paint('#ffe066', ol, 0.7);
+    }
+  }
+  // vial arm, raised when throwing; a gym bro's is bare and thick
+  ctx.translate(6, -13 + b);
+  ctx.rotate(-0.5 - om.arm * 1.3);
+  const aw = B.arm || 3.4, sleeve = om.guise ? '#1f7a7a' : tweed ? '#7a5a3a' : B.sleeve || skin;
+  rr(-1, -aw / 2, 7.5, aw, aw / 2); paint(sleeve, ol, 1);
+  if (B.sleeve && !om.guise) { rr(4.6, -aw / 2, 1.9, aw, 0.6); paint(L.body === 'tech' ? '#7a8090' : '#fff6e8', ol, 0.8); }
+  circ(7, 0, B.arm ? 2.3 : 1.9); paint(skin, ol, 1);
+  ctx.restore();
+  const a = -0.5 - om.arm * 1.3;
+  if (om.vial !== false) drawVial(om.x + shakeX + face * (6 + Math.cos(a) * 8) * S, om.y + (-13 + b + Math.sin(a) * 8 - 4) * S);
+  if (om.sayT > 0 && !om.noBubble) {
+    const w = om.say.length * 4.6 + 8;
+    bubble(om.say, om.x + 14 + w / 2, Math.max(om.y - 54, HUD_CLEAR + 6), ol);
+  }
+  ctx.restore();
+}
+// the saved look, now that the parts it names exist
+try { const r = JSON.parse(storeGet(LOOK_STORE)); if (r && r.v === 1) profLook = cleanLook(r.look); } catch (e) {}
 
 // Bacillus Roller. Drawn facing +x and flipped by e.dir.
 function drawRod(e) {
@@ -13802,6 +14680,7 @@ function drawTitle(v) {
   rows.forEach((r, i) => {
     const on = r === menuSel, y = menuRow(i, rows.length).y + 5.5;
     const str = r === 3 ? 'CONTROLS'
+      : r === 7 ? "PROFESSOR'S LOOK: " + (profLook ? BODIES[profLook.body].name : 'DEFAULT')
       : MENU_CAMP[r] ? campStr(CAMPAIGNS[MENU_CAMP[r]])
       : r === 1 ? stage(B) + 'CONTINUE, ' + at(B)
       : stage(B) + (save ? 'NEW GAME' : B.title);
@@ -13995,7 +14874,7 @@ window.__cb = {
   get done() { return CAMPAIGNS[0].rec.done; },
   get grantDone() { return CAMPAIGNS[1].rec.done; },
   get inter() { return inter; },
-  menu(i) { menuSel = clamp(i | 0, 0, 6); },
+  menu(i) { menuSel = clamp(i | 0, 0, 7); },
   clearSave() {
     menuSel = 0; resetBinds();
     for (const k of [...CAMPAIGNS.flatMap(c => [c.save, c.best, c.fast, c.doneKey]), KEYS_STORE])
